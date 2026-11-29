@@ -8,3 +8,5 @@
 **/certs
 *.zip
 firmware
+.local.json
+.simulador*.json

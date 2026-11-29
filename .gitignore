@@ -9,6 +9,8 @@ coverage/
 generado/
 
 # Secretos
+.local.json
+.simulador*.json
 .env
 .env.*
 !.env.example

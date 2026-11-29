@@ -8,5 +8,11 @@
     "jsx": "react-jsx",
     "lib": ["es2023", "dom"]
   },
-  "include": ["compartido/test", "broker/test", "dashboard/backend/test", "dashboard/web/test"]
+  "include": [
+    "compartido/test",
+    "broker/test",
+    "dashboard/backend/test",
+    "dashboard/web/test",
+    "simulador/test"
+  ]
 }
