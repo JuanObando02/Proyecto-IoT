@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Marco } from "./componentes/Marco";
+import { EnVivo } from "./enVivo";
+import { Monitoreo } from "./paginas/Monitoreo";
 import { seccionesDe } from "./secciones";
 import { ConSesion, useSesion } from "./sesion";
 
@@ -16,6 +18,7 @@ function Pantallas({ nombre }: { nombre: string }) {
         {seccionesDe(usuario.rol).map((seccion) => (
           <Route key={seccion.ruta} path={seccion.ruta} element={seccion.pagina} />
         ))}
+        <Route path="/monitoreos/:id" element={<Monitoreo />} />
         {/* Una dirección desconocida, o de una pantalla que no le toca. */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -26,9 +29,11 @@ function Pantallas({ nombre }: { nombre: string }) {
 export function App({ nombre = "FríoTrack" }: Props) {
   return (
     <ConSesion nombre={nombre}>
-      <BrowserRouter>
-        <Pantallas nombre={nombre} />
-      </BrowserRouter>
+      <EnVivo>
+        <BrowserRouter>
+          <Pantallas nombre={nombre} />
+        </BrowserRouter>
+      </EnVivo>
     </ConSesion>
   );
 }

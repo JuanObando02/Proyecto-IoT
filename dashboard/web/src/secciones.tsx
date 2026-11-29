@@ -3,6 +3,8 @@ import type { Rol } from "@iot/compartido";
 import type { ReactNode } from "react";
 import type { NombreIcono } from "./componentes/Icono";
 import { EnConstruccion } from "./paginas/EnConstruccion";
+import { Alertas, Historial } from "./paginas/Eventos";
+import { Resumen } from "./paginas/Resumen";
 
 export interface Seccion {
   ruta: string;
@@ -19,21 +21,21 @@ export const SECCIONES: Seccion[] = [
     titulo: "Resumen",
     icono: "resumen",
     grupo: "Monitoreo",
-    pagina: <EnConstruccion titulo="Resumen" />,
+    pagina: <Resumen />,
   },
   {
     ruta: "/alertas",
     titulo: "Alertas",
     icono: "alerta",
     grupo: "Monitoreo",
-    pagina: <EnConstruccion titulo="Alertas" />,
+    pagina: <Alertas />,
   },
   {
     ruta: "/historial",
     titulo: "Historial",
     icono: "historial",
     grupo: "Monitoreo",
-    pagina: <EnConstruccion titulo="Historial" />,
+    pagina: <Historial />,
   },
   {
     ruta: "/envios",

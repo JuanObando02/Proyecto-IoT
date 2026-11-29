@@ -1,4 +1,5 @@
 /** Peticiones a la API del backend. La sesión viaja en una cookie. */
+import { ajustarReloj } from "./reloj";
 
 export class ErrorApi extends Error {
   /** `estado` 0: no se pudo llegar al servidor. */
@@ -44,6 +45,7 @@ export async function api<T>(ruta: string, peticion: Peticion = {}): Promise<T> 
     if (peticion.senal?.aborted) throw error;
     throw new ErrorApi(0, "No hay conexión con el servidor");
   }
+  ajustarReloj(respuesta.headers.get("date"));
   if (respuesta.ok) {
     return (respuesta.status === 204 ? undefined : await respuesta.json()) as T;
   }

@@ -2,7 +2,7 @@
 
 `backend/`: suscriptor MQTT, API y base de datos. `web/`: React con Vite.
 
-Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. La web tiene la base y el acceso; pendientes sus pantallas (#15 a #17). Ver [el plan](../docs/PLAN.md).
+Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. La web tiene acceso y monitoreo; pendientes la gestión (#16) y lo sin procesar (#17). Ver [el plan](../docs/PLAN.md).
 
 ## Servicios del backend
 
@@ -95,6 +95,14 @@ npm run dev -w @iot/web       # recarga al editar, en :5173; usa el backend del 
 ```
 
 El nombre de la aplicación se cambia con `VITE_NOMBRE_APP` al compilar.
+
+| Pantalla | Contenido |
+|---|---|
+| Resumen | Indicadores, estado de cada nevera en transporte y alertas recientes |
+| Monitoreo (al abrir una nevera) | Última lectura, gráfica con la banda de 2 a 8 °C, eventos y CSV |
+| Alertas e historial | Listas filtrables por monitoreo, tipo y fechas, con descarga en CSV |
+
+Las pantallas se actualizan solas con los avisos en vivo y, además, cada minuto. La gráfica parte la línea donde faltan lecturas.
 
 ## Base de datos
 

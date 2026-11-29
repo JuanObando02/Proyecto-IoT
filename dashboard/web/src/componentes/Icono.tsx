@@ -12,6 +12,9 @@ const TRAZOS = {
   rechazado: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M5.7 5.7l12.6 12.6",
   salir: "M9 4H4v16h5M15 8l4 4-4 4M19 12H9",
   menu: "M4 7h16M4 12h16M4 17h16",
+  visto: "M5 12.5 10 17.5 19 7",
+  reloj: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3.5 2",
+  punto: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
 } as const;
 
 export type NombreIcono = keyof typeof TRAZOS;

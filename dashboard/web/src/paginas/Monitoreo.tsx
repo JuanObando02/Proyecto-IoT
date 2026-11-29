@@ -1,0 +1,190 @@
+/** Un monitoreo: su estado, la temperatura en el tiempo y sus eventos. */
+import { LIMITE_HISTORIAL, type PaginaEventos, type VistaResumen } from "@iot/compartido";
+import { useState } from "react";
+import { Link, useParams } from "react-router";
+import { api } from "../api";
+import { Cargando } from "../componentes/Cargando";
+import { Pagina } from "../componentes/Pagina";
+import { Pastilla } from "../componentes/Pastilla";
+import { TablaEventos } from "../componentes/TablaEventos";
+import { consultaDe, useConsulta, useEventos } from "../datos";
+import type { Aviso } from "../enVivo";
+import { situacionDe, SITUACIONES } from "../estado";
+import { fechaHora, grados, hace } from "../formato";
+import { GraficaTemperatura } from "../grafica/GraficaTemperatura";
+import { ahora as horaActual, useAhora } from "../reloj";
+import { EstadoDeGateway, textoDeAlertas } from "./Resumen";
+
+const PERIODOS = [
+  { nombre: "1 hora", horas: 1 },
+  { nombre: "6 horas", horas: 6 },
+  { nombre: "24 horas", horas: 24 },
+  { nombre: "Todo", horas: 0 },
+] as const;
+
+function Temperatura({ id, abierto }: { id: number; abierto: boolean }) {
+  // Un monitoreo terminado puede ser antiguo: se muestra entero.
+  const [elegido, setElegido] = useState<number | null>(null);
+  const horas = elegido ?? (abierto ? 6 : 0);
+
+  const { datos, error } = useConsulta(
+    `temperatura-${id}-${horas}`,
+    () =>
+      api<PaginaEventos>(
+        `/api/eventos${consultaDe(
+          {
+            monitoreoId: id,
+            tipo: "temperatura",
+            ...(horas && {
+              desde: new Date(horaActual().getTime() - horas * 3600_000).toISOString(),
+            }),
+          },
+          { limite: LIMITE_HISTORIAL.maximo },
+        )}`,
+      ),
+    {
+      alAvisar: (a) =>
+        a.nombre === "listo" ||
+        (a.nombre === "evento" && a.datos.tipo === "temperatura" && a.datos.monitoreo?.id === id),
+      cadaMs: 60_000,
+    },
+  );
+  const lecturas = datos?.eventos
+    .map((e) => ({ t: Date.parse(e.medidoEn), valor: e.valor, alerta: e.alerta }))
+    .reverse();
+
+  return (
+    <section className="tarjeta">
+      <div className="fila titulo-seccion">
+        <h2>Temperatura</h2>
+        <div className="periodos" role="group" aria-label="Periodo">
+          {PERIODOS.map((p) => (
+            <button
+              key={p.horas}
+              className="boton"
+              aria-pressed={horas === p.horas}
+              onClick={() => setElegido(p.horas)}
+            >
+              {p.nombre}
+            </button>
+          ))}
+        </div>
+      </div>
+      {error && <Cargando error={error} />}
+      {!lecturas ? (
+        !error && <Cargando />
+      ) : lecturas.length === 0 ? (
+        <p className="vacio">No hay lecturas de temperatura en este periodo.</p>
+      ) : (
+        <GraficaTemperatura lecturas={lecturas} />
+      )}
+      {datos?.siguiente && (
+        <p className="suave">Se muestran las {LIMITE_HISTORIAL.maximo} lecturas más recientes.</p>
+      )}
+      <p>
+        <Link to={`/historial?monitoreoId=${id}&tipo=temperatura`}>Ver las lecturas en tabla</Link>
+      </p>
+    </section>
+  );
+}
+
+function Eventos({ id }: { id: number }) {
+  const { eventos, siguiente, cargando, error, cargarMas } = useEventos({ monitoreoId: id }, 15);
+  return (
+    <section>
+      <div className="fila titulo-seccion">
+        <h2>Eventos</h2>
+        <a className="boton" href={`/api/eventos/csv?monitoreoId=${id}`} download>
+          Descargar CSV
+        </a>
+      </div>
+      {error && <Cargando error={error} />}
+      {cargando ? (
+        <Cargando />
+      ) : eventos.length === 0 ? (
+        <p className="tarjeta vacio">Todavía no ha llegado ningún evento.</p>
+      ) : (
+        <TablaEventos eventos={eventos} conEnvio={false} />
+      )}
+      {siguiente && (
+        <button className="boton mas" onClick={() => void cargarMas()}>
+          Cargar más
+        </button>
+      )}
+    </section>
+  );
+}
+
+export function Monitoreo() {
+  const id = Number(useParams().id);
+  const instante = useAhora();
+  const esDeEste = (a: Aviso) =>
+    a.nombre === "listo" ||
+    a.nombre === "gateway" ||
+    (a.nombre === "monitoreo" && a.datos.id === id) ||
+    (a.nombre === "evento" && a.datos.monitoreo?.id === id);
+  const { datos, error } = useConsulta(
+    `monitoreo-${id}`,
+    () => api<VistaResumen>(`/api/monitoreos/${id}/resumen`),
+    { alAvisar: esDeEste, cadaMs: 60_000 },
+  );
+
+  if (!datos) {
+    return (
+      <Pagina titulo="Monitoreo">
+        <Cargando error={error} />
+      </Pagina>
+    );
+  }
+  const { monitoreo, temperatura, gatewayEnLinea } = datos;
+  const situacion = SITUACIONES[situacionDe(datos, instante)];
+  const { pedido, equipo } = monitoreo;
+
+  return (
+    <Pagina
+      titulo={monitoreo.nevera.etiqueta}
+      descripcion={`${pedido.codigo} · ${pedido.origen} → ${pedido.destino}`}
+    >
+      {error && <Cargando error={error} />}
+      <section className="tarjeta ficha">
+        <div>
+          <p className="temperatura">{temperatura ? grados(temperatura.valor) : "—"}</p>
+          <p className="suave">
+            {temperatura ? `Medida ${hace(temperatura.medidoEn, instante)}` : "Aún sin lecturas"}
+          </p>
+          <div className="fila inicio">
+            <Pastilla tono={situacion.tono}>{situacion.texto}</Pastilla>
+            {!monitoreo.fin && gatewayEnLinea !== undefined && (
+              <EstadoDeGateway enLinea={gatewayEnLinea} />
+            )}
+          </div>
+          <p className="detalle">{textoDeAlertas(datos)}</p>
+        </div>
+        <dl>
+          <dt>Cliente</dt>
+          <dd>{pedido.cliente.nombre ?? pedido.cliente.usuario}</dd>
+          <dt>Nevera</dt>
+          <dd>{monitoreo.nevera.codigo}</dd>
+          <dt>Nodo</dt>
+          <dd>{monitoreo.nodo.codigo}</dd>
+          {equipo?.gateway && (
+            <>
+              <dt>Gateway</dt>
+              <dd>{equipo.gateway.nombre ?? equipo.gateway.mac}</dd>
+            </>
+          )}
+          <dt>Inicio</dt>
+          <dd>{fechaHora(monitoreo.inicio)}</dd>
+          {monitoreo.fin && (
+            <>
+              <dt>Fin</dt>
+              <dd>{fechaHora(monitoreo.fin)}</dd>
+            </>
+          )}
+        </dl>
+      </section>
+      <Temperatura id={id} abierto={!monitoreo.fin} />
+      <Eventos id={id} />
+    </Pagina>
+  );
+}
