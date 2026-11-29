@@ -24,7 +24,7 @@ jobs:
           POSTGRES_PASSWORD: iot-local
           POSTGRES_DB: iot
         ports:
-          - 55432:5432
+          - 5432:5432
         options: >-
           --health-cmd "pg_isready -U iot -d iot"
           --health-interval 2s
@@ -38,6 +38,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verificar
+        env:
+          # No se usa el 55432 de local: en Linux cae entre los puertos
+          # temporales y a veces ya está ocupado.
+          DATABASE_URL_PRUEBAS: postgresql://iot:iot-local@127.0.0.1:5432/iot
       - run: npm audit --audit-level=high
 
   imagenes:

@@ -1,6 +1,5 @@
 /** Estado actual de cada monitoreo. */
 import {
-  GATEWAY_SIN_NOTICIAS_S,
   sinDatosRecientes,
   TIPOS_EVENTO,
   type TipoEvento,
@@ -10,18 +9,7 @@ import {
 } from "@iot/compartido";
 import type { BaseDeDatos } from "../db.js";
 import type { gestionDeMonitoreos } from "../envios/monitoreos.js";
-
-type Gateway = { ultimaConexion: Date | null; ultimoEstado: unknown };
-
-/**
- * En línea: lo último que dijo no fue que se caía y ha dado noticias hace poco.
- * Hacen falta las dos cosas, porque un estado viejo puede seguir diciendo que sí.
- */
-export function gatewayEnLinea({ ultimaConexion, ultimoEstado }: Gateway, ahora: Date): boolean {
-  if ((ultimoEstado as { enLinea?: boolean } | null)?.enLinea === false) return false;
-  if (!ultimaConexion) return false;
-  return ahora.getTime() - ultimaConexion.getTime() <= GATEWAY_SIN_NOTICIAS_S * 1000;
-}
+import { gatewayEnLinea } from "../gateways/estado.js";
 
 const sinAlertas = () =>
   Object.fromEntries(TIPOS_EVENTO.map((tipo) => [tipo, 0])) as Record<TipoEvento, number>;

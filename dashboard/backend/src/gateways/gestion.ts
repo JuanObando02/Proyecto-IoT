@@ -4,6 +4,7 @@ import type { BaseDeDatos } from "../db.js";
 import { ErrorHttp } from "../errores.js";
 import type { Prisma } from "../generado/prisma/client.js";
 import { avisar, type Mensajeria } from "../mensajeria.js";
+import { gatewayEnLinea, saludDe } from "./estado.js";
 
 const CON_NODOS = {
   nodos: {
@@ -25,6 +26,9 @@ function vista(g: Fila): VistaGateway {
     huellaPendiente: g.clavePendienteHash && huella(g.clavePendienteHash),
     firmware: g.firmware,
     ultimaConexion: g.ultimaConexion?.toISOString() ?? null,
+    // Solo un gateway aprobado puede estar conectado.
+    enLinea: g.estado === "aprobado" && gatewayEnLinea(g, new Date()),
+    salud: saludDe(g),
     creadoEn: g.creadoEn.toISOString(),
     nodos: g.nodos,
   };
