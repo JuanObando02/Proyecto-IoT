@@ -20,7 +20,8 @@ services:
       - traefik.enable=true
       # MQTT con TLS: Traefik elige este servicio por el dominio (SNI), termina
       # el TLS y reenvía al 1883. El 1884 no tiene ruta.
-      - traefik.tcp.routers.iot-mqtt.rule=HostSNI(`${MQTT_DOMINIO:?definir}`)
+      # El dominio va escrito: Coolify no sustituye variables en las etiquetas.
+      - traefik.tcp.routers.iot-mqtt.rule=HostSNI(`mqtt.juanobando.dev`)
       - traefik.tcp.routers.iot-mqtt.entrypoints=mqtts
       - traefik.tcp.routers.iot-mqtt.tls=true
       - traefik.tcp.routers.iot-mqtt.tls.certresolver=letsencrypt

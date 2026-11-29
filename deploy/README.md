@@ -49,6 +49,8 @@ Desde la misma pantalla. Las webs se interrumpen unos segundos. Comprueba que si
 
 ### 5. Crear el recurso
 
+El dominio MQTT está escrito en la regla `HostSNI` de [compose.yaml](compose.yaml), porque Coolify no sustituye variables en las etiquetas. Para cambiar de dominio se edita esa línea.
+
 1. Nuevo recurso desde el repositorio privado (la aplicación de GitHub de Coolify debe tener acceso a `Proyecto-IoT`), con build pack **Docker Compose**.
 2. Rama: la que se vaya a probar; en producción, `main`.
 3. Base directory `/deploy`, Docker Compose location `/compose.yaml`. Coolify resuelve las rutas relativas desde la base, y el Compose usa `..` para construir desde la raíz del repositorio.
@@ -66,8 +68,8 @@ openssl s_client -connect <dominio-mqtt>:8883 -servername <dominio-mqtt> </dev/n
 
 Debe mostrar `CN=<dominio-mqtt>` y `Verify return code: 0 (ok)`. La primera emisión puede tardar un minuto. Si aparece `TRAEFIK DEFAULT CERT`, la ruta o el certificado no están funcionando:
 
-- revisar en los registros del proxy errores de ACME;
-- comprobar en el servidor las etiquetas con `docker inspect <contenedor> --format '{{json .Config.Labels}}'`. Si `HostSNI` muestra `${MQTT_DOMINIO}` sin sustituir, escribir el dominio directamente en el Compose.
+- revisar en los registros del proxy errores de ACME o de la regla (`docker logs coolify-proxy`);
+- comprobar las etiquetas con `docker inspect <contenedor> --format '{{json .Config.Labels}}'`.
 
 MQTT Explorer: protocolo `mqtt://`, puerto `8883`, TLS y validación activados, usuario `monitor`. Más detalles en [broker/README.md](../broker/README.md).
 
