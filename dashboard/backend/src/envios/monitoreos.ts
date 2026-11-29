@@ -46,7 +46,15 @@ const SOLAPES: [restriccion: string, mensaje: string][] = [
   ["sesiones_nevera_sin_solape", "Esa nevera ya está en un monitoreo"],
 ];
 
-export function gestionDeMonitoreos(bd: BaseDeDatos, ahora: () => Date = () => new Date()) {
+export interface OpcionesMonitoreos {
+  ahora?: () => Date;
+  /** Se llama cuando un monitoreo empieza o termina. */
+  alCambiar?: (id: number, clienteId: number) => void;
+}
+
+export function gestionDeMonitoreos(bd: BaseDeDatos, opciones: OpcionesMonitoreos = {}) {
+  const { ahora = () => new Date(), alCambiar = () => {} } = opciones;
+
   /** Un monitoreo ajeno responde igual que uno inexistente. */
   async function buscar(id: number, quien: VistaSesion) {
     const fila = await bd.sesion.findFirst({
@@ -98,11 +106,19 @@ export function gestionDeMonitoreos(bd: BaseDeDatos, ahora: () => Date = () => n
           await tx.$queryRaw`SELECT id FROM neveras WHERE id = ${neveraId} FOR NO KEY UPDATE`;
           const vigente = await tx.nodo.findUnique({ where: { id: nodoId } });
           if (!vigente?.activo) throw new ErrorHttp(409, "Ese nodo está desactivado");
+          // Si otro monitoreo terminó dentro de ese mismo segundo, se empieza
+          // donde acabó para no solaparse con él.
+          const anterior = await tx.sesion.findFirst({
+            where: { OR: [{ nodoId }, { neveraId }], fin: { gt: inicio } },
+            orderBy: { fin: "desc" },
+            select: { fin: true },
+          });
           return tx.sesion.create({
-            data: { pedidoId, neveraId, nodoId, inicio },
+            data: { pedidoId, neveraId, nodoId, inicio: anterior?.fin ?? inicio },
             select: { id: true },
           });
         });
+        alCambiar(id, pedido.clienteId);
         return vista(await buscar(id, quien), quien);
       } catch (error) {
         const solape = SOLAPES.find(([restriccion]) => String(error).includes(restriccion));
@@ -117,6 +133,7 @@ export function gestionDeMonitoreos(bd: BaseDeDatos, ahora: () => Date = () => n
       const fin = new Date(Math.max(ahora().getTime(), actual.inicio.getTime() + 1));
       const { count } = await bd.sesion.updateMany({ where: { id, fin: null }, data: { fin } });
       if (!count) throw new ErrorHttp(409, "Ese monitoreo ya había finalizado");
+      alCambiar(id, actual.pedido.cliente.id);
       return vista(await buscar(id, quien), quien);
     },
   };

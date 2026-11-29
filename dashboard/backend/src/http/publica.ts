@@ -2,18 +2,23 @@
 import { esquemaRegistro } from "@iot/compartido";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
+import { consultasDeEventos } from "../consultas/eventos.js";
+import { consultasDeResumen } from "../consultas/resumen.js";
 import type { BaseDeDatos } from "../db.js";
 import { gestionDeMonitoreos } from "../envios/monitoreos.js";
 import { gestionDeNeveras } from "../envios/neveras.js";
 import { gestionDeNodos } from "../envios/nodos.js";
 import { gestionDePedidos } from "../envios/pedidos.js";
+import { crearNovedades, type Novedades } from "../envivo/novedades.js";
 import { ErrorHttp } from "../errores.js";
 import { gestionDeGateways } from "../gateways/gestion.js";
 import { registrarGateway } from "../gateways/registro.js";
 import type { Mensajeria } from "../mensajeria.js";
 import { gestionDeClientes } from "../usuarios/clientes.js";
-import { exigirJson, manejarErrores, validar } from "./comun.js";
+import { exigirJson, manejarErrores, validar, validarId } from "./comun.js";
+import { rutasDeEventos, rutasDeResumen } from "./consultas.js";
 import { rutasDeMonitoreos, rutasDeNeveras, rutasDeNodos, rutasDePedidos } from "./envios.js";
+import { enVivo } from "./envivo.js";
 import { rutasDeGateways } from "./gateways.js";
 import {
   cookieDeSesion,
@@ -21,6 +26,7 @@ import {
   requiereOperador,
   requiereSesion,
   rutasDeSesion,
+  usuarioDe,
 } from "./sesion.js";
 import { rutasDeUsuarios } from "./usuarios.js";
 
@@ -28,6 +34,10 @@ export interface OpcionesAppPublica {
   bd: BaseDeDatos;
   mensajeria: Mensajeria;
   sesion: OpcionesSesion;
+  /** Compartidas con la ingesta para avisar en vivo de lo que llega. */
+  novedades?: Novedades;
+  /** Cada cuánto se envía algo por una conexión en vivo sin avisos. */
+  latidoMs?: number;
   registrosPorMinuto?: number;
   /** Inicios de sesión fallidos admitidos por IP cada 15 minutos. */
   intentosFallidos?: number;
@@ -42,6 +52,8 @@ export function crearAppPublica(opciones: OpcionesAppPublica) {
     registrosPorMinuto = 30,
     intentosFallidos = 10,
     registrar = console.log,
+    latidoMs,
+    novedades = crearNovedades(bd, registrar),
   } = opciones;
 
   const app = express();
@@ -84,7 +96,8 @@ export function crearAppPublica(opciones: OpcionesAppPublica) {
   const soloOperador = [requiereSesion(bd), requiereOperador];
   const gateways = gestionDeGateways(bd, mensajeria, registrar);
   app.use("/api/gateways", soloOperador, rutasDeGateways(gateways));
-  app.use("/api/usuarios", soloOperador, rutasDeUsuarios(gestionDeClientes(bd)));
+  const clientes = gestionDeClientes(bd, novedades.cerrarUsuario);
+  app.use("/api/usuarios", soloOperador, rutasDeUsuarios(clientes));
 
   const nodos = gestionDeNodos(bd, mensajeria, registrar);
   app.use("/api/nodos", soloOperador, rutasDeNodos(nodos));
@@ -92,7 +105,16 @@ export function crearAppPublica(opciones: OpcionesAppPublica) {
 
   const conSesion = requiereSesion(bd);
   app.use("/api/pedidos", conSesion, rutasDePedidos(gestionDePedidos(bd)));
-  app.use("/api/monitoreos", conSesion, rutasDeMonitoreos(gestionDeMonitoreos(bd)));
+  const monitoreos = gestionDeMonitoreos(bd, { alCambiar: novedades.monitoreoCambiado });
+  const resumen = consultasDeResumen(bd, monitoreos);
+  app.get("/api/monitoreos/:id/resumen", conSesion, async (peticion, respuesta) => {
+    const id = validarId(peticion.params.id);
+    respuesta.json(await resumen.uno(id, usuarioDe(respuesta)));
+  });
+  app.use("/api/monitoreos", conSesion, rutasDeMonitoreos(monitoreos));
+  app.use("/api/resumen", conSesion, rutasDeResumen(resumen));
+  app.use("/api/eventos", conSesion, rutasDeEventos(consultasDeEventos(bd), monitoreos));
+  app.get("/api/en-vivo", conSesion, enVivo(bd, novedades, latidoMs));
 
   app.use(() => {
     throw new ErrorHttp(404, "Ruta no encontrada");

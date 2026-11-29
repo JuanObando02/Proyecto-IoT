@@ -8,6 +8,7 @@ import {
 } from "@iot/compartido";
 import mqtt, { type MqttClient } from "mqtt";
 import type { BaseDeDatos } from "../db.js";
+import type { Novedades } from "../envivo/novedades.js";
 import { procesarEstado } from "../ingesta/estado.js";
 import { procesarEvento } from "../ingesta/eventos.js";
 import type { Mensajeria } from "../mensajeria.js";
@@ -17,6 +18,8 @@ export interface OpcionesPlataforma {
   url: string;
   clave: string;
   bd: BaseDeDatos;
+  /** A quién contar lo que llega, para la web en vivo. */
+  novedades?: Novedades;
   registrar?: (mensaje: string) => void;
   reconexionMs?: number;
 }
@@ -31,7 +34,7 @@ export interface Plataforma {
 }
 
 export function conectarPlataforma(opciones: OpcionesPlataforma): Plataforma {
-  const { url, clave, bd, registrar = console.log, reconexionMs = 2000 } = opciones;
+  const { url, clave, bd, novedades, registrar = console.log, reconexionMs = 2000 } = opciones;
   // Si el broker no está, se sigue intentando: la web funciona igual.
   const cliente = mqtt.connect(url, {
     clientId: USUARIO_PLATAFORMA,
@@ -81,11 +84,14 @@ export function conectarPlataforma(opciones: OpcionesPlataforma): Plataforma {
     if (canal === "estado") {
       enFila(mac, async () => {
         const aceptado = await procesarEstado(bd, mac, carga, { retenido: paquete.retain });
-        if (!aceptado) registrar(`MQTT: estado ignorado de ${mac}`);
+        if (!aceptado) return registrar(`MQTT: estado ignorado de ${mac}`);
+        novedades?.gatewayCambiado(mac);
       });
     } else if (canal === "eventos") {
       enFila(mac, async () => {
-        const respuesta = await procesarEvento(bd, mac, carga);
+        const respuesta = await procesarEvento(bd, mac, carga, new Date(), (id) =>
+          novedades?.eventoGuardado(id),
+        );
         if (!respuesta) return registrar(`MQTT: evento de ${mac} sin respuesta`);
         if (respuesta.resultado === "rechazado") {
           registrar(`MQTT: evento de ${mac} rechazado (${respuesta.motivo})`);
