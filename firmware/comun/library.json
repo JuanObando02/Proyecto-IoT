@@ -1,0 +1,7 @@
+{
+  "name": "comun",
+  "version": "0.1.0",
+  "description": "Protocolo BLE, cola en flash y detección compartidos por el nodo y el gateway",
+  "frameworks": "arduino",
+  "platforms": "espressif32"
+}

@@ -153,6 +153,6 @@ feat/<issue>-<tema> ──PR, squash──► develop ──PR, merge──► m
 | El cliente MQTT del ESP32 debe enviar SNI y validar la cadena de Let's Encrypt. Sin probar en placa. | #20 |
 | Memoria del gateway con BLE y TLS a la vez. | #20, #21 |
 | El prototipo ordena mal la cola entre reinicios (identificador aleatorio de arranque). | #19, #21 |
-| Cola llena: descartar lo más viejo (backend anterior) o rechazar lo nuevo (FríoTrack). **Por decidir.** | #19, #21 |
+| Cola llena: el nodo descarta lo más viejo y guarda las alertas en una cola aparte, que las lecturas normales no desplazan. **Aplicado como propuesta; por confirmar.** | #19, #21 |
 | El emparejamiento BLE puede dar problemas; si no funciona, queda como limitación documentada. | #24 |
 | Nombre de la aplicación y dominios pendientes de registro; todo va en variables de entorno. | #26 |
