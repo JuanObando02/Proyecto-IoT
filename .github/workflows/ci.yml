@@ -26,6 +26,12 @@ jobs:
       - run: npm run verificar
       - run: npm audit --audit-level=high
 
+  imagenes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f broker/Dockerfile .
+
   firmware:
     runs-on: ubuntu-latest
     steps:
