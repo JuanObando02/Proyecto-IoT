@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { esquemaClaveUsuario, esquemaNombreUsuario, LARGO_MINIMO_CLAVE } from "@iot/compartido";
 
 export interface ConfigBackend {
@@ -14,6 +15,8 @@ export interface ConfigBackend {
   /** Entrada interna del broker. */
   urlMqtt: string;
   claveMqtt: string;
+  /** Carpeta de la web compilada. */
+  directorioWeb: string;
 }
 
 const LARGO_MINIMO_SECRETO = 16;
@@ -49,6 +52,7 @@ export function leerConfig(entorno: Record<string, string | undefined>): ConfigB
   return {
     urlMqtt,
     claveMqtt,
+    directorioWeb: entorno.WEB_DIR || fileURLToPath(new URL("../../web/dist", import.meta.url)),
     urlBaseDeDatos,
     secretoInterno,
     secretoSesion,

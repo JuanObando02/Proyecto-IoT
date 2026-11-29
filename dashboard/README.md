@@ -2,7 +2,7 @@
 
 `backend/`: suscriptor MQTT, API y base de datos. `web/`: React con Vite.
 
-Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. Pendiente: issues #14 a #17. Ver [el plan](../docs/PLAN.md).
+Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. La web tiene la base y el acceso; pendientes sus pantallas (#15 a #17). Ver [el plan](../docs/PLAN.md).
 
 ## Servicios del backend
 
@@ -83,6 +83,18 @@ Limitación: si se aprueba un cambio de clave sin conexión con el broker **y** 
 | `MQTT_URL` | `mqtt://broker:1884` | Entrada interna del broker |
 | `MQTT_PLATAFORMA_CLAVE` | obligatoria | La misma que en el broker |
 | `NODE_ENV` | | Con `production`, la cookie solo viaja por HTTPS |
+| `WEB_DIR` | `dashboard/web/dist` | Carpeta de la web compilada |
+
+## Web
+
+React con Vite. El backend sirve la versión compilada en el mismo puerto que la API, con una política de contenido que solo admite archivos propios.
+
+```bash
+npm run local                 # todo en marcha, web en http://127.0.0.1:3000
+npm run dev -w @iot/web       # recarga al editar, en :5173; usa el backend del :3000
+```
+
+El nombre de la aplicación se cambia con `VITE_NOMBRE_APP` al compilar.
 
 ## Base de datos
 
