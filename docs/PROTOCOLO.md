@@ -50,7 +50,7 @@ MQTT 3.1.1. Los gateways entran por `mqtts://<dominio>:8883`; el TLS termina en 
 | Backend | `plataforma` | `plataforma` | solo 1884 | `respuesta` y `config` de cualquier gateway; `desconectar` | `eventos` y `estado` de todos |
 | Monitor | `monitor` | cualquiera que no sea una MAC ni `plataforma` | 1883 (vía 8883) | nada | todo, salvo `$SYS` |
 
-Un gateway pendiente o desactivado recibe `CONNACK` 5 (no autorizado). No hay conexiones anónimas. La restricción del client ID del monitor evita que desconecte a otro cliente al usar su identificador.
+Un gateway pendiente o desactivado recibe `CONNACK` 5 (no autorizado); si el broker no puede consultar al backend, `CONNACK` 3 (no disponible) y el gateway reintenta. No hay conexiones anónimas. El broker corta cualquier conexión que envíe un paquete de más de 4096 bytes. La restricción del client ID del monitor evita que desconecte a otro cliente al usar su identificador.
 
 ### Temas
 
@@ -185,7 +185,7 @@ El broker cierra la conexión de ese gateway. Se usa al desactivarlo o al aproba
 | `200 {"aprobado":false}` | No autorizado. |
 | `401` | Secreto interno incorrecto. |
 
-Si el backend no responde, el broker rechaza la conexión y el gateway reintenta.
+Si el backend no responde, el broker rechaza la conexión con `CONNACK` 3 y el gateway reintenta.
 
 ## 5. BLE entre nodo y gateway
 

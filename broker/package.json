@@ -7,6 +7,10 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@iot/compartido": "0.1.0"
+    "@iot/compartido": "0.1.0",
+    "aedes": "~1.2.0"
+  },
+  "devDependencies": {
+    "mqtt": "~5.16.1"
   }
 }
