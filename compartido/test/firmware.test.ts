@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import {
+  esquemaEstado,
   LIMITES_VALOR,
   RANGO_TEMPERATURA,
   TIPOS_EVENTO,
@@ -57,5 +58,14 @@ describe("protocolo.h", () => {
       `case IMPACTO: return valor >= ${impacto.minimo} && valor <= ${impacto.maximo};`,
     );
     expect([error_sensor.minimo, error_sensor.maximo]).toEqual([1, 3]);
+  });
+});
+
+// Las pruebas del firmware exigen que genere exactamente estos mensajes.
+describe("mensajes del gateway", () => {
+  const ejemplo = (archivo: string) => leer(`firmware/pruebas/unitarias/ejemplos/${archivo}`);
+
+  test("el estado cumple el contrato", () => {
+    expect(esquemaEstado.safeParse(JSON.parse(ejemplo("estado.json"))).success).toBe(true);
   });
 });

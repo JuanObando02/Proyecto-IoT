@@ -5,12 +5,14 @@
 #include <string.h>
 
 #include <deque>
+#include <fstream>
 #include <map>
 #include <string>
 
 #include "cola.h"
 #include "cola_prioridad.h"
 #include "deteccion.h"
+#include "mensajes.h"
 #include "protocolo.h"
 
 using namespace iot;
@@ -437,6 +439,39 @@ static void reloj() {
   COMPROBAR(pasaron(0x10, 0xFFFFFFF0u, 32) && !pasaron(0x10, 0xFFFFFFF0u, 33));
 }
 
+// Los mensajes de ejemplo se validan también contra `compartido/`.
+static std::string ejemplo(const char *archivo) {
+  std::ifstream f(std::string(EJEMPLOS) + "/" + archivo);
+  std::string linea;
+  std::getline(f, linea);
+  return linea;
+}
+
+static void mensajes() {
+  uint8_t mac[6];
+  char texto[LARGO_MAC];
+  COMPROBAR(macDesdeTexto("aa:bb:cc:00:00:11", mac));
+  macATexto(mac, texto);
+  COMPROBAR(strcmp(texto, "AA:BB:CC:00:00:11") == 0);
+  for (const char *mala : {"", "AA:BB:CC:00:00", "AA-BB-CC-00-00-11", "AA:BB:CC:00:00:1G",
+                           "AA:BB:CC:00:00:111"}) {
+    COMPROBAR(!macDesdeTexto(mala, mac));
+  }
+  COMPROBAR(!macDesdeTexto(nullptr, mac));
+
+  const uint8_t noVistos[2][6] = {{0xAA, 0xBB, 0xCC, 0, 0, 0x11}, {2, 0, 0, 0, 0, 0x0F}};
+  EstadoGateway estado = {"1.0.0", 86400, -61, 3, 120000, "ntp", noVistos, 2};
+  char json[512];
+  COMPROBAR(estadoAJson(estado, json, sizeof json));
+  COMPROBAR(ejemplo("estado.json") == json);
+  // Sin sitio no se entrega un mensaje cortado.
+  for (size_t largo = 1; largo <= strlen(json); largo++) {
+    char corto[512];
+    COMPROBAR(!estadoAJson(estado, corto, largo));
+  }
+  COMPROBAR(estadoAJson(estado, json, strlen(ejemplo("estado.json").c_str()) + 1));
+}
+
 int main() {
   colaEnOrden();
   colaTrasReiniciar();
@@ -452,6 +487,7 @@ int main() {
   golpes();
   fallas();
   reloj();
+  mensajes();
   printf("%d comprobaciones, %d fallos\n", comprobaciones, fallos);
   return fallos ? 1 : 0;
 }

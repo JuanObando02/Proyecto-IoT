@@ -9,5 +9,6 @@ salida="$(mktemp -d)"
 trap 'rm -rf "$salida"' EXIT
 # shellcheck disable=SC2086
 g++ -std=c++17 -Wall -Wextra -Werror -g ${CXXFLAGS:-} -I "$comun" \
+  -DEJEMPLOS="\"$aqui/ejemplos\"" \
   "$aqui/pruebas.cpp" "$comun/cola.cpp" -o "$salida/pruebas"
 "$salida/pruebas"

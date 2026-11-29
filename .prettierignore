@@ -4,3 +4,5 @@ coverage
 package-lock.json
 generado
 *.md
+# Mensajes tal como los genera el firmware, en una línea.
+firmware/pruebas/unitarias/ejemplos
