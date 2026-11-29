@@ -2,7 +2,7 @@
 
 `backend/`: suscriptor MQTT, API y base de datos. `web/`: React con Vite.
 
-Hecho: registro de gateways, usuarios, nodos, neveras, pedidos y monitoreos. Pendiente: issues #10 a #17. Ver [el plan](../docs/PLAN.md).
+Hecho: registro de gateways, usuarios, envíos e ingesta de eventos. Pendiente: issues #11 a #17. Ver [el plan](../docs/PLAN.md).
 
 ## Servicios del backend
 
@@ -18,6 +18,15 @@ Hecho: registro de gateways, usuarios, nodos, neveras, pedidos y monitoreos. Pen
 3. **Iniciar el monitoreo** (`POST /api/monitoreos`), que asocia pedido, nevera y nodo. Finalizarlo con `POST /api/monitoreos/:id/finalizar`.
 
 Iniciar o finalizar no envía nada al nodo: mide siempre, y cada evento se asocia por la hora en que se midió. Un nodo o una nevera no pueden estar en dos monitoreos a la vez.
+
+## Ingesta
+
+El backend se conecta al broker como `plataforma` y escucha los `eventos` y el `estado` de todos los gateways. Si el broker no está disponible, la web sigue funcionando y se reintenta.
+
+- Responde `guardado` o `rechazado` solo después de confirmar en la base; ante un fallo temporal no responde y el gateway reintenta.
+- Los rechazados se guardan con el mensaje original y el motivo.
+- Cada evento se asocia al monitoreo que estaba abierto en su hora de medición.
+- Un `estado` entregado como retenido se guarda, pero no cuenta como conexión reciente: «en línea» debe juzgarse también por la última conexión.
 
 ## Sesión y permisos
 
@@ -43,6 +52,8 @@ Iniciar o finalizar no envía nada al nodo: mide siempre, y cada evento se asoci
 | `SESION_SECRETO` | obligatoria | Firma la cookie (mínimo 32 caracteres) |
 | `OPERADOR_USUARIO` | `operador` | |
 | `OPERADOR_CLAVE` | obligatoria | Mínimo 12 caracteres |
+| `MQTT_URL` | `mqtt://broker:1884` | Entrada interna del broker |
+| `MQTT_PLATAFORMA_CLAVE` | obligatoria | La misma que en el broker |
 | `NODE_ENV` | | Con `production`, la cookie solo viaja por HTTPS |
 
 ## Base de datos

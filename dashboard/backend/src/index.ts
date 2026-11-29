@@ -3,11 +3,14 @@ import { crearBaseDeDatos } from "./db.js";
 import { crearAppInterna } from "./http/interna.js";
 import { crearAppPublica } from "./http/publica.js";
 import { sinMensajeria } from "./mensajeria.js";
+import { conectarPlataforma } from "./mqtt/plataforma.js";
 import { asegurarOperador } from "./usuarios/operador.js";
 
 const config = leerConfig(process.env);
 const bd = crearBaseDeDatos(config.urlBaseDeDatos);
 await asegurarOperador(bd, config.operador.usuario, config.operador.clave);
+
+const plataforma = conectarPlataforma({ url: config.urlMqtt, clave: config.claveMqtt, bd });
 
 const servidores = [
   crearAppPublica({
@@ -27,6 +30,7 @@ console.log(`Backend listo: web en :${config.puerto}, interno en :${config.puert
 for (const senal of ["SIGINT", "SIGTERM"] as const) {
   process.once(senal, async () => {
     for (const servidor of servidores) servidor.close();
+    await plataforma.cerrar();
     await bd.$disconnect();
     process.exit(0);
   });
