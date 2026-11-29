@@ -68,6 +68,15 @@ export type OrdenDesconectar = z.infer<typeof esquemaDesconectar>;
 
 export type EstadoGateway = Exclude<EstadoRegistro, "cambio_pendiente">;
 
+/** Lo que el gateway contó en su último estado. */
+export interface SaludGateway {
+  /** Eventos que aún no ha entregado. */
+  cola: number;
+  rssiWifi: number;
+  hora: (typeof FUENTES_HORA)[number];
+  nodosNoVistos: string[];
+}
+
 /** Gateway como lo entrega la API de gestión. */
 export interface VistaGateway {
   id: number;
@@ -79,6 +88,8 @@ export interface VistaGateway {
   huellaPendiente: string | null;
   firmware: string | null;
   ultimaConexion: string | null;
+  enLinea: boolean;
+  salud: SaludGateway | null;
   creadoEn: string;
   nodos: { id: number; mac: string; codigo: string; activo: boolean }[];
 }

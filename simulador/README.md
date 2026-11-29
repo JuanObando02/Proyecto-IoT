@@ -12,6 +12,14 @@ npm run local
 
 Levanta PostgreSQL, el broker, el backend y un simulador con datos de demostración, y muestra la dirección de la web y las claves (se generan la primera vez en `.local.json`, que no se sube).
 
+Para practicar el flujo completo desde cero (aprobar el gateway, registrar nodos, neveras, clientes y pedidos), usa una base vacía y sin datos de prueba:
+
+```bash
+BASE_LOCAL=postgresql://iot:iot-local@127.0.0.1:55432/iot_cero SIN_DEMO=1 npm run local
+```
+
+En PowerShell, define antes las variables: `$env:SIN_DEMO=1; $env:BASE_LOCAL="…"`. Los nodos se registran con las MAC que quieras: el simulador publica datos de los que tenga asignados.
+
 ## Contra un servidor ya en marcha
 
 ```bash

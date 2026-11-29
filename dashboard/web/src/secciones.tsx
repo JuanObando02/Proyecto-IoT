@@ -2,8 +2,12 @@
 import type { Rol } from "@iot/compartido";
 import type { ReactNode } from "react";
 import type { NombreIcono } from "./componentes/Icono";
+import { Clientes } from "./paginas/Clientes";
 import { EnConstruccion } from "./paginas/EnConstruccion";
+import { Envios } from "./paginas/Envios";
+import { Equipos } from "./paginas/Equipos";
 import { Alertas, Historial } from "./paginas/Eventos";
+import { Gateways } from "./paginas/Gateways";
 import { Resumen } from "./paginas/Resumen";
 
 export interface Seccion {
@@ -43,7 +47,7 @@ export const SECCIONES: Seccion[] = [
     icono: "envio",
     grupo: "Gestión",
     soloOperador: true,
-    pagina: <EnConstruccion titulo="Envíos" />,
+    pagina: <Envios />,
   },
   {
     ruta: "/equipos",
@@ -51,7 +55,7 @@ export const SECCIONES: Seccion[] = [
     icono: "nevera",
     grupo: "Gestión",
     soloOperador: true,
-    pagina: <EnConstruccion titulo="Nodos y neveras" />,
+    pagina: <Equipos />,
   },
   {
     ruta: "/gateways",
@@ -59,7 +63,7 @@ export const SECCIONES: Seccion[] = [
     icono: "equipo",
     grupo: "Gestión",
     soloOperador: true,
-    pagina: <EnConstruccion titulo="Gateways" />,
+    pagina: <Gateways />,
   },
   {
     ruta: "/clientes",
@@ -67,7 +71,7 @@ export const SECCIONES: Seccion[] = [
     icono: "clientes",
     grupo: "Gestión",
     soloOperador: true,
-    pagina: <EnConstruccion titulo="Clientes" />,
+    pagina: <Clientes />,
   },
   {
     ruta: "/sin-procesar",

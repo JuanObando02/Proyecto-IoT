@@ -2,6 +2,11 @@
 // gateway simulado con datos de demostración.
 //
 //   npm run local            (Ctrl+C para detener)
+//
+// Opciones por variables de entorno:
+//   SIN_DEMO=1      sin datos de prueba: el gateway espera que lo apruebes
+//   INTERVALO_S=15  segundos entre lecturas
+//   BASE_LOCAL=...  otra base de datos, por ejemplo para empezar de cero
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 process.chdir(RAIZ);
 
-const BASE = "postgresql://iot:iot-local@127.0.0.1:55432/iot";
+const BASE = process.env.BASE_LOCAL || "postgresql://iot:iot-local@127.0.0.1:55432/iot";
 const ARCHIVO = ".local.json";
 
 /** Claves propias de este equipo; se generan la primera vez y no se suben. */
@@ -105,7 +110,7 @@ for (let intento = 0; ; intento++) {
 
 arrancar("simulador", [
   "simulador/dist/index.js",
-  "--demo",
+  ...(process.env.SIN_DEMO ? [] : ["--demo"]),
   "--alertas",
   "--intervalo",
   process.env.INTERVALO_S ?? "15",
@@ -116,7 +121,7 @@ console.log(`
 ------------------------------------------------------------
  Web:        http://127.0.0.1:3000
  Operador:   operador  /  ${secretos.operador}
- Cliente:    demo      /  ${secretos.cliente}
+${process.env.SIN_DEMO ? " Sin datos de prueba: aprueba el gateway en la web." : ` Cliente:    demo      /  ${secretos.cliente}`}
  Ctrl+C detiene todo.
 ------------------------------------------------------------
 `);

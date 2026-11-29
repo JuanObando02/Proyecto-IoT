@@ -176,3 +176,41 @@ describe("edición y baja", () => {
     expect((await accion(ruta)).codigo).toBe(codigo);
   });
 });
+
+test("la lista dice si está en línea y qué contó por última vez", async () => {
+  await crear({ estado: "aprobado" });
+  const ver = async () => (await api.pedir("/api/gateways")).cuerpo.gateways[0];
+  expect(await ver()).toMatchObject({ enLinea: false, salud: null });
+
+  const estado = {
+    v: 1,
+    enLinea: true,
+    firmware: "1.0.0",
+    uptimeS: 10,
+    rssiWifi: -60,
+    cola: 3,
+    memoriaLibre: 1000,
+    hora: "ntp",
+    nodosNoVistos: [],
+  };
+  await base.bd.gateway.update({
+    where: { mac: MAC },
+    data: { ultimaConexion: new Date(), ultimoEstado: estado },
+  });
+  const salud = { cola: 3, rssiWifi: -60, hora: "ntp", nodosNoVistos: [] };
+  expect(await ver()).toMatchObject({ enLinea: true, salud });
+
+  // Tras caerse se conserva lo último que contó.
+  await base.bd.gateway.update({
+    where: { mac: MAC },
+    data: { ultimoEstado: { ...estado, enLinea: false } },
+  });
+  expect(await ver()).toMatchObject({ enLinea: false, salud });
+
+  // Un gateway desactivado nunca figura en línea.
+  await base.bd.gateway.update({
+    where: { mac: MAC },
+    data: { ultimoEstado: estado, estado: "desactivado" },
+  });
+  expect((await ver()).enLinea).toBe(false);
+});

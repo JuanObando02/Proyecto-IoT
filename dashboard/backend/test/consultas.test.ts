@@ -1,7 +1,7 @@
 import { GATEWAY_SIN_NOTICIAS_S, type PaginaEventos, SIN_DATOS_RECIENTES_S } from "@iot/compartido";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { consultasDeEventos } from "../src/consultas/eventos.js";
-import { gatewayEnLinea } from "../src/consultas/resumen.js";
+import { gatewayEnLinea } from "../src/gateways/estado.js";
 import { crearAppPublica } from "../src/http/publica.js";
 import { sinMensajeria } from "../src/mensajeria.js";
 import { crearBaseDePrueba } from "./base.js";
