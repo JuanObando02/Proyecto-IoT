@@ -51,7 +51,7 @@ Desde la misma pantalla. Las webs se interrumpen unos segundos. Comprueba que si
 
 1. Nuevo recurso desde el repositorio privado (la aplicación de GitHub de Coolify debe tener acceso a `Proyecto-IoT`), con build pack **Docker Compose**.
 2. Rama: la que se vaya a probar; en producción, `main`.
-3. Base directory `/`, Docker Compose location `/deploy/compose.yaml`.
+3. Base directory `/deploy`, Docker Compose location `/compose.yaml`. Coolify resuelve las rutas relativas desde la base, y el Compose usa `..` para construir desde la raíz del repositorio.
 4. Variables de entorno de [.env.example](.env.example). Los secretos se generan con `openssl rand -hex 24`.
 5. **No asignar dominio** en la pantalla del servicio: eso crea rutas web (HTTP) y MQTT usa las etiquetas del Compose.
 6. Desplegar y revisar que el registro diga `Broker listo`.
