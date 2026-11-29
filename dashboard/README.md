@@ -2,16 +2,27 @@
 
 `backend/`: suscriptor MQTT, API y base de datos. `web/`: React con Vite.
 
-Hecho: registro y aprobación de gateways. Pendiente: issues #8 a #17. Ver [el plan](../docs/PLAN.md).
+Hecho: registro de gateways, inicio de sesión y usuarios. Pendiente: issues #9 a #17. Ver [el plan](../docs/PLAN.md).
 
 ## Servicios del backend
 
 | Puerto | Rutas | Quién llega |
 |---|---|---|
-| 3000 | `POST /api/gateways/registro`, `/api/gateways` (gestión), `GET /api/salud` | Internet, a través de Traefik |
+| 3000 | `POST /api/gateways/registro`, `/api/sesion`, `/api/gateways`, `/api/usuarios`, `GET /api/salud` | Internet, a través de Traefik |
 | 3001 | `POST /interno/mqtt/auth` | Solo el broker; no se publica |
 
-La gestión responde 503 hasta que exista el inicio de sesión (#8).
+## Sesión y permisos
+
+| Ruta | Quién |
+|---|---|
+| `POST /api/gateways/registro`, `GET /api/salud` | Sin sesión |
+| `POST`, `GET` y `DELETE /api/sesion` | Cualquiera, para entrar, consultar y salir |
+| `/api/gateways`, `/api/usuarios` | Solo el operador |
+
+- Hay **una cuenta de operador**, definida por variables de entorno. Cambiar allí la clave o el usuario se aplica al reiniciar.
+- El operador crea las cuentas de cliente. Contraseñas de al menos 12 caracteres, guardadas con scrypt.
+- La sesión va en una cookie firmada de 7 días. Desactivar una cuenta o cambiar su clave cierra sus sesiones al instante.
+- Todo `POST` debe llevar `content-type: application/json` (protección contra CSRF).
 
 | Variable | Por defecto | Uso |
 |---|---|---|
@@ -19,6 +30,10 @@ La gestión responde 503 hasta que exista el inicio de sesión (#8).
 | `INTERNO_SECRETO` | obligatoria | El mismo que usa el broker (mínimo 16 caracteres) |
 | `PUERTO` | `3000` | |
 | `PUERTO_INTERNO` | `3001` | |
+| `SESION_SECRETO` | obligatoria | Firma la cookie (mínimo 32 caracteres) |
+| `OPERADOR_USUARIO` | `operador` | |
+| `OPERADOR_CLAVE` | obligatoria | Mínimo 12 caracteres |
+| `NODE_ENV` | | Con `production`, la cookie solo viaja por HTTPS |
 
 ## Base de datos
 

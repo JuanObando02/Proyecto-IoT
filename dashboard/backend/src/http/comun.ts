@@ -1,4 +1,4 @@
-import type { ErrorRequestHandler } from "express";
+import type { ErrorRequestHandler, RequestHandler } from "express";
 import { z } from "zod";
 import { ErrorHttp } from "../errores.js";
 
@@ -22,4 +22,22 @@ export const manejarErrores: ErrorRequestHandler = (error, _peticion, respuesta,
   }
   console.error(error);
   respuesta.status(500).json({ error: "Error interno" });
+};
+
+const esquemaId = z.coerce.number().int().positive().max(2_147_483_647);
+
+export const validarId = (texto: unknown) => validar(esquemaId, texto);
+
+/**
+ * Protección contra CSRF. Un formulario de otro sitio (incluso de otro
+ * subdominio) puede enviar un POST con la cookie, pero no con este tipo de
+ * contenido sin una consulta previa CORS, que aquí nunca se autoriza. PATCH y
+ * DELETE ya exigen esa consulta.
+ */
+export const exigirJson: RequestHandler = (peticion, _respuesta, siguiente) => {
+  const tipo = peticion.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (peticion.method === "POST" && tipo !== "application/json") {
+    throw new ErrorHttp(415, "Se requiere contenido application/json");
+  }
+  siguiente();
 };

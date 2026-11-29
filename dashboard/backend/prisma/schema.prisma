@@ -37,14 +37,16 @@ enum CalidadReloj {
 }
 
 model Usuario {
-  id        Int      @id @default(autoincrement())
-  usuario   String   @unique @db.VarChar(50)
-  nombre    String?  @db.VarChar(100)
-  claveHash String   @map("clave_hash")
-  rol       Rol
-  activo    Boolean  @default(true)
-  creadoEn  DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
-  pedidos   Pedido[]
+  id            Int      @id @default(autoincrement())
+  usuario       String   @unique @db.VarChar(50)
+  nombre        String?  @db.VarChar(100)
+  claveHash     String   @map("clave_hash")
+  rol           Rol
+  activo        Boolean  @default(true)
+  creadoEn      DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  /// Sube al desactivar o cambiar la clave: invalida las sesiones abiertas.
+  versionSesion Int      @default(0) @map("version_sesion")
+  pedidos       Pedido[]
 
   @@map("usuarios")
 }

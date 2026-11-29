@@ -4,4 +4,5 @@ export * from "./gateway.js";
 export * from "./mac.js";
 export * from "./reglas.js";
 export * from "./temas.js";
+export * from "./usuarios.js";
 export * from "./version.js";
