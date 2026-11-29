@@ -5,6 +5,7 @@ coverage/
 .pio/
 *.bin
 *.elf
+*.tsbuildinfo
 
 # Secretos
 .env
