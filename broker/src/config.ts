@@ -7,6 +7,8 @@ export interface ConfigBroker {
   urlBackend: string;
   secretoInterno: string;
   clavePlataforma: string;
+  /** Sin clave, el usuario `monitor` no existe. */
+  claveMonitor?: string | undefined;
 }
 
 const LARGO_MINIMO_SECRETO = 16;
@@ -18,6 +20,7 @@ export function leerConfig(entorno: Record<string, string | undefined>): ConfigB
     urlBackend: url(entorno, "BACKEND_URL", "http://dashboard:3001"),
     secretoInterno: secreto(entorno, "INTERNO_SECRETO"),
     clavePlataforma: secreto(entorno, "MQTT_PLATAFORMA_CLAVE"),
+    claveMonitor: entorno.MQTT_MONITOR_CLAVE ? secreto(entorno, "MQTT_MONITOR_CLAVE") : undefined,
   };
 }
 
@@ -40,9 +43,7 @@ function url(entorno: Record<string, string | undefined>, nombre: string, defect
 function secreto(entorno: Record<string, string | undefined>, nombre: string) {
   const valor = entorno[nombre] ?? "";
   if (valor.length < LARGO_MINIMO_SECRETO) {
-    throw new Error(
-      `${nombre} es obligatorio y debe tener al menos ${LARGO_MINIMO_SECRETO} caracteres`,
-    );
+    throw new Error(`${nombre} debe tener al menos ${LARGO_MINIMO_SECRETO} caracteres`);
   }
   return valor;
 }

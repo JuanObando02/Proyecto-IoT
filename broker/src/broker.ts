@@ -1,4 +1,5 @@
 import { createServer, type AddressInfo, type Server } from "node:net";
+import { esquemaDesconectar, TEMA_DESCONECTAR } from "@iot/compartido";
 import { Aedes, type AuthenticateError, type Client } from "aedes";
 import type { VerificarGateway } from "./backend.js";
 import type { ConfigBroker } from "./config.js";
@@ -27,6 +28,11 @@ export async function iniciarBroker(opciones: OpcionesBroker): Promise<BrokerEnM
   const { config, verificarGateway, registrar = console.log } = opciones;
   const entradas = new WeakMap<object, Entrada>();
   const identidades = new WeakMap<Client, Identidad>();
+  const conectados = new Map<string, Client>();
+  // Órdenes de desconexión recibidas por MAC, para anular también las
+  // autenticaciones que estaban en curso cuando llegó la orden.
+  const ordenes = new Map<string, number>();
+  const ordenesAlConectar = new WeakMap<Client, number>();
 
   const aedes = new Aedes({
     connectTimeout: 10_000,
@@ -34,10 +40,19 @@ export async function iniciarBroker(opciones: OpcionesBroker): Promise<BrokerEnM
     authenticate(cliente, usuario, clave, listo) {
       const entrada = entradas.get(cliente.conn);
       if (!entrada) return listo(null, false);
-      autenticar(
-        { entrada, clientId: cliente.id, usuario, clave: clave?.toString("utf8") },
-        { clavePlataforma: config.clavePlataforma, verificarGateway },
-      ).then((resultado) => {
+      ordenesAlConectar.set(cliente, ordenes.get(cliente.id) ?? 0);
+      const intento = {
+        entrada,
+        clientId: cliente.id,
+        usuario,
+        clave: clave?.toString("utf8"),
+        sesionLimpia: cliente.clean,
+      };
+      autenticar(intento, {
+        clavePlataforma: config.clavePlataforma,
+        claveMonitor: config.claveMonitor,
+        verificarGateway,
+      }).then((resultado) => {
         if (resultado.ok) {
           identidades.set(cliente, resultado.identidad);
           return listo(null, true);
@@ -80,13 +95,42 @@ export async function iniciarBroker(opciones: OpcionesBroker): Promise<BrokerEnM
     },
   });
 
-  aedes.on("clientReady", (cliente) => registrar(`conectado ${cliente.id}`));
-  aedes.on("clientDisconnect", (cliente) => registrar(`desconectado ${cliente.id}`));
+  aedes.on("clientReady", (cliente) => {
+    registrar(`conectado ${cliente.id}`);
+    conectados.set(cliente.id, cliente);
+    if ((ordenes.get(cliente.id) ?? 0) !== ordenesAlConectar.get(cliente)) cliente.close();
+  });
+  aedes.on("clientDisconnect", (cliente) => {
+    registrar(`desconectado ${cliente.id}`);
+    if (conectados.get(cliente.id) === cliente) conectados.delete(cliente.id);
+  });
   // Los rechazos de autenticación ya quedan registrados arriba.
   aedes.on("clientError", (cliente, error) => {
     if (identidades.has(cliente)) registrar(`error de ${cliente.id}: ${error.message}`);
   });
   await aedes.listen();
+
+  // Solo la plataforma puede publicar en este tema (ver permisos).
+  const desconectar = (carga: string) => {
+    const orden = esquemaDesconectar.safeParse(leerJson(carga));
+    if (!orden.success) return registrar("orden de desconexión mal formada");
+    const { mac } = orden.data;
+    ordenes.set(mac, (ordenes.get(mac) ?? 0) + 1);
+    const cliente = conectados.get(mac);
+    if (!cliente) return;
+    registrar(`desconexión ordenada de ${mac}`);
+    cliente.close();
+  };
+  await new Promise<void>((listo) => {
+    aedes.subscribe(
+      TEMA_DESCONECTAR,
+      (paquete, entregado) => {
+        desconectar(paquete.payload.toString());
+        entregado();
+      },
+      () => listo(),
+    );
+  });
 
   const abrir = (entrada: Entrada, puerto: number) => {
     const servidor = createServer((socket) => {
@@ -123,6 +167,14 @@ function escuchar(servidor: Server, puerto: number): Promise<Server> {
       listo(servidor);
     });
   });
+}
+
+function leerJson(texto: string): unknown {
+  try {
+    return JSON.parse(texto);
+  } catch {
+    return null;
+  }
 }
 
 const puertoDe = (servidor: Server) => (servidor.address() as AddressInfo).port;

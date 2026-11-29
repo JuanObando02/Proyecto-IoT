@@ -50,7 +50,7 @@ MQTT 3.1.1. Los gateways entran por `mqtts://<dominio>:8883`; el TLS termina en 
 | Backend | `plataforma` | `plataforma` | solo 1884 | `respuesta` y `config` de cualquier gateway; `desconectar` | `eventos` y `estado` de todos |
 | Monitor | `monitor` | cualquiera que no sea una MAC ni `plataforma` | 1883 (vía 8883) | nada | todo, salvo `$SYS` |
 
-Un gateway pendiente o desactivado recibe `CONNACK` 5 (no autorizado); si el broker no puede consultar al backend, `CONNACK` 3 (no disponible) y el gateway reintenta. No hay conexiones anónimas. El broker corta cualquier conexión que envíe un paquete de más de 4096 bytes. La restricción del client ID del monitor evita que desconecte a otro cliente al usar su identificador.
+Un gateway pendiente o desactivado recibe `CONNACK` 5 (no autorizado); si el broker no puede consultar al backend, `CONNACK` 3 (no disponible) y el gateway reintenta. No hay conexiones anónimas. Todos los clientes deben usar **sesión limpia**, para que el broker no acumule mensajes de quien está desconectado. El broker corta cualquier conexión que envíe un paquete de más de 4096 bytes. La restricción del client ID del monitor evita que desconecte a otro cliente al usar su identificador.
 
 ### Temas
 
@@ -169,7 +169,7 @@ Al conectar y cada 60 s:
 { "mac": "AA:BB:CC:DD:EE:FF" }
 ```
 
-El broker cierra la conexión de ese gateway. Se usa al desactivarlo o al aprobar un cambio de clave.
+El broker cierra la conexión de ese gateway, también si se estaba autenticando en ese momento. Se usa al desactivarlo o al aprobar un cambio de clave, **después** de guardar el cambio en la base.
 
 ## 4. Autenticación entre broker y backend
 

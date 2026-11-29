@@ -63,7 +63,14 @@ describe("configuración", () => {
     });
   });
 
+  test("el monitor solo existe si se define su clave", () => {
+    expect(leerConfig({ ...completa, MQTT_MONITOR_CLAVE: "" }).claveMonitor).toBeUndefined();
+    const clave = "m".repeat(16);
+    expect(leerConfig({ ...completa, MQTT_MONITOR_CLAVE: clave }).claveMonitor).toBe(clave);
+  });
+
   test.each([
+    { ...completa, MQTT_MONITOR_CLAVE: "corta" },
     { ...completa, INTERNO_SECRETO: "corto" },
     { ...completa, MQTT_PLATAFORMA_CLAVE: undefined },
     { ...completa, MQTT_PUERTO_DISPOSITIVOS: "abc" },
