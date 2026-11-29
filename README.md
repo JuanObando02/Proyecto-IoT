@@ -17,10 +17,11 @@ Empezar por [docs/PLAN.md](docs/PLAN.md).
 
 ## Desarrollo
 
-Requiere Node 22.12 o superior.
+Requiere Node 22.12 o superior y Docker (para PostgreSQL).
 
 ```bash
 npm install
+npm run bd:local                # PostgreSQL local en el puerto 55432
 npm run verificar               # formato, compilación, tipos de las pruebas y pruebas
 npm run dev -w @iot/web         # web en local
 npm run formato                 # aplica el formato

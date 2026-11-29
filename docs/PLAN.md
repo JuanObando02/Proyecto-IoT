@@ -149,8 +149,8 @@ feat/<issue>-<tema> ──PR, squash──► develop ──PR, merge──► m
 
 | Riesgo o punto | Dónde se resuelve |
 |---|---|
-| Entrada TCP 8883 en el Traefik de Coolify, enrutada por dominio (SNI). Nunca probada. | #5 |
-| El cliente MQTT del ESP32 debe enviar SNI y validar la cadena de Let's Encrypt. | #5, #20 |
+| Entrada TCP 8883 en el Traefik de Coolify: verificada en el servidor. MQTT Explorer en producción quedó sin probar. | #5 (cerrado) |
+| El cliente MQTT del ESP32 debe enviar SNI y validar la cadena de Let's Encrypt. Sin probar en placa. | #20 |
 | Memoria del gateway con BLE y TLS a la vez. | #20, #21 |
 | El prototipo ordena mal la cola entre reinicios (identificador aleatorio de arranque). | #19, #21 |
 | Cola llena: descartar lo más viejo (backend anterior) o rechazar lo nuevo (FríoTrack). **Por decidir.** | #19, #21 |
