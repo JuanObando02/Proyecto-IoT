@@ -7,6 +7,7 @@ COPY compartido/package.json compartido/
 COPY broker/package.json broker/
 COPY dashboard/backend/package.json dashboard/backend/
 COPY dashboard/web/package.json dashboard/web/
+COPY simulador/package.json simulador/
 
 FROM base AS compilacion
 RUN npm ci -w @iot/compartido -w @iot/broker --include-workspace-root

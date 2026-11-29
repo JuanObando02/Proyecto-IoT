@@ -10,7 +10,8 @@
     "compartido",
     "broker",
     "dashboard/backend",
-    "dashboard/web"
+    "dashboard/web",
+    "simulador"
   ],
   "scripts": {
     "build": "npm run generar -w @iot/backend && tsc -b && npm run build -w @iot/web",
@@ -19,7 +20,9 @@
     "formato": "prettier --write .",
     "formato:revisar": "prettier --check .",
     "verificar": "npm run formato:revisar && npm run build && npm run tipos:pruebas && npm test",
-    "bd:local": "docker compose -f deploy/compose.local.yaml up -d --wait"
+    "bd:local": "docker compose -f deploy/compose.local.yaml up -d --wait",
+    "simular": "node simulador/dist/index.js",
+    "local": "node scripts/local.mjs"
   },
   "devDependencies": {
     "@types/node": "~22.20.7",
