@@ -2,7 +2,7 @@
 
 Monitoreo de temperatura, aperturas e impactos de neveras de reactivos de diagnóstico durante el transporte terrestre. Proyecto de Internet de las Cosas, Universidad Santiago de Cali, Grupo 8.
 
-**Estado:** en planificación. Aún no hay código.
+**Estado:** estructura inicial. Todavía sin funcionalidad.
 
 | Carpeta | Contenido |
 |---|---|
@@ -14,6 +14,17 @@ Monitoreo de temperatura, aperturas e impactos de neveras de reactivos de diagn�
 | `docs/` | Plan, protocolo y documentación |
 
 Empezar por [docs/PLAN.md](docs/PLAN.md).
+
+## Desarrollo
+
+Requiere Node 22.12 o superior.
+
+```bash
+npm install
+npm run verificar               # formato, compilación, tipos de las pruebas y pruebas
+npm run dev -w @iot/web         # web en local
+npm run formato                 # aplica el formato
+```
 
 ## Equipo
 
