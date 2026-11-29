@@ -74,7 +74,7 @@ Casos de uso: registrar neveras, iniciar y finalizar monitoreo, medir temperatur
 
 ## 5. Contrato (resumen)
 
-La versión completa se escribe en `docs/PROTOCOLO.md` (issue #2). Lo que sigue es el punto de partida.
+La versión completa y vigente está en [PROTOCOLO.md](PROTOCOLO.md). Lo que sigue es un resumen.
 
 ### Identidad y registro del gateway
 
@@ -89,7 +89,7 @@ La versión completa se escribe en `docs/PROTOCOLO.md` (issue #2). Lo que sigue 
 |---|---|---|---|
 | `iot/v1/gateways/<mac>/eventos` | gateway → backend | No | Un evento por mensaje |
 | `iot/v1/gateways/<mac>/respuesta` | backend → gateway | No | `{id, resultado, motivo?}` |
-| `iot/v1/gateways/<mac>/config` | backend → gateway | Sí | Nodos asignados e intervalo |
+| `iot/v1/gateways/<mac>/config` | backend → gateway | Sí | Nodos asignados |
 | `iot/v1/gateways/<mac>/estado` | gateway → backend | Sí | Salud del gateway; *last will* `{"en_linea":false}` |
 
 El prefijo `iot` es neutro porque el nombre del producto está pendiente. Además hay un tema interno para que el backend ordene al broker desconectar un gateway.
