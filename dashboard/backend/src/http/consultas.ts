@@ -1,8 +1,14 @@
 import { once } from "node:events";
-import { esquemaFiltroEventos, esquemaPaginaEventos, type FiltroEventos } from "@iot/compartido";
+import {
+  esquemaFiltroEventos,
+  esquemaPaginaEventos,
+  esquemaPaginaRechazados,
+  type FiltroEventos,
+} from "@iot/compartido";
 import { type Response, Router } from "express";
 import { ENCABEZADO_CSV, lineaCsv } from "../consultas/csv.js";
 import type { consultasDeEventos } from "../consultas/eventos.js";
+import type { consultasDeRechazados } from "../consultas/rechazados.js";
 import type { consultasDeResumen } from "../consultas/resumen.js";
 import type { gestionDeMonitoreos } from "../envios/monitoreos.js";
 import { validar } from "./comun.js";
@@ -12,6 +18,14 @@ export function rutasDeResumen(resumen: ReturnType<typeof consultasDeResumen>) {
   const rutas = Router();
   rutas.get("/", async (_peticion, respuesta) => {
     respuesta.json({ monitoreos: await resumen.abiertos(usuarioDe(respuesta)) });
+  });
+  return rutas;
+}
+
+export function rutasDeRechazados(rechazados: ReturnType<typeof consultasDeRechazados>) {
+  const rutas = Router();
+  rutas.get("/", async (peticion, respuesta) => {
+    respuesta.json(await rechazados.pagina(validar(esquemaPaginaRechazados, peticion.query)));
   });
   return rutas;
 }

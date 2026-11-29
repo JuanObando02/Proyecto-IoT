@@ -2,7 +2,7 @@
 
 `backend/`: suscriptor MQTT, API y base de datos. `web/`: React con Vite.
 
-Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. La web tiene acceso, monitoreo y gestión; pendiente lo sin procesar (#17). Ver [el plan](../docs/PLAN.md).
+Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. La web está completa; falta desplegarla (#18). Ver [el plan](../docs/PLAN.md).
 
 ## Servicios del backend
 
@@ -37,10 +37,11 @@ El backend se conecta al broker como `plataforma` y escucha los `eventos` y el `
 | `GET /api/eventos` | Historial paginado, del más reciente al más antiguo |
 | `GET /api/eventos/csv` | Los mismos eventos en un archivo, del más antiguo al más reciente |
 | `GET /api/en-vivo` | Avisos a medida que ocurren (*Server-Sent Events*) |
+| `GET /api/rechazados` | Mensajes que no se pudieron guardar (solo operador), por páginas |
 
 El **estado** incluye la última temperatura, las alertas por tipo y si está «sin datos recientes» (más de 6 minutos sin temperatura). Al operador le dice además si el gateway está en línea: no anunció que se caía y dio noticias en los últimos 3 minutos.
 
-**Filtros** del historial y del CSV: `monitoreoId`, `tipo`, `alertas=1`, `desde` y `hasta` (fecha ISO con zona; `desde` entra y `hasta` no). El historial admite además `limite` (50 por defecto, hasta 1000) y `cursor`, que es el `siguiente` de la página anterior.
+**Filtros** del historial y del CSV: `monitoreoId`, `tipo`, `alertas=1`, `sinMonitoreo=1`, `desde` y `hasta` (fecha ISO con zona; `desde` entra y `hasta` no). El historial admite además `limite` (50 por defecto, hasta 1000) y `cursor`, que es el `siguiente` de la página anterior.
 
 El **CSV** está pensado para Excel en español de Colombia: separado por `;`, decimales con coma y fechas en hora de Colombia.
 
@@ -105,6 +106,7 @@ El nombre de la aplicación se cambia con `VITE_NOMBRE_APP` al compilar.
 | Envíos (operador) | Pedidos, iniciar y finalizar monitoreos |
 | Nodos y neveras (operador) | Alta, edición, asignación a gateway |
 | Clientes (operador) | Cuentas, contraseñas, desactivar |
+| Sin procesar (operador) | Mensajes rechazados con motivo y contenido, y eventos sin monitoreo |
 
 Las pantallas se actualizan solas con los avisos en vivo y, además, cada minuto. La gráfica parte la línea donde faltan lecturas.
 

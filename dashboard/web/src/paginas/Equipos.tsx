@@ -5,7 +5,7 @@ import {
   type VistaNevera,
   type VistaNodo,
 } from "@iot/compartido";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Cargando } from "../componentes/Cargando";
 import { Accion, Edicion, Formulario } from "../componentes/Formulario";
 import { Pagina } from "../componentes/Pagina";
@@ -44,6 +44,8 @@ function Nodos() {
   const nodos = useLista<VistaNodo>("nodos", { alAvisar: (a) => a.nombre === "monitoreo" });
   const gateways = useLista<VistaGateway>("gateways");
   const disponibles = gateways.lista ?? [];
+  // Se llega con la MAC puesta desde un mensaje rechazado.
+  const [parametros] = useSearchParams();
 
   return (
     <section className="gestion">
@@ -58,7 +60,12 @@ function Nodos() {
       >
         <label>
           MAC Bluetooth
-          <input name="mac" placeholder="AA:BB:CC:DD:EE:FF" required />
+          <input
+            name="mac"
+            placeholder="AA:BB:CC:DD:EE:FF"
+            defaultValue={parametros.get("mac") ?? ""}
+            required
+          />
         </label>
         <label>
           Código

@@ -8,6 +8,7 @@ import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { PaginaRechazados } from "@iot/compartido";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { crearBaseDePrueba } from "../../dashboard/backend/test/base.js";
 import { entrar, prepararDemo } from "../src/demo.js";
@@ -180,6 +181,10 @@ describe("del registro a la web, y de vuelta tras cada fallo", () => {
       valor: 5,
     });
     expect(respuesta).toMatchObject({ resultado: "rechazado", motivo: "nodo_desconocido" });
+    const operador = await entrar(urlApi, OPERADOR);
+    const { rechazados } = await operador<PaginaRechazados>("/api/rechazados");
+    expect(rechazados[0]).toMatchObject({ motivo: "nodo_desconocido", gateway: { mac: MAC } });
+    expect(rechazados[0]?.carga).toContain("02:00:00:00:00:99");
   });
 
   test("con el backend caído, el evento se reintenta y se guarda una sola vez", async () => {

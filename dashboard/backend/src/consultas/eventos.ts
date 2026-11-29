@@ -39,13 +39,17 @@ export function vistaDeEvento(fila: FilaEvento): VistaEvento {
 
 /** Un cliente solo ve eventos de sus monitoreos; nunca los que no tienen uno. */
 function condiciones(quien: VistaSesion, filtro: FiltroEventos): Prisma.EventoWhereInput[] {
-  const { monitoreoId, tipo, alertas, desde, hasta } = filtro;
+  const { monitoreoId, tipo, alertas, sinMonitoreo, desde, hasta } = filtro;
   return [
     quien.rol === "operador" ? {} : { sesion: alcance(quien) },
     {
       ...(monitoreoId && { sesionId: monitoreoId }),
       ...(tipo && { tipo }),
       ...(alertas === "1" && { alerta: true }),
+    },
+    // Va aparte para no pisar el filtro por monitoreo.
+    {
+      ...(sinMonitoreo === "1" && { sesionId: null }),
       ...((desde || hasta) && {
         medidoEn: { ...(desde && { gte: desde }), ...(hasta && { lt: hasta }) },
       }),

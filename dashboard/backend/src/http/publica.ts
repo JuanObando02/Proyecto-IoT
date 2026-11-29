@@ -3,6 +3,7 @@ import { esquemaRegistro } from "@iot/compartido";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import { consultasDeEventos } from "../consultas/eventos.js";
+import { consultasDeRechazados } from "../consultas/rechazados.js";
 import { consultasDeResumen } from "../consultas/resumen.js";
 import type { BaseDeDatos } from "../db.js";
 import { gestionDeMonitoreos } from "../envios/monitoreos.js";
@@ -16,7 +17,7 @@ import { registrarGateway } from "../gateways/registro.js";
 import type { Mensajeria } from "../mensajeria.js";
 import { gestionDeClientes } from "../usuarios/clientes.js";
 import { exigirJson, manejarErrores, validar, validarId } from "./comun.js";
-import { rutasDeEventos, rutasDeResumen } from "./consultas.js";
+import { rutasDeEventos, rutasDeRechazados, rutasDeResumen } from "./consultas.js";
 import { rutasDeMonitoreos, rutasDeNeveras, rutasDeNodos, rutasDePedidos } from "./envios.js";
 import { enVivo } from "./envivo.js";
 import { rutasDeGateways } from "./gateways.js";
@@ -106,6 +107,8 @@ export function crearAppPublica(opciones: OpcionesAppPublica) {
   const nodos = gestionDeNodos(bd, mensajeria, registrar);
   app.use("/api/nodos", soloOperador, rutasDeNodos(nodos));
   app.use("/api/neveras", soloOperador, rutasDeNeveras(gestionDeNeveras(bd)));
+  const rechazados = rutasDeRechazados(consultasDeRechazados(bd));
+  app.use("/api/rechazados", soloOperador, rechazados);
 
   const conSesion = requiereSesion(bd);
   app.use("/api/pedidos", conSesion, rutasDePedidos(gestionDePedidos(bd)));

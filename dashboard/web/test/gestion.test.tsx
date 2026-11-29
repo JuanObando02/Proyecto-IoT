@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { App } from "../src/App";
 import { generarClave } from "../src/paginas/Clientes";
-import { monitoreo } from "./ejemplos";
+import { evento, monitoreo } from "./ejemplos";
 import { enVivoFalso, OPERADOR, type Rutas, rutasDeSesion, servidorFalso } from "./falso";
 
 let confirmar = true;
@@ -404,5 +404,53 @@ describe("clientes", () => {
     const claves = Array.from({ length: 50 }, () => generarClave());
     expect(new Set(claves).size).toBe(50);
     expect(claves.every((c) => c.length === 16 && !/[0O1lI]/.test(c))).toBe(true);
+  });
+});
+
+describe("sin procesar", () => {
+  const rechazado = (id: number, motivo: string, carga: string) => ({
+    id,
+    motivo,
+    carga,
+    eventoId: null,
+    recibidoEn: "2026-11-29T15:00:00.000Z",
+    gateway: { mac: "AA:BB:CC:00:00:01", nombre: "ABC123" },
+  });
+  const rutas: Rutas = {
+    "GET /api/rechazados": ({ ruta }) =>
+      ruta.includes("cursor=")
+        ? [200, { rechazados: [rechazado(1, "formato", "esto no es JSON")], siguiente: null }]
+        : [
+            200,
+            {
+              rechazados: [rechazado(2, "nodo_desconocido", '{"nodo":"AA:BB:CC:00:00:99"}')],
+              siguiente: 2,
+            },
+          ],
+    "GET /api/eventos": () => [200, { eventos: [evento({ monitoreo: null })], siguiente: null }],
+    "GET /api/nodos": () => [200, { nodos: [] }],
+    "GET /api/gateways": () => [200, { gateways: [] }],
+    "GET /api/neveras": () => [200, { neveras: [] }],
+  };
+
+  test("un nodo no registrado aparece con su motivo y se puede ir a registrarlo", async () => {
+    const falso = abrir("/sin-procesar", rutas);
+    const uno = await ficha("Rechazado 2");
+    expect(uno.getByText("El nodo no está registrado o está desactivado")).toBeTruthy();
+    expect(uno.getByText("Gateway ABC123 · nodo AA:BB:CC:00:00:99")).toBeTruthy();
+    expect(uno.getByText('{"nodo":"AA:BB:CC:00:00:99"}')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cargar rechazados anteriores" }));
+    const viejo = await ficha("Rechazado 1");
+    expect(viejo.getByText("esto no es JSON")).toBeTruthy();
+    expect(screen.getAllByRole("listitem", { name: /Rechazado/ })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Cargar rechazados anteriores" })).toBeNull();
+
+    await screen.findByRole("table");
+    expect(falso.llamadas.some((l) => l.ruta.startsWith("/api/eventos?sinMonitoreo=1"))).toBe(true);
+
+    fireEvent.click(uno.getByRole("link", { name: "Registrar o revisar ese nodo" }));
+    await screen.findByRole("form", { name: "Registrar nodo" });
+    expect(valorDe(formulario("Registrar nodo"), "MAC Bluetooth")).toBe("AA:BB:CC:00:00:99");
   });
 });
