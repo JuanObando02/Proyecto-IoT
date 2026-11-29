@@ -22,7 +22,7 @@ const vista = ({ _count, creadoEn, ...resto }: Fila): VistaCliente => ({
 });
 
 /** Gestión de cuentas de cliente. La del operador no se toca desde aquí. */
-export function gestionDeClientes(bd: BaseDeDatos) {
+export function gestionDeClientes(bd: BaseDeDatos, alRevocar: (id: number) => void = () => {}) {
   async function cambiar(id: number, datos: Prisma.UsuarioUpdateInput) {
     const { count } = await bd.usuario.updateMany({
       where: { id, rol: "cliente" },
@@ -30,6 +30,13 @@ export function gestionDeClientes(bd: BaseDeDatos) {
     });
     if (!count) throw new ErrorHttp(404, "Ese cliente no existe");
     return vista(await bd.usuario.findUniqueOrThrow({ where: { id }, select: CAMPOS }));
+  }
+
+  /** Cambia la cuenta e invalida lo que tuviera abierto. */
+  async function revocar(id: number, datos: Prisma.UsuarioUpdateInput) {
+    const resultado = await cambiar(id, { ...datos, versionSesion: { increment: 1 } });
+    alRevocar(id);
+    return resultado;
   }
 
   return {
@@ -57,13 +64,10 @@ export function gestionDeClientes(bd: BaseDeDatos) {
     renombrar: (id: number, nombre: string | null) => cambiar(id, { nombre }),
 
     async restablecerClave(id: number, clave: string) {
-      return cambiar(id, {
-        claveHash: await hashClave(clave),
-        versionSesion: { increment: 1 },
-      });
+      return revocar(id, { claveHash: await hashClave(clave) });
     },
 
-    desactivar: (id: number) => cambiar(id, { activo: false, versionSesion: { increment: 1 } }),
+    desactivar: (id: number) => revocar(id, { activo: false }),
 
     reactivar: (id: number) => cambiar(id, { activo: true }),
   };

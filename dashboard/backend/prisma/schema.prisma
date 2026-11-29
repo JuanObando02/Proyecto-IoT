@@ -155,6 +155,8 @@ model Evento {
   @@index([sesionId, medidoEn(sort: Desc)])
   @@index([nodoId, medidoEn(sort: Desc)])
   @@index([alerta, medidoEn(sort: Desc)])
+  /// Historial completo, sin filtrar.
+  @@index([medidoEn(sort: Desc), id(sort: Desc)])
   @@map("eventos")
 }
 

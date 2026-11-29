@@ -10,6 +10,20 @@ export const INTERVALO_TEMPERATURA_S = 120;
 /** Sin temperatura durante más de este tiempo, una nevera está «sin datos recientes». */
 export const SIN_DATOS_RECIENTES_S = 360;
 
+/** `referencia`: la última temperatura, o el inicio del monitoreo si no hay ninguna. */
+export function sinDatosRecientes(referencia: Date, ahora: Date): boolean {
+  return ahora.getTime() - referencia.getTime() > SIN_DATOS_RECIENTES_S * 1000;
+}
+
+/**
+ * Un gateway publica su estado cada 60 s: sin noticias durante más de este
+ * tiempo se considera desconectado.
+ */
+export const GATEWAY_SIN_NOTICIAS_S = 180;
+
+/** Zona en la que se escriben las fechas de los archivos exportados. */
+export const ZONA_HORARIA = "America/Bogota";
+
 /** Valores que un sensor puede reportar; fuera de esto el evento se rechaza. */
 export const LIMITES_VALOR: Record<TipoEvento, { minimo: number; maximo: number }> = {
   temperatura: { minimo: -40, maximo: 80 },

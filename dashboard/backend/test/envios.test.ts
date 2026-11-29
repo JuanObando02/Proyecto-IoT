@@ -215,6 +215,19 @@ describe("monitoreos", () => {
     }
   }, 30_000);
 
+  test("tras finalizar se puede iniciar otro en el mismo segundo", async () => {
+    const { datos } = await escenario();
+    for (let vuelta = 0; vuelta < 3; vuelta++) {
+      const creado = await post("monitoreos", datos);
+      expect(creado.codigo).toBe(201);
+      await post(`monitoreos/${creado.cuerpo.id}/finalizar`);
+    }
+    const filas = await base.bd.sesion.findMany({ orderBy: { id: "asc" } });
+    for (const [i, fila] of filas.entries()) {
+      expect(fila.inicio.getTime()).toBeGreaterThanOrEqual(filas[i - 1]?.fin?.getTime() ?? 0);
+    }
+  });
+
   test("pedidos cruzados de nodos y neveras a la vez no se bloquean entre sí", async () => {
     const a = await escenario(1);
     const b = await escenario(2);

@@ -1,5 +1,6 @@
 import { leerConfig } from "./config.js";
 import { crearBaseDeDatos } from "./db.js";
+import { crearNovedades } from "./envivo/novedades.js";
 import { crearAppInterna } from "./http/interna.js";
 import { crearAppPublica } from "./http/publica.js";
 import { conectarPlataforma } from "./mqtt/plataforma.js";
@@ -9,12 +10,19 @@ const config = leerConfig(process.env);
 const bd = crearBaseDeDatos(config.urlBaseDeDatos);
 await asegurarOperador(bd, config.operador.usuario, config.operador.clave);
 
-const plataforma = conectarPlataforma({ url: config.urlMqtt, clave: config.claveMqtt, bd });
+const novedades = crearNovedades(bd);
+const plataforma = conectarPlataforma({
+  url: config.urlMqtt,
+  clave: config.claveMqtt,
+  bd,
+  novedades,
+});
 
 const servidores = [
   crearAppPublica({
     bd,
     mensajeria: plataforma.mensajeria,
+    novedades,
     sesion: { secreto: config.secretoSesion, segura: config.cookieSegura },
   }).listen(config.puerto, alEscuchar),
   crearAppInterna({ bd, secreto: config.secretoInterno }).listen(config.puertoInterno, alEscuchar),
@@ -29,6 +37,7 @@ console.log(`Backend listo: web en :${config.puerto}, interno en :${config.puert
 for (const senal of ["SIGINT", "SIGTERM"] as const) {
   process.once(senal, async () => {
     for (const servidor of servidores) servidor.close();
+    novedades.cerrar();
     await plataforma.cerrar();
     await bd.$disconnect();
     process.exit(0);

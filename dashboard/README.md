@@ -2,13 +2,13 @@
 
 `backend/`: suscriptor MQTT, API y base de datos. `web/`: React con Vite.
 
-Hecho: gateways, usuarios, envíos, ingesta y configuración remota. Pendiente: issues #12 a #17. Ver [el plan](../docs/PLAN.md).
+Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. Pendiente: issues #13 a #17. Ver [el plan](../docs/PLAN.md).
 
 ## Servicios del backend
 
 | Puerto | Rutas | Quién llega |
 |---|---|---|
-| 3000 | `POST /api/gateways/registro`, `/api/sesion`, `/api/gateways`, `/api/usuarios`, `GET /api/salud` | Internet, a través de Traefik |
+| 3000 | Toda la API (`/api/…`), incluido el registro de gateways | Internet, a través de Traefik |
 | 3001 | `POST /interno/mqtt/auth` | Solo el broker; no se publica |
 
 ## Envíos
@@ -28,6 +28,26 @@ El backend se conecta al broker como `plataforma` y escucha los `eventos` y el `
 - Cada evento se asocia al monitoreo que estaba abierto en su hora de medición.
 - Un `estado` entregado como retenido se guarda, pero no cuenta como conexión reciente: «en línea» debe juzgarse también por la última conexión.
 
+## Consultas
+
+| Ruta | Devuelve |
+|---|---|
+| `GET /api/resumen` | Estado de cada monitoreo abierto |
+| `GET /api/monitoreos/:id/resumen` | Estado de uno, abierto o finalizado |
+| `GET /api/eventos` | Historial paginado, del más reciente al más antiguo |
+| `GET /api/eventos/csv` | Los mismos eventos en un archivo, del más antiguo al más reciente |
+| `GET /api/en-vivo` | Avisos a medida que ocurren (*Server-Sent Events*) |
+
+El **estado** incluye la última temperatura, las alertas por tipo y si está «sin datos recientes» (más de 6 minutos sin temperatura). Al operador le dice además si el gateway está en línea: no anunció que se caía y dio noticias en los últimos 3 minutos.
+
+**Filtros** del historial y del CSV: `monitoreoId`, `tipo`, `alertas=1`, `desde` y `hasta` (fecha ISO con zona; `desde` entra y `hasta` no). El historial admite además `limite` (50 por defecto, hasta 1000) y `cursor`, que es el `siguiente` de la página anterior.
+
+El **CSV** está pensado para Excel en español de Colombia: separado por `;`, decimales con coma y fechas en hora de Colombia.
+
+**En vivo** envía `listo` al conectar, `evento` por cada dato nuevo, `monitoreo` cuando uno empieza o termina y, solo al operador, `gateway` cuando llega su estado. Los avisos perdidos no se repiten: tras cada `listo` la web debe volver a consultar. Los tipos están en [consultas.ts](../compartido/src/consultas.ts).
+
+Un cliente solo recibe, por cualquiera de estas vías, lo de sus propios monitoreos. Los eventos sin monitoreo solo los ve el operador.
+
 ## Configuración de los gateways
 
 Cada gateway aprobado tiene en el broker un mensaje retenido con sus nodos activos. Se actualiza al aprobarlo y al cambiar sus nodos; al desactivarlo se borra y se ordena desconectarlo.
@@ -43,7 +63,7 @@ Limitación: si se aprueba un cambio de clave sin conexión con el broker **y** 
 | `POST /api/gateways/registro`, `GET /api/salud` | Sin sesión |
 | `POST`, `GET` y `DELETE /api/sesion` | Cualquiera, para entrar, consultar y salir |
 | `/api/gateways`, `/api/usuarios`, `/api/nodos`, `/api/neveras` | Solo el operador |
-| `GET /api/pedidos`, `GET /api/monitoreos` | Operador (todo) y cliente (solo lo suyo) |
+| `GET /api/pedidos`, `GET /api/monitoreos`, `/api/resumen`, `/api/eventos`, `/api/en-vivo` | Operador (todo) y cliente (solo lo suyo) |
 | Crear o cambiar pedidos y monitoreos | Solo el operador |
 
 - Hay **una cuenta de operador**, definida por variables de entorno. Cambiar allí la clave o el usuario se aplica al reiniciar.

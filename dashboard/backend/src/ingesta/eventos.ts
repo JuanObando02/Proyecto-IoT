@@ -30,6 +30,8 @@ export async function procesarEvento(
   macGateway: string,
   carga: Buffer,
   ahora = new Date(),
+  /** Se llama solo cuando se crea una fila, no ante un reenvío. */
+  alGuardar: (id: string) => void = () => {},
 ): Promise<Respuesta | null> {
   const gateway = await bd.gateway.findUnique({
     where: { mac: macGateway },
@@ -109,6 +111,7 @@ export async function procesarEvento(
       ? guardado(evento.id)
       : rechazar("colision", evento.id);
   }
+  alGuardar(evento.id);
   return guardado(evento.id);
 }
 
