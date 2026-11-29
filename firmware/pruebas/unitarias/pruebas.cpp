@@ -7,11 +7,13 @@
 #include <deque>
 #include <fstream>
 #include <map>
+#include <set>
 #include <string>
 
 #include "cola.h"
 #include "cola_prioridad.h"
 #include "deteccion.h"
+#include "entrega.h"
 #include "mensajes.h"
 #include "protocolo.h"
 
@@ -472,6 +474,176 @@ static void mensajes() {
   COMPROBAR(estadoAJson(estado, json, strlen(ejemplo("estado.json").c_str()) + 1));
 }
 
+static const uint8_t NODO[6] = {0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0xF6};
+
+static Registro registroDe(uint32_t secuencia, uint8_t tipo, float valor, uint8_t calidad,
+                           uint8_t saturado = 0) {
+  uint32_t hora = calidad == SIN_HORA ? 0 : 1795960000u + 10 * (secuencia - 1);
+  return {1, tipo, calidad, saturado, 0x1a2b3c4d, secuencia, hora, 1000, valor};
+}
+
+static void recepcionBle() {
+  const uint32_t ahora = 1795960030u;
+  Registro salida{};
+  auto interpretar = [&](const Registro &r, uint32_t hora) {
+    return interpretarBle(reinterpret_cast<const uint8_t *>(&r), sizeof r, hora, salida);
+  };
+  const uint8_t vacio = 0;
+  COMPROBAR(interpretarBle(&vacio, 1, ahora, salida) == Recibido::VACIO);
+  const uint8_t basura[24] = {9};
+  COMPROBAR(interpretarBle(basura, 1, ahora, salida) == Recibido::ILEGIBLE);
+  COMPROBAR(interpretarBle(basura, 23, ahora, salida) == Recibido::ILEGIBLE);
+  COMPROBAR(interpretarBle(basura, 24, ahora, salida) == Recibido::ILEGIBLE);
+
+  Registro bueno = registroDe(1, TEMPERATURA, 5, SINCRONIZADO);
+  COMPROBAR(interpretar(bueno, 0) == Recibido::GUARDAR && salida.hora == bueno.hora);
+  Registro imposible = registroDe(2, TEMPERATURA, 500, SINCRONIZADO);
+  COMPROBAR(interpretar(imposible, ahora) == Recibido::DESCARTAR && salida.secuencia == 2);
+
+  Registro sinHora = registroDe(4, ERROR_SENSOR, 2, SIN_HORA);
+  COMPROBAR(interpretar(sinHora, 0) == Recibido::SIN_HORA);
+  COMPROBAR(interpretar(sinHora, ahora) == Recibido::GUARDAR);
+  COMPROBAR(salida.calidad == RECEPCION_GATEWAY && salida.hora == ahora);
+}
+
+static void mensajesDeEvento() {
+  Registro registros[] = {
+      registroDe(1, TEMPERATURA, -3.5f, SINCRONIZADO),
+      registroDe(2, APERTURA, 23.8f, ESTIMADO),
+      registroDe(3, IMPACTO, 27.71f, SINCRONIZADO, 1),
+      registroDe(4, ERROR_SENSOR, 2, RECEPCION_GATEWAY),
+  };
+  std::ifstream f(std::string(EJEMPLOS) + "/eventos.jsonl");
+  char json[256];
+  for (const Registro &r : registros) {
+    Lectura l;
+    memcpy(l.mac, NODO, 6);
+    l.registro = r;
+    std::string esperado;
+    std::getline(f, esperado);
+    COMPROBAR(eventoAJson(l, json, sizeof json));
+    COMPROBAR(esperado == json);
+    COMPROBAR(!eventoAJson(l, json, esperado.size()));  // sin sitio para el final
+  }
+  // Una lectura dañada no se publica.
+  Lectura mala;
+  memcpy(mala.mac, NODO, 6);
+  for (auto cambio : {+[](Registro &r) { r.calidad = SIN_HORA; },
+                      +[](Registro &r) { r.calidad = 4; },
+                      +[](Registro &r) { r.tipo = 0; },
+                      +[](Registro &r) { r.tipo = 5; },
+                      +[](Registro &r) { r.hora = 0; },
+                      +[](Registro &r) { r.arranque = 0; },
+                      +[](Registro &r) { r.valor = 999; },
+                      +[](Registro &r) { r.saturado = 1; }}) {
+    mala.registro = registroDe(1, TEMPERATURA, 5, SINCRONIZADO);
+    cambio(mala.registro);
+    COMPROBAR(!eventoAJson(mala, json, sizeof json));
+  }
+}
+
+static void turnos() {
+  Turno t(10000);
+  COMPROBAR(!t.esperando(0));
+  t.publicado(5000);
+  COMPROBAR(t.esperando(5001) && t.esperando(14999) && !t.esperando(15000));
+  t.publicado(15000);
+  t.liberar();
+  COMPROBAR(!t.esperando(15001));
+}
+
+// Del nodo al backend con cortes de energía en ambos, confirmaciones y
+// respuestas perdidas: todo lo que el nodo guardó llega, y el backend, que
+// descarta repetidos por `id`, lo cuenta una sola vez.
+static void recorridoCompleto(unsigned semilla) {
+  srand(semilla);
+  Memoria discoNodo, discoGateway;
+  using ColaNodo = ColaConPrioridad<Registro>;
+  using ColaGateway = ColaConPrioridad<Lectura>;
+  auto abrirNodo = [&] {
+    auto *c = new ColaNodo(discoNodo, "/n", "/a", 4, 100, 100);
+    c->abrir();
+    return c;
+  };
+  auto abrirGateway = [&] {
+    auto *c = new ColaGateway(discoGateway, "/n", "/a", 4, 100, 100);
+    c->abrir();
+    return c;
+  };
+  ColaNodo *nodo = abrirNodo();
+  ColaGateway *gateway = abrirGateway();
+  std::set<std::string> medidos, enBackend;
+  uint32_t secuencia = 0;
+  const uint32_t hora = 1795960000u;
+
+  auto paso = [&](bool medir, bool conFallos) {
+    if (medir) {
+      Registro r = registroDe(++secuencia, rand() % 3 ? TEMPERATURA : APERTURA,
+                              5, SINCRONIZADO);
+      if (nodo->agregar(r, r.tipo != TEMPERATURA)) {
+        char id[LARGO_ID];
+        idDeEvento(id, sizeof id, NODO, r.arranque, r.secuencia);
+        medidos.insert(id);
+      }
+    }
+    // BLE: leer, guardar y confirmar.
+    Registro leido;
+    if (nodo->primero(leido)) {
+      Registro salida{};
+      if (interpretarBle(reinterpret_cast<uint8_t *>(&leido), sizeof leido, hora, salida) ==
+          Recibido::GUARDAR) {
+        Lectura l;
+        memcpy(l.mac, NODO, 6);
+        l.registro = salida;
+        bool guardada = gateway->agregar(l, salida.tipo != TEMPERATURA);
+        if (guardada && !(conFallos && rand() % 5 == 0)) {  // confirmación perdida
+          uint32_t s = salida.secuencia;
+          nodo->sacarSi([s](const Registro &r) { return r.secuencia == s; });
+        }
+      }
+    }
+    // MQTT: publicar, guardar en el backend y recibir la respuesta.
+    Lectura primera;
+    if (gateway->primero(primera)) {
+      char json[256], id[LARGO_ID];
+      COMPROBAR(eventoAJson(primera, json, sizeof json));
+      idDeLectura(primera, id);
+      enBackend.insert(id);
+      if (!(conFallos && rand() % 5 == 0)) {  // respuesta perdida
+        std::string respondido = id;
+        gateway->sacarSi([&](const Lectura &l) {
+          char propio[LARGO_ID];
+          idDeLectura(l, propio);
+          return respondido == propio;
+        });
+      }
+    }
+  };
+
+  for (int i = 0; i < 300; i++) {
+    if (rand() % 30 == 0) discoNodo.autonomia = rand() % 60;
+    if (rand() % 30 == 0) discoGateway.autonomia = rand() % 60;
+    paso(rand() % 2, true);
+    if (discoNodo.apagado) {
+      discoNodo.encender();
+      delete nodo;
+      nodo = abrirNodo();
+    }
+    if (discoGateway.apagado) {
+      discoGateway.encender();
+      delete gateway;
+      gateway = abrirGateway();
+    }
+  }
+  discoNodo.encender();
+  discoGateway.encender();
+  for (int i = 0; i < 2000 && (nodo->tamano() || gateway->tamano()); i++) paso(false, false);
+  COMPROBAR(nodo->tamano() == 0 && gateway->tamano() == 0);
+  for (const auto &id : medidos) COMPROBAR(enBackend.count(id) == 1);
+  delete nodo;
+  delete gateway;
+}
+
 int main() {
   colaEnOrden();
   colaTrasReiniciar();
@@ -488,6 +660,10 @@ int main() {
   fallas();
   reloj();
   mensajes();
+  recepcionBle();
+  mensajesDeEvento();
+  turnos();
+  for (unsigned semilla = 1; semilla <= 200; semilla++) recorridoCompleto(semilla);
   printf("%d comprobaciones, %d fallos\n", comprobaciones, fallos);
   return fallos ? 1 : 0;
 }
