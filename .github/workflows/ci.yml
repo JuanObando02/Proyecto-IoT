@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  software:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verificar
+      - run: npm audit --audit-level=high
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        if: hashFiles('firmware/**/platformio.ini') != ''
+        with:
+          python-version: "3.13"
+      - name: Compilar cada proyecto de PlatformIO
+        if: hashFiles('firmware/**/platformio.ini') != ''
+        run: |
+          pip install platformio
+          find firmware -name platformio.ini -not -path '*/.pio/*' -print0 |
+            while IFS= read -r -d '' ini; do
+              pio run -d "$(dirname "$ini")" </dev/null
+            done

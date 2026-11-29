@@ -1,0 +1,29 @@
+{
+  "name": "proyecto-iot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "compartido",
+    "broker",
+    "dashboard/backend",
+    "dashboard/web"
+  ],
+  "scripts": {
+    "build": "tsc -b && npm run build -w @iot/web",
+    "tipos:pruebas": "tsc -p tsconfig.pruebas.json",
+    "test": "vitest run",
+    "formato": "prettier --write .",
+    "formato:revisar": "prettier --check .",
+    "verificar": "npm run formato:revisar && npm run build && npm run tipos:pruebas && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "~22.20.7",
+    "prettier": "~3.10.1",
+    "typescript": "~7.0.2",
+    "vitest": "~5.1.2"
+  }
+}
