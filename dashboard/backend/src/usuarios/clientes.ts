@@ -1,8 +1,8 @@
 import type { NuevoCliente, VistaCliente } from "@iot/compartido";
 import { hashClave } from "../contrasenas.js";
 import type { BaseDeDatos } from "../db.js";
-import { ErrorHttp } from "../errores.js";
-import { Prisma } from "../generado/prisma/client.js";
+import { ErrorHttp, sinDuplicar } from "../errores.js";
+import type { Prisma } from "../generado/prisma/client.js";
 
 const CAMPOS = {
   id: true,
@@ -43,23 +43,15 @@ export function gestionDeClientes(bd: BaseDeDatos) {
     },
 
     async crear({ usuario, nombre, clave }: NuevoCliente) {
-      try {
-        const fila = await bd.usuario.create({
-          data: {
-            usuario,
-            nombre: nombre ?? null,
-            rol: "cliente",
-            claveHash: await hashClave(clave),
-          },
+      const claveHash = await hashClave(clave);
+      const fila = await sinDuplicar(
+        bd.usuario.create({
+          data: { usuario, nombre: nombre ?? null, rol: "cliente", claveHash },
           select: CAMPOS,
-        });
-        return vista(fila);
-      } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-          throw new ErrorHttp(409, "Ese nombre de usuario ya existe");
-        }
-        throw error;
-      }
+        }),
+        "Ese nombre de usuario ya existe",
+      );
+      return vista(fila);
     },
 
     renombrar: (id: number, nombre: string | null) => cambiar(id, { nombre }),

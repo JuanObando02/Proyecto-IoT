@@ -3,12 +3,17 @@ import { esquemaRegistro } from "@iot/compartido";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import type { BaseDeDatos } from "../db.js";
+import { gestionDeMonitoreos } from "../envios/monitoreos.js";
+import { gestionDeNeveras } from "../envios/neveras.js";
+import { gestionDeNodos } from "../envios/nodos.js";
+import { gestionDePedidos } from "../envios/pedidos.js";
 import { ErrorHttp } from "../errores.js";
 import { gestionDeGateways } from "../gateways/gestion.js";
 import { registrarGateway } from "../gateways/registro.js";
 import type { Mensajeria } from "../mensajeria.js";
 import { gestionDeClientes } from "../usuarios/clientes.js";
 import { exigirJson, manejarErrores, validar } from "./comun.js";
+import { rutasDeMonitoreos, rutasDeNeveras, rutasDeNodos, rutasDePedidos } from "./envios.js";
 import { rutasDeGateways } from "./gateways.js";
 import {
   cookieDeSesion,
@@ -80,6 +85,14 @@ export function crearAppPublica(opciones: OpcionesAppPublica) {
   const gateways = gestionDeGateways(bd, mensajeria, registrar);
   app.use("/api/gateways", soloOperador, rutasDeGateways(gateways));
   app.use("/api/usuarios", soloOperador, rutasDeUsuarios(gestionDeClientes(bd)));
+
+  const nodos = gestionDeNodos(bd, mensajeria, registrar);
+  app.use("/api/nodos", soloOperador, rutasDeNodos(nodos));
+  app.use("/api/neveras", soloOperador, rutasDeNeveras(gestionDeNeveras(bd)));
+
+  const conSesion = requiereSesion(bd);
+  app.use("/api/pedidos", conSesion, rutasDePedidos(gestionDePedidos(bd)));
+  app.use("/api/monitoreos", conSesion, rutasDeMonitoreos(gestionDeMonitoreos(bd)));
 
   app.use(() => {
     throw new ErrorHttp(404, "Ruta no encontrada");
