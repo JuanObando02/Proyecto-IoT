@@ -130,7 +130,8 @@ Reglas:
 3. Un `id` repetido con el mismo `nodo`, `tipo`, `valor` y `saturado` responde `guardado` sin crear otra fila. Se conservan el `ts` y la `calidadReloj` de la primera vez.
 4. Todo rechazo se guarda con el mensaje original y su motivo.
 5. Ante un fallo temporal (por ejemplo, la base caída) el backend **no responde**.
-6. Si un mensaje no tiene un `id` de texto, el backend lo guarda como rechazado pero no puede responder. Por eso el gateway solo publica registros que haya podido leer y convertir correctamente, y descarta (avisando por serie) los ilegibles.
+6. El backend solo procesa eventos de gateways aprobados; a los demás no les responde.
+7. Si un mensaje no tiene un `id` de texto, el backend lo guarda como rechazado pero no puede responder. Por eso el gateway solo publica registros que haya podido leer y convertir correctamente, y descarta (avisando por serie) los ilegibles.
 
 ### 3.3 `config`
 

@@ -11,6 +11,9 @@ export interface ConfigBackend {
   /** La cookie de sesión solo viaja por HTTPS. */
   cookieSegura: boolean;
   operador: { usuario: string; clave: string };
+  /** Entrada interna del broker. */
+  urlMqtt: string;
+  claveMqtt: string;
 }
 
 const LARGO_MINIMO_SECRETO = 16;
@@ -35,7 +38,17 @@ export function leerConfig(entorno: Record<string, string | undefined>): ConfigB
   if (!clave.success) {
     throw new Error(`OPERADOR_CLAVE debe tener al menos ${LARGO_MINIMO_CLAVE} caracteres`);
   }
+  const claveMqtt = entorno.MQTT_PLATAFORMA_CLAVE ?? "";
+  if (claveMqtt.length < LARGO_MINIMO_SECRETO) {
+    throw new Error(`MQTT_PLATAFORMA_CLAVE debe tener al menos ${LARGO_MINIMO_SECRETO} caracteres`);
+  }
+  const urlMqtt = entorno.MQTT_URL || "mqtt://broker:1884";
+  if (!URL.canParse(urlMqtt) || !/^mqtts?:/.test(urlMqtt)) {
+    throw new Error("MQTT_URL debe ser una dirección mqtt o mqtts");
+  }
   return {
+    urlMqtt,
+    claveMqtt,
     urlBaseDeDatos,
     secretoInterno,
     secretoSesion,
