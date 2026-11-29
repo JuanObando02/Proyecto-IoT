@@ -1,4 +1,5 @@
 /** Contrato entre firmware, broker, backend y web. Ver docs/PROTOCOLO.md. */
+export * from "./envios.js";
 export * from "./eventos.js";
 export * from "./gateway.js";
 export * from "./mac.js";

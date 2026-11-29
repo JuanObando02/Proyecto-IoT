@@ -3,7 +3,7 @@ import { huella } from "../claves.js";
 import type { BaseDeDatos } from "../db.js";
 import { ErrorHttp } from "../errores.js";
 import type { Prisma } from "../generado/prisma/client.js";
-import type { Mensajeria } from "../mensajeria.js";
+import { avisar, type Mensajeria } from "../mensajeria.js";
 
 const CON_NODOS = {
   nodos: {
@@ -52,16 +52,6 @@ export function gestionDeGateways(
     return vista(await buscar(id));
   }
 
-  /**
-   * El cambio ya está guardado: un fallo al avisar por MQTT se registra y no
-   * deshace la operación. La configuración se republica al reconectar.
-   */
-  async function avisar(...avisos: (() => Promise<void>)[]) {
-    for (const aviso of avisos) {
-      await aviso().catch((error: Error) => registrar(`Aviso MQTT fallido: ${error.message}`));
-    }
-  }
-
   return {
     async listar(): Promise<VistaGateway[]> {
       const filas = await bd.gateway.findMany({ include: CON_NODOS, orderBy: { id: "asc" } });
@@ -77,7 +67,7 @@ export function gestionDeGateways(
         { estado: "pendiente", claveHash: g.claveHash },
         { estado: "aprobado" },
       );
-      await avisar(() => mensajeria.publicarConfig(g.mac));
+      await avisar(registrar, () => mensajeria.publicarConfig(g.mac));
       return resultado;
     },
 
@@ -92,7 +82,7 @@ export function gestionDeGateways(
         { claveHash: nueva, clavePendienteHash: null },
       );
       // La conexión vigente usa la clave anterior.
-      await avisar(() => mensajeria.desconectar(g.mac));
+      await avisar(registrar, () => mensajeria.desconectar(g.mac));
       return resultado;
     },
 
@@ -120,6 +110,7 @@ export function gestionDeGateways(
         { estado: "desactivado", clavePendienteHash: null },
       );
       await avisar(
+        registrar,
         () => mensajeria.desconectar(g.mac),
         () => mensajeria.borrarConfig(g.mac),
       );
@@ -131,7 +122,7 @@ export function gestionDeGateways(
       const g = await buscar(id);
       if (g.estado !== "desactivado") throw new ErrorHttp(409, "El gateway no está desactivado");
       const resultado = await cambiar(id, { estado: "desactivado" }, { estado: "aprobado" });
-      await avisar(() => mensajeria.publicarConfig(g.mac));
+      await avisar(registrar, () => mensajeria.publicarConfig(g.mac));
       return resultado;
     },
   };
