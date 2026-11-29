@@ -1,0 +1,22 @@
+# Dependencias y compilados
+node_modules/
+dist/
+coverage/
+.pio/
+*.bin
+*.elf
+
+# Secretos
+.env
+.env.*
+!.env.example
+secrets.h
+certs/
+*.key
+*.pem
+
+# Entregas y locales
+*.zip
+*.log
+.DS_Store
+Thumbs.db
