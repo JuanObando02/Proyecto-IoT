@@ -9,7 +9,7 @@ import { crearAppInterna } from "../src/http/interna.js";
 import { crearAppPublica } from "../src/http/publica.js";
 import { sinMensajeria } from "../src/mensajeria.js";
 import { crearBaseDePrueba } from "./base.js";
-import { levantar } from "./servidor.js";
+import { entrarComoOperador, levantar, SESION } from "./servidor.js";
 
 const SECRETO = "secreto-interno-de-prueba";
 const MAC = "C8:2E:18:5F:5D:08";
@@ -43,10 +43,11 @@ beforeAll(async () => {
     crearAppPublica({
       bd: base.bd,
       mensajeria: sinMensajeria,
-      autorizarOperador: (_peticion, _respuesta, siguiente) => siguiente(),
+      sesion: SESION,
       registrar: () => {},
     }),
   );
+  await entrarComoOperador(base.bd, publica);
 }, 60_000);
 afterAll(async () => {
   await Promise.all(brokers.map((b) => b.cerrar()));

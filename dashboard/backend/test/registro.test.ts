@@ -5,7 +5,7 @@ import { MAXIMO_PENDIENTES } from "../src/gateways/registro.js";
 import { crearAppPublica } from "../src/http/publica.js";
 import { sinMensajeria } from "../src/mensajeria.js";
 import { crearBaseDePrueba } from "./base.js";
-import { levantar } from "./servidor.js";
+import { levantar, SESION } from "./servidor.js";
 
 const MAC = "C8:2E:18:5F:5D:08";
 const CLAVE_A = "a".repeat(64);
@@ -18,6 +18,7 @@ const app = (registrosPorMinuto = 10_000) =>
   crearAppPublica({
     bd: base.bd,
     mensajeria: sinMensajeria,
+    sesion: SESION,
     registrosPorMinuto,
     registrar: () => {},
   });
@@ -40,6 +41,8 @@ const crear = (datos: { estado?: "aprobado" | "desactivado"; clavePendienteHash?
 test("MAC desconocida: crea el gateway pendiente con el resumen de la clave", async () => {
   const r = await registrar({ mac: MAC, clave: CLAVE_A, firmware: "1.0.0" });
   expect(r).toEqual({ codigo: 202, cuerpo: { estado: "pendiente" } });
+  // El registro no abre sesión.
+  expect(api.cookies.size).toBe(0);
   expect(await fila()).toMatchObject({
     estado: "pendiente",
     claveHash: resumen(CLAVE_A),

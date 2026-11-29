@@ -3,13 +3,18 @@ import { crearBaseDeDatos } from "./db.js";
 import { crearAppInterna } from "./http/interna.js";
 import { crearAppPublica } from "./http/publica.js";
 import { sinMensajeria } from "./mensajeria.js";
+import { asegurarOperador } from "./usuarios/operador.js";
 
 const config = leerConfig(process.env);
 const bd = crearBaseDeDatos(config.urlBaseDeDatos);
-await bd.$queryRaw`SELECT 1`;
+await asegurarOperador(bd, config.operador.usuario, config.operador.clave);
 
 const servidores = [
-  crearAppPublica({ bd, mensajeria: sinMensajeria }).listen(config.puerto, alEscuchar),
+  crearAppPublica({
+    bd,
+    mensajeria: sinMensajeria,
+    sesion: { secreto: config.secretoSesion, segura: config.cookieSegura },
+  }).listen(config.puerto, alEscuchar),
   crearAppInterna({ bd, secreto: config.secretoInterno }).listen(config.puertoInterno, alEscuchar),
 ];
 

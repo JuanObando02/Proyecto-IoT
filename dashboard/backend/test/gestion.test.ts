@@ -3,7 +3,7 @@ import { huella, resumen } from "../src/claves.js";
 import { crearAppPublica } from "../src/http/publica.js";
 import type { Mensajeria } from "../src/mensajeria.js";
 import { crearBaseDePrueba } from "./base.js";
-import { levantar } from "./servidor.js";
+import { entrarComoOperador, levantar, SESION } from "./servidor.js";
 
 const MAC = "C8:2E:18:5F:5D:08";
 const HASH_A = resumen("a".repeat(64));
@@ -30,10 +30,11 @@ beforeAll(async () => {
     crearAppPublica({
       bd: base.bd,
       mensajeria,
-      autorizarOperador: (_peticion, _respuesta, siguiente) => siguiente(),
+      sesion: SESION,
       registrar: () => {},
     }),
   );
+  await entrarComoOperador(base.bd, api);
 }, 60_000);
 beforeEach(async () => {
   await base.bd.$executeRawUnsafe("TRUNCATE nodos, gateways RESTART IDENTITY CASCADE");
@@ -51,18 +52,17 @@ const fila = () => base.bd.gateway.findUniqueOrThrow({ where: { mac: MAC } });
 const accion = (ruta: string, cuerpo: unknown = {}) =>
   api.pedir(`/api/gateways/${ruta}`, { cuerpo });
 
-test("sin inicio de sesión la gestión está cerrada", async () => {
-  const cerrada = await levantar(crearAppPublica({ bd: base.bd, mensajeria }));
+test("sin sesión la gestión responde 401 y no cambia nada", async () => {
+  const anonimo = api.navegador();
   const { id } = await crear();
   for (const r of [
-    await cerrada.pedir("/api/gateways"),
-    await cerrada.pedir(`/api/gateways/${id}/aprobar`, { cuerpo: { huella: huella(HASH_A) } }),
-    await cerrada.pedir(`/api/gateways/${id}/desactivar`, { cuerpo: {} }),
+    await anonimo.pedir("/api/gateways"),
+    await anonimo.pedir(`/api/gateways/${id}/aprobar`, { cuerpo: { huella: huella(HASH_A) } }),
+    await anonimo.pedir(`/api/gateways/${id}/desactivar`, { cuerpo: {} }),
   ]) {
-    expect(r.codigo).toBe(503);
+    expect(r.codigo).toBe(401);
   }
   expect((await fila()).estado).toBe("pendiente");
-  await cerrada.cerrar();
 });
 
 test("la lista muestra huellas y nodos, nunca los resúmenes completos", async () => {
