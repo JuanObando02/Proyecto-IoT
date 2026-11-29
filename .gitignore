@@ -6,6 +6,7 @@ coverage/
 *.bin
 *.elf
 *.tsbuildinfo
+generado/
 
 # Secretos
 .env

@@ -4,9 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "generar": "prisma generate",
+    "migrar": "prisma migrate deploy",
+    "migracion": "prisma migrate dev"
   },
   "dependencies": {
-    "@iot/compartido": "0.1.0"
+    "@iot/compartido": "0.1.0",
+    "@prisma/adapter-pg": "~7.10.1",
+    "@prisma/client": "~7.10.1",
+    "pg": "~8.23.1",
+    "prisma": "~7.10.1"
+  },
+  "devDependencies": {
+    "@types/pg": "~8.23.1"
   }
 }
