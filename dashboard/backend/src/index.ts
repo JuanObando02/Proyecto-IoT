@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { leerConfig } from "./config.js";
 import { crearBaseDeDatos } from "./db.js";
 import { crearNovedades } from "./envivo/novedades.js";
@@ -18,11 +20,15 @@ const plataforma = conectarPlataforma({
   novedades,
 });
 
+const hayWeb = existsSync(join(config.directorioWeb, "index.html"));
+if (!hayWeb) console.log(`Sin web compilada en ${config.directorioWeb}: solo se sirve la API`);
+
 const servidores = [
   crearAppPublica({
     bd,
     mensajeria: plataforma.mensajeria,
     novedades,
+    web: hayWeb ? config.directorioWeb : undefined,
     sesion: { secreto: config.secretoSesion, segura: config.cookieSegura },
   }).listen(config.puerto, alEscuchar),
   crearAppInterna({ bd, secreto: config.secretoInterno }).listen(config.puertoInterno, alEscuchar),

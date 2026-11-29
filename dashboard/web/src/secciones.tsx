@@ -1,0 +1,81 @@
+/** Las pantallas de la aplicación: dirección, menú y quién puede abrirlas. */
+import type { Rol } from "@iot/compartido";
+import type { ReactNode } from "react";
+import type { NombreIcono } from "./componentes/Icono";
+import { EnConstruccion } from "./paginas/EnConstruccion";
+
+export interface Seccion {
+  ruta: string;
+  titulo: string;
+  icono: NombreIcono;
+  grupo: "Monitoreo" | "Gestión";
+  soloOperador?: boolean;
+  pagina: ReactNode;
+}
+
+export const SECCIONES: Seccion[] = [
+  {
+    ruta: "/",
+    titulo: "Resumen",
+    icono: "resumen",
+    grupo: "Monitoreo",
+    pagina: <EnConstruccion titulo="Resumen" />,
+  },
+  {
+    ruta: "/alertas",
+    titulo: "Alertas",
+    icono: "alerta",
+    grupo: "Monitoreo",
+    pagina: <EnConstruccion titulo="Alertas" />,
+  },
+  {
+    ruta: "/historial",
+    titulo: "Historial",
+    icono: "historial",
+    grupo: "Monitoreo",
+    pagina: <EnConstruccion titulo="Historial" />,
+  },
+  {
+    ruta: "/envios",
+    titulo: "Envíos",
+    icono: "envio",
+    grupo: "Gestión",
+    soloOperador: true,
+    pagina: <EnConstruccion titulo="Envíos" />,
+  },
+  {
+    ruta: "/equipos",
+    titulo: "Nodos y neveras",
+    icono: "nevera",
+    grupo: "Gestión",
+    soloOperador: true,
+    pagina: <EnConstruccion titulo="Nodos y neveras" />,
+  },
+  {
+    ruta: "/gateways",
+    titulo: "Gateways",
+    icono: "equipo",
+    grupo: "Gestión",
+    soloOperador: true,
+    pagina: <EnConstruccion titulo="Gateways" />,
+  },
+  {
+    ruta: "/clientes",
+    titulo: "Clientes",
+    icono: "clientes",
+    grupo: "Gestión",
+    soloOperador: true,
+    pagina: <EnConstruccion titulo="Clientes" />,
+  },
+  {
+    ruta: "/sin-procesar",
+    titulo: "Sin procesar",
+    icono: "rechazado",
+    grupo: "Gestión",
+    soloOperador: true,
+    pagina: <EnConstruccion titulo="Sin procesar" />,
+  },
+];
+
+export const seccionesDe = (rol: Rol) =>
+  SECCIONES.filter((seccion) => rol === "operador" || !seccion.soloOperador);

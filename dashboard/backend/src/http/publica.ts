@@ -29,11 +29,14 @@ import {
   usuarioDe,
 } from "./sesion.js";
 import { rutasDeUsuarios } from "./usuarios.js";
+import { cabecerasDeSeguridad, servirWeb } from "./web.js";
 
 export interface OpcionesAppPublica {
   bd: BaseDeDatos;
   mensajeria: Mensajeria;
   sesion: OpcionesSesion;
+  /** Carpeta con la web compilada; sin ella solo hay API. */
+  web?: string | undefined;
   /** Compartidas con la ingesta para avisar en vivo de lo que llega. */
   novedades?: Novedades;
   /** Cada cuánto se envía algo por una conexión en vivo sin avisos. */
@@ -60,6 +63,7 @@ export function crearAppPublica(opciones: OpcionesAppPublica) {
   app.disable("x-powered-by");
   // Un solo proxy delante (Traefik): la IP real es la última de X-Forwarded-For.
   app.set("trust proxy", 1);
+  app.use(cabecerasDeSeguridad({ soloHttps: sesion.segura }));
   app.use("/api", (_peticion, respuesta, siguiente) => {
     respuesta.set("cache-control", "no-store");
     siguiente();
@@ -115,6 +119,8 @@ export function crearAppPublica(opciones: OpcionesAppPublica) {
   app.use("/api/resumen", conSesion, rutasDeResumen(resumen));
   app.use("/api/eventos", conSesion, rutasDeEventos(consultasDeEventos(bd), monitoreos));
   app.get("/api/en-vivo", conSesion, enVivo(bd, novedades, latidoMs));
+
+  if (opciones.web) app.use(servirWeb(opciones.web));
 
   app.use(() => {
     throw new ErrorHttp(404, "Ruta no encontrada");

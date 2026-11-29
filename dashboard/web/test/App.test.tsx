@@ -1,8 +1,129 @@
-import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test } from "vitest";
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act } from "react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { api } from "../src/api";
 import { App } from "../src/App";
+import { CLIENTE, OPERADOR, rutasDeSesion, servidorFalso } from "./falso";
 
-test("muestra el nombre provisional y admite otro", () => {
-  expect(renderToStaticMarkup(<App />)).toContain("<h1>FríoTrack</h1>");
-  expect(renderToStaticMarkup(<App nombre="Otro" />)).toContain("<h1>Otro</h1>");
+beforeEach(() => window.history.replaceState(null, "", "/"));
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const menu = () => within(screen.getByRole("navigation"));
+const enlaces = () =>
+  menu()
+    .getAllByRole("link")
+    .map((enlace) => enlace.textContent);
+const titulo = (nombre: string) => screen.findByRole("heading", { level: 1, name: nombre });
+
+async function entrar(usuario: string, clave = "correcta") {
+  await titulo("Iniciar sesión");
+  fireEvent.change(screen.getByLabelText("Usuario"), { target: { value: usuario } });
+  fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: clave } });
+  fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+}
+
+describe("acceso", () => {
+  test("sin sesión pide usuario y contraseña, y admite otro nombre", async () => {
+    servidorFalso(rutasDeSesion(null));
+    render(<App nombre="Otro" />);
+    await titulo("Iniciar sesión");
+    expect(screen.getByText("Otro")).toBeTruthy();
+  });
+
+  test("una clave equivocada se explica y deja reintentar", async () => {
+    servidorFalso(rutasDeSesion(null, OPERADOR));
+    render(<App />);
+    await entrar("operador", "mala");
+    expect((await screen.findByRole("alert")).textContent).toBe("Usuario o contraseña incorrectos");
+    await entrar("operador");
+    await titulo("Resumen");
+  });
+
+  test("el operador ve el monitoreo y la gestión", async () => {
+    servidorFalso(rutasDeSesion(null, OPERADOR));
+    render(<App />);
+    await entrar("operador");
+    await titulo("Resumen");
+    expect(enlaces()).toEqual([
+      "Resumen",
+      "Alertas",
+      "Historial",
+      "Envíos",
+      "Nodos y neveras",
+      "Gateways",
+      "Clientes",
+      "Sin procesar",
+    ]);
+  });
+
+  test("el cliente solo ve el monitoreo, con su nombre", async () => {
+    servidorFalso(rutasDeSesion(CLIENTE));
+    render(<App />);
+    await titulo("Resumen");
+    expect(enlaces()).toEqual(["Resumen", "Alertas", "Historial"]);
+    expect(screen.getByText("Laboratorio Uno")).toBeTruthy();
+  });
+
+  test("un cliente que escribe una dirección de gestión vuelve al resumen", async () => {
+    window.history.replaceState(null, "", "/gateways");
+    servidorFalso(rutasDeSesion(CLIENTE));
+    render(<App />);
+    await titulo("Resumen");
+    expect(window.location.pathname).toBe("/");
+  });
+
+  test("la dirección pedida se conserva al entrar", async () => {
+    window.history.replaceState(null, "", "/alertas");
+    servidorFalso(rutasDeSesion(null, OPERADOR));
+    render(<App />);
+    await entrar("operador");
+    await titulo("Alertas");
+    expect(document.title).toBe("Alertas · FríoTrack");
+  });
+
+  test("cerrar sesión vuelve al acceso y olvida la pantalla", async () => {
+    const { llamadas } = servidorFalso(rutasDeSesion(OPERADOR));
+    render(<App />);
+    await titulo("Resumen");
+    fireEvent.click(menu().getByRole("link", { name: "Gateways" }));
+    await titulo("Gateways");
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+    await titulo("Iniciar sesión");
+    expect(window.location.pathname).toBe("/");
+    expect(llamadas.at(-1)).toMatchObject({ metodo: "DELETE", ruta: "/api/sesion" });
+  });
+
+  test("si el servidor dice que la sesión ya no vale, vuelve al acceso", async () => {
+    const falso = servidorFalso(rutasDeSesion(OPERADOR));
+    render(<App />);
+    await titulo("Resumen");
+    falso.rutas["GET /api/resumen"] = () => [401, { error: "Inicia sesión" }];
+    await act(() => api("/api/resumen").catch(() => {}));
+    await titulo("Iniciar sesión");
+  });
+
+  test("sin servidor lo dice y permite reintentar", async () => {
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("sin red")));
+    render(<App />);
+    expect((await screen.findByRole("alert")).textContent).toBe("No hay conexión con el servidor");
+    servidorFalso(rutasDeSesion(OPERADOR));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    await titulo("Resumen");
+  });
+
+  test("el botón del menú del celular se abre y se cierra al elegir", async () => {
+    servidorFalso(rutasDeSesion(OPERADOR));
+    render(<App />);
+    await titulo("Resumen");
+    const boton = screen.getByRole("button", { name: "Menú" });
+    fireEvent.click(boton);
+    expect(boton.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(menu().getByRole("link", { name: "Historial" }));
+    await titulo("Historial");
+    expect(boton.getAttribute("aria-expanded")).toBe("false");
+  });
 });
