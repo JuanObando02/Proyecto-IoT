@@ -10,6 +10,8 @@ import mqtt, { type MqttClient } from "mqtt";
 import type { BaseDeDatos } from "../db.js";
 import { procesarEstado } from "../ingesta/estado.js";
 import { procesarEvento } from "../ingesta/eventos.js";
+import type { Mensajeria } from "../mensajeria.js";
+import { crearMensajeria } from "./mensajeria.js";
 
 export interface OpcionesPlataforma {
   url: string;
@@ -23,6 +25,8 @@ export interface Plataforma {
   cliente: MqttClient;
   /** Se resuelve con la primera suscripción completa. */
   lista: Promise<void>;
+  /** Avisos que genera la gestión: configuración y desconexión. */
+  mensajeria: Mensajeria;
   cerrar(): Promise<void>;
 }
 
@@ -39,6 +43,8 @@ export function conectarPlataforma(opciones: OpcionesPlataforma): Plataforma {
     reconnectOnConnackError: true,
   });
 
+  const envios = crearMensajeria({ cliente, bd, registrar });
+
   let suscrita = () => {};
   const lista = new Promise<void>((listo) => (suscrita = listo));
 
@@ -47,6 +53,8 @@ export function conectarPlataforma(opciones: OpcionesPlataforma): Plataforma {
       if (error) return registrar(`MQTT: no se pudo suscribir: ${error.message}`);
       registrar("MQTT: conectado al broker");
       suscrita();
+      // El broker guarda los retenidos en memoria: tras reiniciar no tiene nada.
+      void envios.alConectar();
     });
   });
   cliente.on("error", (error) => registrar(`MQTT: ${error.message}`));
@@ -92,8 +100,11 @@ export function conectarPlataforma(opciones: OpcionesPlataforma): Plataforma {
   return {
     cliente,
     lista,
+    mensajeria: envios.mensajeria,
     async cerrar() {
-      await cliente.endAsync();
+      envios.cerrar();
+      // Sin conexión, esperar a lo pendiente no terminaría nunca.
+      await cliente.endAsync(!cliente.connected);
       await Promise.all(filas.values());
     },
   };

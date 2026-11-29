@@ -2,7 +2,7 @@
 
 `backend/`: suscriptor MQTT, API y base de datos. `web/`: React con Vite.
 
-Hecho: registro de gateways, usuarios, envíos e ingesta de eventos. Pendiente: issues #11 a #17. Ver [el plan](../docs/PLAN.md).
+Hecho: gateways, usuarios, envíos, ingesta y configuración remota. Pendiente: issues #12 a #17. Ver [el plan](../docs/PLAN.md).
 
 ## Servicios del backend
 
@@ -27,6 +27,14 @@ El backend se conecta al broker como `plataforma` y escucha los `eventos` y el `
 - Los rechazados se guardan con el mensaje original y el motivo.
 - Cada evento se asocia al monitoreo que estaba abierto en su hora de medición.
 - Un `estado` entregado como retenido se guarda, pero no cuenta como conexión reciente: «en línea» debe juzgarse también por la última conexión.
+
+## Configuración de los gateways
+
+Cada gateway aprobado tiene en el broker un mensaje retenido con sus nodos activos. Se actualiza al aprobarlo y al cambiar sus nodos; al desactivarlo se borra y se ordena desconectarlo.
+
+Al conectarse o reconectarse con el broker, el backend vuelve a publicar todo y corta a los desactivados. Si la conexión está caída, la gestión sigue respondiendo y los avisos se aplican al volver.
+
+Limitación: si se aprueba un cambio de clave sin conexión con el broker **y** el backend se reinicia antes de recuperarla, esa orden de desconexión se pierde. El gateway seguiría conectado con la clave anterior hasta su siguiente reconexión.
 
 ## Sesión y permisos
 
