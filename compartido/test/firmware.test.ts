@@ -8,6 +8,7 @@ import {
   RANGO_TEMPERATURA,
   TIPOS_EVENTO,
   TS_MINIMO,
+  validarEvento,
   VERSION_PROTOCOLO,
 } from "../src/index.js";
 
@@ -64,6 +65,16 @@ describe("protocolo.h", () => {
 // Las pruebas del firmware exigen que genere exactamente estos mensajes.
 describe("mensajes del gateway", () => {
   const ejemplo = (archivo: string) => leer(`firmware/pruebas/unitarias/ejemplos/${archivo}`);
+
+  test("los eventos los acepta el backend", () => {
+    const lineas = ejemplo("eventos.jsonl").trim().split("\n");
+    const tipos = lineas.map((linea) => {
+      const r = validarEvento(linea, 1_795_960_100);
+      expect(r).toMatchObject({ ok: true });
+      return r.ok && r.evento.tipo;
+    });
+    expect(tipos).toEqual([...TIPOS_EVENTO]);
+  });
 
   test("el estado cumple el contrato", () => {
     expect(esquemaEstado.safeParse(JSON.parse(ejemplo("estado.json"))).success).toBe(true);

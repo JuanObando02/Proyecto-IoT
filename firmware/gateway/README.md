@@ -1,8 +1,8 @@
 # Firmware del gateway
 
-ESP32 en el vehículo, con reloj DS3231.
+ESP32 en el vehículo, con reloj DS3231: recoge por Bluetooth los registros de sus nodos, los guarda en flash y los entrega al backend por MQTT con TLS.
 
-> **Estado:** compila; **sin probar en placa**. La parte Bluetooth y la entrega de eventos son el issue #21.
+> **Estado:** compila; **sin probar en placa**.
 
 ## Preparar
 
@@ -28,14 +28,27 @@ pio device monitor
 
 1. Genera su clave, la guarda y muestra por serie su **MAC** y su **huella**.
 2. Se registra. En la web, **Gateways**: comprobar que la huella coincide y aprobar.
-3. En menos de un minuto se conecta por MQTT y aparece **En línea**. Al asignarle nodos, muestra la lista por serie.
+3. En menos de un minuto se conecta y aparece **En línea**.
+4. En la web, **Nodos y neveras**: registrar cada nodo con su MAC BLE y asignarlo a este gateway. La lista aparece por serie y empieza a visitarlos.
+
+## Cómo entrega sin perder nada
+
+| Paso | Cuándo se borra el original |
+|---|---|
+| Nodo → gateway | El nodo borra cuando el gateway confirma que **ya está en su flash** |
+| Gateway → backend | El gateway borra cuando el backend responde que **ya lo guardó** (o lo rechazó) |
+
+- Un solo evento en vuelo; sin respuesta en 10 s se repite. Los repetidos los descarta el backend por su identificador.
+- Un registro medido sin hora toma la del gateway y se marca así: no se asocia solo a un monitoreo. Si el gateway tampoco tiene hora, se queda en el nodo.
+- Cola para unas 17 900 lecturas normales (3 días con 8 nodos) y 6400 alertas. Llena, descarta lo más viejo; las lecturas normales nunca desplazan a las alertas.
 
 ## Comportamiento
 
 - No envía la clave ni se conecta hasta tener hora (DS3231 o internet): sin hora no puede validar el certificado del servidor.
-- Guarda la lista de nodos para arrancar sin red.
+- Guarda la lista de nodos para trabajar sin red: sigue recogiendo registros.
 - Si el broker lo rechaza (desactivado o cambio de clave), vuelve a registrarse. Desactivado, deja de intentarlo hasta reiniciar.
-- Borrar la memoria (`pio run -t erase`) le crea una clave nueva, que habrá que aprobar.
+- Cada minuto muestra la memoria libre y la cola.
+- Borrar la memoria (`pio run -t erase`) le crea una clave nueva, que habrá que aprobar, y vacía la cola.
 
 ## Por comprobar en placa
 
@@ -43,3 +56,6 @@ pio device monitor
 - [ ] El DS3231 conserva la hora al apagar y sin internet.
 - [ ] Recibe la lista de nodos y la conserva al reiniciar.
 - [ ] Al cortar la energía, la web lo muestra sin conexión (*last will*).
+- [ ] Recoge los registros de uno y de varios nodos, y llegan **una sola vez** a la web.
+- [ ] Sin WiFi sigue recogiendo, y al volver entrega en orden.
+- [ ] La memoria mínima se mantiene estable durante horas con WiFi, TLS y Bluetooth.
