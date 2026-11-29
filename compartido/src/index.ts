@@ -1,2 +1,7 @@
-/** Versión del contrato entre firmware, broker y backend (campo `v` de cada evento). */
-export const VERSION_PROTOCOLO = 1;
+/** Contrato entre firmware, broker, backend y web. Ver docs/PROTOCOLO.md. */
+export * from "./eventos.js";
+export * from "./gateway.js";
+export * from "./mac.js";
+export * from "./reglas.js";
+export * from "./temas.js";
+export * from "./version.js";
