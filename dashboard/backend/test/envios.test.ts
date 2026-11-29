@@ -205,12 +205,32 @@ describe("monitoreos", () => {
 
   test("de varios inicios simultáneos solo entra uno, sin errores internos", async () => {
     const e = await escenario();
-    // Se repite porque el bloqueo mutuo entre altas no ocurre siempre.
+    // Se repite porque una carrera no se manifiesta siempre.
     for (let ronda = 0; ronda < 15; ronda++) {
       const respuestas = await Promise.all(
         Array.from({ length: 6 }, () => post("monitoreos", e.datos)),
       );
       expect(respuestas.map((r) => r.codigo).sort()).toEqual([201, 409, 409, 409, 409, 409]);
+      await base.bd.sesion.deleteMany();
+    }
+  }, 30_000);
+
+  test("pedidos cruzados de nodos y neveras a la vez no se bloquean entre sí", async () => {
+    const a = await escenario(1);
+    const b = await escenario(2);
+    const combinaciones = [
+      a.datos,
+      b.datos,
+      { ...a.datos, neveraId: b.neveraId },
+      { ...b.datos, neveraId: a.neveraId },
+    ];
+    for (let ronda = 0; ronda < 10; ronda++) {
+      const respuestas = await Promise.all(
+        [...combinaciones, ...combinaciones].map((datos) => post("monitoreos", datos)),
+      );
+      // Caben uno o dos monitoreos compatibles; el resto, ocupado.
+      expect(respuestas.filter((r) => r.codigo !== 201 && r.codigo !== 409)).toEqual([]);
+      expect(await base.bd.sesion.count()).toBeGreaterThan(0);
       await base.bd.sesion.deleteMany();
     }
   }, 30_000);

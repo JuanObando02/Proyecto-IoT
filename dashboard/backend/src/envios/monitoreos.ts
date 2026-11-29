@@ -3,7 +3,7 @@
 import type { NuevoMonitoreo, VistaMonitoreo, VistaSesion } from "@iot/compartido";
 import type { BaseDeDatos } from "../db.js";
 import { ErrorHttp } from "../errores.js";
-import { Prisma } from "../generado/prisma/client.js";
+import type { Prisma } from "../generado/prisma/client.js";
 import { RESUMEN_CLIENTE } from "./pedidos.js";
 
 const CON_RELACIONES = {
@@ -45,23 +45,6 @@ const SOLAPES: [restriccion: string, mensaje: string][] = [
   ["sesiones_nodo_sin_solape", "Ese nodo ya está en un monitoreo"],
   ["sesiones_nevera_sin_solape", "Esa nevera ya está en un monitoreo"],
 ];
-
-/**
- * Las restricciones de exclusión pueden provocar un bloqueo mutuo entre altas
- * simultáneas; PostgreSQL cancela una. Al repetirla, la otra ya está guardada
- * y el resultado es definitivo.
- */
-async function reintentarSiHayBloqueo<T>(operacion: () => Promise<T>, intentos = 5): Promise<T> {
-  for (let intento = 1; ; intento++) {
-    try {
-      return await operacion();
-    } catch (error) {
-      const bloqueo =
-        error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
-      if (!bloqueo || intento >= intentos) throw error;
-    }
-  }
-}
 
 export function gestionDeMonitoreos(bd: BaseDeDatos, ahora: () => Date = () => new Date()) {
   /** Un monitoreo ajeno responde igual que uno inexistente. */
@@ -106,18 +89,20 @@ export function gestionDeMonitoreos(bd: BaseDeDatos, ahora: () => Date = () => n
       // los medidos en el mismo segundo del inicio.
       const inicio = new Date(Math.floor(ahora().getTime() / 1000) * 1000);
       try {
-        const { id } = await reintentarSiHayBloqueo(() =>
-          bd.$transaction(async (tx) => {
-            // Bloquea el nodo para que no se desactive a la vez.
-            await tx.$queryRaw`SELECT id FROM nodos WHERE id = ${nodoId} FOR SHARE`;
-            const vigente = await tx.nodo.findUnique({ where: { id: nodoId } });
-            if (!vigente?.activo) throw new ErrorHttp(409, "Ese nodo está desactivado");
-            return tx.sesion.create({
-              data: { pedidoId, neveraId, nodoId, inicio },
-              select: { id: true },
-            });
-          }),
-        );
+        const { id } = await bd.$transaction(async (tx) => {
+          // Reservar el nodo y la nevera pone en fila los inicios que compiten
+          // por ellos: sin esto, las restricciones de exclusión provocan
+          // bloqueos mutuos. El orden (nodo, nevera) debe ser siempre el mismo.
+          // El nodo reservado tampoco se puede desactivar entretanto.
+          await tx.$queryRaw`SELECT id FROM nodos WHERE id = ${nodoId} FOR NO KEY UPDATE`;
+          await tx.$queryRaw`SELECT id FROM neveras WHERE id = ${neveraId} FOR NO KEY UPDATE`;
+          const vigente = await tx.nodo.findUnique({ where: { id: nodoId } });
+          if (!vigente?.activo) throw new ErrorHttp(409, "Ese nodo está desactivado");
+          return tx.sesion.create({
+            data: { pedidoId, neveraId, nodoId, inicio },
+            select: { id: true },
+          });
+        });
         return vista(await buscar(id, quien), quien);
       } catch (error) {
         const solape = SOLAPES.find(([restriccion]) => String(error).includes(restriccion));
