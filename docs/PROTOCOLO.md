@@ -27,6 +27,8 @@ El gateway genera en su primer arranque una clave de 32 bytes con `esp_random()`
 
 `firmware` es opcional (1 a 20 caracteres). Se llama al arrancar y cada 60 s hasta recibir `aprobado`.
 
+**Huella:** los primeros 8 caracteres del SHA-256 (en hexadecimal) del texto de la clave. El gateway la muestra por el monitor serie y la pantalla de gestión junto a cada solicitud. Como el registro no tiene autenticación, el operador **compara ambas antes de aprobar**, y la aprobación falla si la clave cambió desde que se mostró.
+
 | Situación en el backend | Respuesta | Efecto |
 |---|---|---|
 | MAC desconocida | `202 {"estado":"pendiente"}` | Crea el gateway como pendiente. |
@@ -36,7 +38,8 @@ El gateway genera en su primer arranque una clave de 32 bytes con `esp_random()`
 | Aprobado, clave distinta | `202 {"estado":"cambio_pendiente"}` | La clave anterior sigue activa hasta aprobar el cambio. |
 | Desactivado | `403 {"estado":"desactivado"}` | Deja de reintentar hasta reiniciar. |
 | Cuerpo inválido | `400 {"error":"..."}` | |
-| Demasiados intentos | `429 {"error":"..."}` | Reintenta más tarde. |
+| Demasiados intentos (30 por minuto y por IP) | `429 {"error":"..."}` | Reintenta más tarde. |
+| Ya hay 50 gateways pendientes | `429 {"error":"..."}` | Solo afecta a MAC nuevas. |
 
 ## 3. MQTT
 
@@ -184,6 +187,7 @@ El broker cierra la conexión de ese gateway, también si se estaba autenticando
 | `200 {"aprobado":true}` | Gateway aprobado y clave correcta. |
 | `200 {"aprobado":false}` | No autorizado. |
 | `401` | Secreto interno incorrecto. |
+| `400` | Cuerpo no válido. |
 
 Si el backend no responde, el broker rechaza la conexión con `CONNACK` 3 y el gateway reintenta.
 

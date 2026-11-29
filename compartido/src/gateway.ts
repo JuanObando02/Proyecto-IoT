@@ -65,3 +65,32 @@ export type Estado = z.infer<typeof esquemaEstado>;
 
 export const esquemaDesconectar = z.object({ mac: esquemaMac });
 export type OrdenDesconectar = z.infer<typeof esquemaDesconectar>;
+
+export type EstadoGateway = Exclude<EstadoRegistro, "cambio_pendiente">;
+
+/** Gateway como lo entrega la API de gestión. */
+export interface VistaGateway {
+  id: number;
+  mac: string;
+  nombre: string | null;
+  estado: EstadoGateway;
+  /** Primeros 8 caracteres del SHA-256 de la clave. */
+  huella: string;
+  huellaPendiente: string | null;
+  firmware: string | null;
+  ultimaConexion: string | null;
+  creadoEn: string;
+  nodos: { id: number; mac: string; codigo: string; activo: boolean }[];
+}
+
+/** Al aprobar se indica qué clave se está viendo. */
+export const esquemaAprobacion = z.object({ huella: z.string().regex(/^[0-9a-f]{8}$/) });
+
+export const esquemaEdicionGateway = z.object({
+  nombre: z
+    .string()
+    .trim()
+    .max(50)
+    .nullable()
+    .transform((nombre) => nombre || null),
+});
