@@ -1,0 +1,16 @@
+# Solo para probar el despliegue completo en este equipo o en CI:
+#   docker compose -f deploy/compose.yaml -f deploy/compose.prueba.yaml up -d --build --wait
+# Publica los puertos en 127.0.0.1 y no exige HTTPS. Nunca usar en un servidor.
+name: iot-prueba
+
+services:
+  broker:
+    ports:
+      - "127.0.0.1:18883:1883"
+
+  dashboard:
+    environment:
+      # Sin HTTPS la cookie «solo segura» no se podría usar.
+      NODE_ENV: development
+    ports:
+      - "127.0.0.1:13000:3000"

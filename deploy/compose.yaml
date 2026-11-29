@@ -1,5 +1,5 @@
-# Docker Compose para Coolify. Por ahora solo el broker (issue #5); el dashboard
-# y PostgreSQL se agregan en el #18. Guía: deploy/README.md
+# Docker Compose para Coolify: broker, dashboard, PostgreSQL y respaldos.
+# Guía: deploy/README.md
 name: iot
 
 services:
@@ -30,3 +30,60 @@ services:
       - traefik.tcp.services.iot-mqtt.loadbalancer.server.port=1883
       # Conexiones simultáneas por dirección IP.
       - traefik.tcp.middlewares.iot-mqtt-limite.inflightconn.amount=20
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: dashboard/Dockerfile
+      args:
+        VITE_NOMBRE_APP: ${NOMBRE_APP:-}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://iot:${POSTGRES_PASSWORD:?definir}@postgres:5432/iot
+      INTERNO_SECRETO: ${INTERNO_SECRETO:?definir}
+      MQTT_PLATAFORMA_CLAVE: ${MQTT_PLATAFORMA_CLAVE:?definir}
+      SESION_SECRETO: ${SESION_SECRETO:?definir}
+      OPERADOR_USUARIO: ${OPERADOR_USUARIO:-operador}
+      OPERADOR_CLAVE: ${OPERADOR_CLAVE:?definir}
+    # El dominio web se asigna en Coolify al puerto 3000. El 3001 no tiene ruta.
+    expose:
+      - "3000"
+      - "3001"
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: iot
+      # Solo letras y números: va dentro de una dirección de conexión.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir}
+      POSTGRES_DB: iot
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iot -d iot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  respaldo:
+    build: ./respaldo
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: iot
+      PGPASSWORD: ${POSTGRES_PASSWORD:?definir}
+      PGDATABASE: iot
+      DIAS: ${RESPALDO_DIAS:-14}
+    volumes:
+      - respaldos:/respaldos
+
+volumes:
+  datos:
+  respaldos:
