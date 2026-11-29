@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "enLinea": true,
+  "firmware": "1.0.0",
+  "uptimeS": 86400,
+  "rssiWifi": -61,
+  "cola": 3,
+  "memoriaLibre": 120000,
+  "hora": "ntp",
+  "nodosNoVistos": ["AA:BB:CC:00:00:11", "02:00:00:00:00:0F"]
+}
