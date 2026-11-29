@@ -70,3 +70,9 @@ jobs:
             while IFS= read -r -d '' ini; do
               pio run -d "$(dirname "$ini")" </dev/null
             done
+      - name: Compilar el enlace BLE cifrado
+        run: |
+          pio run -d firmware/nodo
+          pio run -d firmware/gateway
+        env:
+          PLATFORMIO_BUILD_FLAGS: -D CLAVE_BLE=246810

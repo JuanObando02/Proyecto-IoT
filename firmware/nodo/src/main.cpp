@@ -9,6 +9,7 @@
 #include "ajustes.h"
 #include "bandeja.h"
 #include "deteccion.h"
+#include "seguridad_ble.h"
 
 namespace {
 
@@ -60,15 +61,27 @@ AlPonerHora alPonerHora;
 void iniciarBle() {
   NimBLEDevice::init("Nodo");
   NimBLEDevice::setMTU(iot::MTU_BLE);
+#ifdef CLAVE_BLE
+  // Solo quien conozca la clave puede leer, confirmar o poner la hora.
+  NimBLEDevice::setSecurityAuth(true, true, true);  // vínculo, clave, conexión segura
+  NimBLEDevice::setSecurityPasskey(CLAVE_BLE);
+  NimBLEDevice::setSecurityIOCap(BLE_HS_IO_DISPLAY_ONLY);
+  constexpr uint32_t LEER =
+      NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC | NIMBLE_PROPERTY::READ_AUTHEN;
+  constexpr uint32_t ESCRIBIR =
+      NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC | NIMBLE_PROPERTY::WRITE_AUTHEN;
+  Serial.println("Bluetooth: cifrado con clave");
+#else
+  constexpr uint32_t LEER = NIMBLE_PROPERTY::READ;
+  constexpr uint32_t ESCRIBIR = NIMBLE_PROPERTY::WRITE;
+  Serial.println("Bluetooth: SIN cifrar");
+#endif
   NimBLEServer *servidor = NimBLEDevice::createServer();
   servidor->advertiseOnDisconnect(true);
   NimBLEService *servicio = servidor->createService(iot::UUID_SERVICIO);
-  servicio->createCharacteristic(iot::UUID_DATOS, NIMBLE_PROPERTY::READ)
-      ->setCallbacks(&alLeerDatos);
-  servicio->createCharacteristic(iot::UUID_CONFIRMACION, NIMBLE_PROPERTY::WRITE)
-      ->setCallbacks(&alConfirmar);
-  servicio->createCharacteristic(iot::UUID_RELOJ, NIMBLE_PROPERTY::WRITE)
-      ->setCallbacks(&alPonerHora);
+  servicio->createCharacteristic(iot::UUID_DATOS, LEER)->setCallbacks(&alLeerDatos);
+  servicio->createCharacteristic(iot::UUID_CONFIRMACION, ESCRIBIR)->setCallbacks(&alConfirmar);
+  servicio->createCharacteristic(iot::UUID_RELOJ, ESCRIBIR)->setCallbacks(&alPonerHora);
   servidor->start();
 
   NimBLEAdvertising *anuncio = NimBLEDevice::getAdvertising();

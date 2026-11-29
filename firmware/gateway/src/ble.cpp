@@ -8,6 +8,7 @@
 #include "entrega.h"
 #include "hora.h"
 #include "nodos.h"
+#include "seguridad_ble.h"
 
 namespace {
 
@@ -27,6 +28,14 @@ bool confirmar(NimBLERemoteCharacteristic *canal, const iot::Registro &r) {
   iot::Confirmacion c = {r.arranque, r.secuencia};
   return canal->writeValue(reinterpret_cast<const uint8_t *>(&c), sizeof c, true);
 }
+
+#ifdef CLAVE_BLE
+class EntregarClave : public NimBLEClientCallbacks {
+  void onPassKeyEntry(NimBLEConnInfo &conexion) override {
+    NimBLEDevice::injectPassKey(conexion, CLAVE_BLE);
+  }
+} entregarClave;
+#endif
 
 // Lee del nodo hasta que no quede nada o se llene el cupo de la visita.
 void vaciar(NimBLERemoteService *servicio, const Nodo &nodo) {
@@ -82,6 +91,16 @@ void atender(NimBLEClient *cliente, const NimBLEAdvertisedDevice *equipo, const 
     Serial.printf("%s: no se pudo conectar\n", nodo.codigo);
     return;
   }
+#ifdef CLAVE_BLE
+  if (!cliente->secureConnection()) {
+    Serial.printf("%s: no se pudo cifrar la conexión (¿misma clave?)\n", nodo.codigo);
+    // Un vínculo viejo (nodo reprogramado) impediría volver a emparejar.
+    NimBLEDevice::deleteBond(equipo->getAddress());
+    cliente->disconnect();
+    for (int i = 0; i < 50 && cliente->isConnected(); i++) vTaskDelay(pdMS_TO_TICKS(20));
+    return;
+  }
+#endif
   NimBLERemoteService *servicio = cliente->getService(iot::UUID_SERVICIO);
   if (servicio) {
     marcarVisto(nodo.mac);
@@ -108,6 +127,9 @@ void tarea(void *) {
   escaneo->setActiveScan(false);
   NimBLEClient *cliente = NimBLEDevice::createClient();
   cliente->setConnectTimeout(5000);
+#ifdef CLAVE_BLE
+  cliente->setClientCallbacks(&entregarClave, false);
+#endif
   for (;;) {
     static ListaDeNodos lista;
     lista = nodosActuales();
@@ -132,6 +154,11 @@ void tarea(void *) {
 void bleIniciar() {
   NimBLEDevice::init("");
   NimBLEDevice::setMTU(iot::MTU_BLE);
+#ifdef CLAVE_BLE
+  NimBLEDevice::setSecurityAuth(true, true, true);
+  NimBLEDevice::setSecurityIOCap(BLE_HS_IO_KEYBOARD_ONLY);
+  Serial.println("Bluetooth: cifrado con clave");
+#endif
   // La pila incluye las escrituras en flash.
   xTaskCreate(tarea, "ble", 8192, nullptr, 1, nullptr);
 }
