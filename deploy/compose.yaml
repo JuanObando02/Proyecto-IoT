@@ -1,0 +1,31 @@
+# Docker Compose para Coolify. Por ahora solo el broker (issue #5); el dashboard
+# y PostgreSQL se agregan en el #18. Guía: deploy/README.md
+name: iot
+
+services:
+  broker:
+    build:
+      context: ..
+      dockerfile: broker/Dockerfile
+    restart: unless-stopped
+    environment:
+      INTERNO_SECRETO: ${INTERNO_SECRETO:?definir}
+      MQTT_PLATAFORMA_CLAVE: ${MQTT_PLATAFORMA_CLAVE:?definir}
+      MQTT_MONITOR_CLAVE: ${MQTT_MONITOR_CLAVE:-}
+    # Sin "ports": a internet solo se llega a través de Traefik.
+    expose:
+      - "1883"
+      - "1884"
+    labels:
+      - traefik.enable=true
+      # MQTT con TLS: Traefik elige este servicio por el dominio (SNI), termina
+      # el TLS y reenvía al 1883. El 1884 no tiene ruta.
+      - traefik.tcp.routers.iot-mqtt.rule=HostSNI(`${MQTT_DOMINIO:?definir}`)
+      - traefik.tcp.routers.iot-mqtt.entrypoints=mqtts
+      - traefik.tcp.routers.iot-mqtt.tls=true
+      - traefik.tcp.routers.iot-mqtt.tls.certresolver=letsencrypt
+      - traefik.tcp.routers.iot-mqtt.service=iot-mqtt
+      - traefik.tcp.routers.iot-mqtt.middlewares=iot-mqtt-limite
+      - traefik.tcp.services.iot-mqtt.loadbalancer.server.port=1883
+      # Conexiones simultáneas por dirección IP.
+      - traefik.tcp.middlewares.iot-mqtt-limite.inflightconn.amount=20
