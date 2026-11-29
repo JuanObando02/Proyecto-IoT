@@ -1,4 +1,4 @@
-/** Efectos por MQTT de los cambios de gestión. La implementación llega con #10 y #11. */
+/** Efectos por MQTT de los cambios de gestión. Ver mqtt/mensajeria.ts. */
 export interface Mensajeria {
   publicarConfig(mac: string): Promise<void>;
   borrarConfig(mac: string): Promise<void>;

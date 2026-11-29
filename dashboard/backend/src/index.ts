@@ -2,7 +2,6 @@ import { leerConfig } from "./config.js";
 import { crearBaseDeDatos } from "./db.js";
 import { crearAppInterna } from "./http/interna.js";
 import { crearAppPublica } from "./http/publica.js";
-import { sinMensajeria } from "./mensajeria.js";
 import { conectarPlataforma } from "./mqtt/plataforma.js";
 import { asegurarOperador } from "./usuarios/operador.js";
 
@@ -15,7 +14,7 @@ const plataforma = conectarPlataforma({ url: config.urlMqtt, clave: config.clave
 const servidores = [
   crearAppPublica({
     bd,
-    mensajeria: sinMensajeria,
+    mensajeria: plataforma.mensajeria,
     sesion: { secreto: config.secretoSesion, segura: config.cookieSegura },
   }).listen(config.puerto, alEscuchar),
   crearAppInterna({ bd, secreto: config.secretoInterno }).listen(config.puertoInterno, alEscuchar),
