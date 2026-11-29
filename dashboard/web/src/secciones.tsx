@@ -3,12 +3,12 @@ import type { Rol } from "@iot/compartido";
 import type { ReactNode } from "react";
 import type { NombreIcono } from "./componentes/Icono";
 import { Clientes } from "./paginas/Clientes";
-import { EnConstruccion } from "./paginas/EnConstruccion";
 import { Envios } from "./paginas/Envios";
 import { Equipos } from "./paginas/Equipos";
 import { Alertas, Historial } from "./paginas/Eventos";
 import { Gateways } from "./paginas/Gateways";
 import { Resumen } from "./paginas/Resumen";
+import { SinProcesar } from "./paginas/SinProcesar";
 
 export interface Seccion {
   ruta: string;
@@ -79,7 +79,7 @@ export const SECCIONES: Seccion[] = [
     icono: "rechazado",
     grupo: "Gestión",
     soloOperador: true,
-    pagina: <EnConstruccion titulo="Sin procesar" />,
+    pagina: <SinProcesar />,
   },
 ];
 

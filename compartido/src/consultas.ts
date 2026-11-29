@@ -1,7 +1,7 @@
 /** Consultas y actualización en vivo entre el backend y la web. */
 import { z } from "zod";
 import type { VistaMonitoreo } from "./envios.js";
-import type { CalidadReloj } from "./eventos.js";
+import type { CalidadReloj, MotivoRechazo } from "./eventos.js";
 import { TIPOS_EVENTO, type TipoEvento } from "./reglas.js";
 
 export const LIMITE_HISTORIAL = { porDefecto: 50, maximo: 1000 } as const;
@@ -16,6 +16,8 @@ const filtros = {
   tipo: z.enum(TIPOS_EVENTO).optional(),
   /** `alertas=1`: solo las alertas. */
   alertas: z.enum(["0", "1"]).optional(),
+  /** `sinMonitoreo=1`: los que no corresponden a ningún monitoreo. */
+  sinMonitoreo: z.enum(["0", "1"]).optional(),
   /** Sobre la hora de medición: `desde` incluido, `hasta` excluido. */
   desde: esquemaFecha.optional(),
   hasta: esquemaFecha.optional(),
@@ -68,6 +70,31 @@ export interface PaginaEventos {
   eventos: VistaEvento[];
   /** `null` en la última página. */
   siguiente: string | null;
+}
+
+/** Parámetros de la lista de mensajes rechazados. */
+export const esquemaPaginaRechazados = z.strictObject({
+  limite: z.coerce.number().int().min(1).max(200).default(LIMITE_HISTORIAL.porDefecto),
+  /** El `siguiente` de la página anterior. */
+  cursor: z.coerce.number().int().positive().max(2_147_483_647).optional(),
+});
+
+/** Un mensaje de un gateway que no se pudo guardar como evento. */
+export interface VistaRechazado {
+  id: number;
+  recibidoEn: string;
+  motivo: MotivoRechazo;
+  /** `null` si el mensaje no traía uno legible. */
+  eventoId: string | null;
+  /** El mensaje tal como llegó. */
+  carga: string;
+  gateway: { mac: string; nombre: string | null };
+}
+
+export interface PaginaRechazados {
+  /** Del más reciente al más antiguo. */
+  rechazados: VistaRechazado[];
+  siguiente: number | null;
 }
 
 /** Estado actual de un monitoreo. */

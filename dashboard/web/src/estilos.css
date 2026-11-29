@@ -794,6 +794,36 @@ tbody tr:last-child td {
   }
 }
 
+/* --- Sin procesar --- */
+
+.rechazados {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rechazados li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--marca);
+}
+
+pre {
+  margin: 8px 0 0;
+  padding: 10px;
+  background: var(--fondo);
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* --- Gráfica --- */
 
 .grafica {

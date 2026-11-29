@@ -83,6 +83,7 @@ export interface Filtro {
   monitoreoId?: number;
   tipo?: VistaEvento["tipo"];
   alertas?: "1";
+  sinMonitoreo?: "1";
   /** Fechas ISO; `desde` entra y `hasta` no. */
   desde?: string;
   hasta?: string;
@@ -102,6 +103,7 @@ export function cumple(evento: VistaEvento, filtro: Filtro): boolean {
     (!filtro.monitoreoId || evento.monitoreo?.id === filtro.monitoreoId) &&
     (!filtro.tipo || evento.tipo === filtro.tipo) &&
     (!filtro.alertas || evento.alerta) &&
+    (!filtro.sinMonitoreo || evento.monitoreo === null) &&
     (!filtro.desde || medido >= Date.parse(filtro.desde)) &&
     (!filtro.hasta || medido < Date.parse(filtro.hasta))
   );

@@ -384,3 +384,65 @@ describe("CSV", () => {
     expect(new Set(lineas).size).toBe(lineas.length);
   });
 });
+
+describe("lo que no se pudo asociar", () => {
+  test("los eventos sin monitoreo se piden aparte, y el cliente no ve ninguno", async () => {
+    await e.evento(e.uno, hace(100));
+    const suelto = await e.evento(e.uno, hace(50), { suelto: true });
+    expect(ids(await historial("?sinMonitoreo=1"))).toEqual([suelto.id]);
+    expect(ids(await historial("?sinMonitoreo=0"))).toHaveLength(2);
+    expect(ids(await historial("?sinMonitoreo=1", e.uno.navegador))).toEqual([]);
+    // Combinado con un monitoreo no puede haber ninguno.
+    const ambos = `?sinMonitoreo=1&monitoreoId=${e.uno.sesion.id}`;
+    expect(ids(await historial(ambos))).toEqual([]);
+  });
+
+  const rechazar = (n: number, cambios: { eventoId?: string | null } = {}) =>
+    base.bd.mensajeRechazado.create({
+      data: {
+        gatewayId: e.gateway.id,
+        motivo: "nodo_desconocido",
+        carga: `{"n":${n}}`,
+        eventoId: "x",
+        ...cambios,
+      },
+    });
+
+  test("los rechazados salen con su motivo y contenido, por páginas", async () => {
+    const primero = await rechazar(1, { eventoId: null });
+    await rechazar(2);
+    await rechazar(3);
+    const pagina = (await api.pedir("/api/rechazados?limite=2")).cuerpo;
+    expect(pagina.rechazados.map((r: { carga: string }) => r.carga)).toEqual([
+      '{"n":3}',
+      '{"n":2}',
+    ]);
+    const resto = (await api.pedir(`/api/rechazados?limite=2&cursor=${pagina.siguiente}`)).cuerpo;
+    expect(resto).toEqual({
+      siguiente: null,
+      rechazados: [
+        {
+          id: primero.id,
+          recibidoEn: primero.recibidoEn.toISOString(),
+          motivo: "nodo_desconocido",
+          eventoId: null,
+          carga: '{"n":1}',
+          gateway: { mac: e.gateway.mac, nombre: null },
+        },
+      ],
+    });
+  });
+
+  test("solo el operador ve los rechazados", async () => {
+    await rechazar(1);
+    expect((await e.uno.navegador.pedir("/api/rechazados")).codigo).toBe(403);
+    expect((await api.navegador().pedir("/api/rechazados")).codigo).toBe(401);
+  });
+
+  test.each(["limite=0", "limite=201", "cursor=abc", "motivo=formato"])(
+    "rechaza %s",
+    async (consulta) => {
+      expect((await api.pedir(`/api/rechazados?${consulta}`)).codigo).toBe(400);
+    },
+  );
+});

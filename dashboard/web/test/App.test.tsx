@@ -18,6 +18,7 @@ const VACIAS: Rutas = {
   "GET /api/monitoreos": () => [200, { monitoreos: [] }],
   "GET /api/eventos": () => [200, { eventos: [], siguiente: null }],
   "GET /api/gateways": () => [200, { gateways: [] }],
+  "GET /api/rechazados": () => [200, { rechazados: [], siguiente: null }],
 };
 const servidorFalso = (rutas: Rutas) => servidor({ ...VACIAS, ...rutas });
 afterEach(() => {
