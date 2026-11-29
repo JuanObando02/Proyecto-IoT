@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useConectado } from "../enVivo";
 
 interface Props {
   titulo: string;
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function Pagina({ titulo, descripcion, acciones, children }: Props) {
+  const conectado = useConectado();
   return (
     <>
       <header className="encabezado">
@@ -16,7 +18,12 @@ export function Pagina({ titulo, descripcion, acciones, children }: Props) {
           <h1>{titulo}</h1>
           {descripcion && <p className="suave">{descripcion}</p>}
         </div>
-        {acciones && <div className="acciones">{acciones}</div>}
+        <div className="acciones">
+          <span className={conectado ? "en-vivo" : "en-vivo apagado"} role="status">
+            {conectado ? "En vivo" : "Reconectando…"}
+          </span>
+          {acciones}
+        </div>
       </header>
       {children}
     </>

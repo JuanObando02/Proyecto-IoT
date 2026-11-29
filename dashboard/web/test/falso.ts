@@ -57,3 +57,36 @@ export function rutasDeSesion(inicial: VistaSesion | null, ...usuarios: VistaSes
     },
   };
 }
+
+/** Hace de `EventSource`: la prueba decide qué llega. */
+export class FuenteFalsa {
+  static CLOSED = 2;
+  static abiertas: FuenteFalsa[] = [];
+  readyState = 0;
+  onerror: (() => void) | null = null;
+  private oyentes = new Map<string, (mensaje: { data: string }) => void>();
+
+  constructor(readonly url: string) {
+    FuenteFalsa.abiertas.push(this);
+  }
+  addEventListener(nombre: string, oyente: (mensaje: { data: string }) => void) {
+    this.oyentes.set(nombre, oyente);
+  }
+  emitir(nombre: string, datos: unknown = {}) {
+    this.oyentes.get(nombre)?.({ data: JSON.stringify(datos) });
+  }
+  close() {
+    this.readyState = FuenteFalsa.CLOSED;
+  }
+
+  /** La conexión vigente. */
+  static actual() {
+    return FuenteFalsa.abiertas.at(-1)!;
+  }
+}
+
+export function enVivoFalso() {
+  FuenteFalsa.abiertas = [];
+  vi.stubGlobal("EventSource", FuenteFalsa);
+  return FuenteFalsa;
+}

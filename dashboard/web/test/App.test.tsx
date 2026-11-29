@@ -4,9 +4,21 @@ import { act } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "../src/api";
 import { App } from "../src/App";
-import { CLIENTE, OPERADOR, rutasDeSesion, servidorFalso } from "./falso";
+import { CLIENTE, enVivoFalso, OPERADOR, rutasDeSesion, servidorFalso as servidor } from "./falso";
+import type { Rutas } from "./falso";
 
-beforeEach(() => window.history.replaceState(null, "", "/"));
+beforeEach(() => {
+  window.history.replaceState(null, "", "/");
+  enVivoFalso();
+});
+
+/** Las pantallas de monitoreo, sin datos. */
+const VACIAS: Rutas = {
+  "GET /api/resumen": () => [200, { monitoreos: [] }],
+  "GET /api/monitoreos": () => [200, { monitoreos: [] }],
+  "GET /api/eventos": () => [200, { eventos: [], siguiente: null }],
+};
+const servidorFalso = (rutas: Rutas) => servidor({ ...VACIAS, ...rutas });
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
