@@ -50,7 +50,7 @@ Hay sitio para unas 6400 lecturas normales (unos 8 días sin gateway) y, aparte,
 
 ## Limitaciones
 
-- El enlace BLE no va cifrado ni autentica al gateway: cualquiera cerca podría leer o borrar registros (issue #24).
+- Sin la clave opcional, el enlace BLE no va cifrado: cualquiera cerca podría leer o borrar registros. Para activarla, ver [comun](../comun/README.md).
 - Los golpes de menos de unos milisegundos pueden quedar atenuados por el filtro del sensor.
 
 ## Por comprobar en placa

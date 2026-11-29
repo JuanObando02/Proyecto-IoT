@@ -15,6 +15,7 @@ generado/
 .env.*
 !.env.example
 secrets.h
+clave_ble.h
 certs/
 *.key
 *.pem
