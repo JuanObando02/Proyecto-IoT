@@ -9,9 +9,12 @@ const B = "BB:BB:BB:BB:BB:BB";
 const PENDIENTE = "CC:CC:CC:CC:CC:CC";
 const CLAVES: Record<string, string> = { [A]: "a".repeat(64), [B]: "b".repeat(64) };
 const CLAVE_PLATAFORMA = "clave-plataforma-de-prueba";
+const CLAVE_MONITOR = "clave-monitor-de-prueba";
 
 let broker: BrokerEnMarcha;
 let backendCaido = false;
+/** Permite dejar una autenticación a medias. */
+let retenerBackend: Promise<void> | undefined;
 let consultas: string[] = [];
 const abiertos: MqttClient[] = [];
 
@@ -23,9 +26,11 @@ beforeAll(async () => {
       urlBackend: "http://sin-uso",
       secretoInterno: "sin-uso-en-esta-prueba",
       clavePlataforma: CLAVE_PLATAFORMA,
+      claveMonitor: CLAVE_MONITOR,
     },
     verificarGateway: async (mac, clave) => {
       consultas.push(mac);
+      await retenerBackend;
       if (backendCaido) throw new Error("sin conexión");
       return CLAVES[mac] === clave;
     },
@@ -35,6 +40,7 @@ beforeAll(async () => {
 afterEach(async () => {
   await Promise.all(abiertos.splice(0).map((c) => c.endAsync(true)));
   backendCaido = false;
+  retenerBackend = undefined;
   consultas = [];
 });
 afterAll(() => broker.cerrar());
@@ -62,6 +68,13 @@ const credencialesPlataforma = {
   password: CLAVE_PLATAFORMA,
 };
 const plataforma = () => conectar(broker.puertoPlataforma, credencialesPlataforma);
+const credencialesMonitor = {
+  clientId: "mqtt-explorer",
+  username: "monitor",
+  password: CLAVE_MONITOR,
+};
+const monitor = (opciones: IClientOptions = {}) =>
+  conectar(broker.puertoDispositivos, { ...credencialesMonitor, ...opciones });
 
 /** Junta lo que reciba un cliente. */
 function buzon(cliente: MqttClient) {
@@ -120,6 +133,11 @@ describe("autenticación", () => {
     await expect(
       conectar(broker.puertoPlataforma, { clientId: A, username: A, password: CLAVES[A]! }),
     ).rejects.toMatchObject({ code: 5 });
+  });
+
+  test("exige sesión limpia", async () => {
+    await expect(gateway(A, { clean: false })).rejects.toMatchObject({ code: 5 });
+    await expect(monitor({ clean: false })).rejects.toMatchObject({ code: 5 });
   });
 
   test("un intento fallido con la MAC ajena no desconecta al gateway legítimo", async () => {
@@ -200,6 +218,140 @@ describe("temas", () => {
     expect(mensajes.filter((m) => m.texto === "caido").map((m) => m.tema)).toEqual([
       temaGateway(A, "estado"),
     ]);
+  });
+});
+
+describe("monitor", () => {
+  test("ve eventos, respuestas y configuración de todos", async () => {
+    const observador = await monitor();
+    const vistos = buzon(observador);
+    expect(await suscribir(observador, "#")).toBe(true);
+
+    const backend = await plataforma();
+    const equipo = await gateway(A);
+    await equipo.publishAsync(temaGateway(A, "eventos"), "m-evento", { qos: 1 });
+    await backend.publishAsync(temaGateway(B, "respuesta"), "m-respuesta", { qos: 1 });
+    await backend.publishAsync(temaGateway(B, "config"), "m-config", { qos: 1 });
+    await pausa();
+
+    expect(vistos.map((m) => m.texto)).toEqual(
+      expect.arrayContaining(["m-evento", "m-respuesta", "m-config"]),
+    );
+    expect(vistos.filter((m) => m.tema.startsWith("$"))).toEqual([]);
+  });
+
+  test("no puede ver $SYS", async () => {
+    expect(await suscribir(await monitor(), "$SYS/#")).toBe(false);
+  });
+
+  test.each([
+    temaGateway(A, "eventos"),
+    temaGateway(A, "respuesta"),
+    temaGateway(A, "config"),
+    "iot/v1/interno/desconectar",
+    "libre",
+  ])("si publica en %s es desconectado y nada llega", async (tema) => {
+    const { mensajes } = await plataformaEscuchando();
+    const equipo = await gateway(A);
+    const recibidos = buzon(equipo);
+    await suscribir(equipo, temaGateway(A, "respuesta"));
+    const observador = await monitor();
+    const cerrado = cierre(observador);
+
+    observador.publish(tema, JSON.stringify({ mac: A }), { qos: 1 });
+    await cerrado;
+    await pausa();
+
+    expect(mensajes.filter((m) => m.tema === tema)).toEqual([]);
+    expect(recibidos).toEqual([]);
+    expect(equipo.connected).toBe(true);
+  });
+
+  test.each([A, A.toLowerCase(), "plataforma"])(
+    "no puede usar el client ID reservado %s",
+    async (clientId) => {
+      await expect(monitor({ clientId })).rejects.toMatchObject({ code: 5 });
+    },
+  );
+
+  test("no entra con otra clave ni por la entrada interna", async () => {
+    await expect(monitor({ password: CLAVE_PLATAFORMA })).rejects.toMatchObject({ code: 5 });
+    await expect(conectar(broker.puertoPlataforma, credencialesMonitor)).rejects.toMatchObject({
+      code: 5,
+    });
+  });
+
+  test("sin clave configurada no existe", async () => {
+    const sinMonitor = await iniciarBroker({
+      config: {
+        puertoDispositivos: 0,
+        puertoPlataforma: 0,
+        urlBackend: "http://sin-uso",
+        secretoInterno: "sin-uso-en-esta-prueba",
+        clavePlataforma: CLAVE_PLATAFORMA,
+      },
+      verificarGateway: async () => false,
+      registrar: () => {},
+    });
+    await expect(
+      conectar(sinMonitor.puertoDispositivos, credencialesMonitor),
+    ).rejects.toMatchObject({ code: 5 });
+    await sinMonitor.cerrar();
+  });
+});
+
+describe("orden de desconexión", () => {
+  const ordenar = (backend: MqttClient, carga: string) =>
+    backend.publishAsync("iot/v1/interno/desconectar", carga, { qos: 1 });
+
+  test("cierra solo al gateway indicado", async () => {
+    const backend = await plataforma();
+    const afectado = await gateway(A);
+    const otro = await gateway(B);
+    const cerrado = cierre(afectado);
+
+    await ordenar(backend, JSON.stringify({ mac: A }));
+    await cerrado;
+
+    expect(otro.connected).toBe(true);
+    expect(backend.connected).toBe(true);
+  });
+
+  test("ignora órdenes mal formadas o de gateways ausentes", async () => {
+    const backend = await plataforma();
+    const equipo = await gateway(A);
+    for (const carga of ["", "no es json", "{}", '{"mac":"x"}', JSON.stringify({ mac: B })]) {
+      await ordenar(backend, carga);
+    }
+    await pausa();
+    expect(equipo.connected).toBe(true);
+    expect(backend.connected).toBe(true);
+  });
+
+  test("anula una autenticación que estaba en curso", async () => {
+    const backend = await plataforma();
+    let soltar = () => {};
+    retenerBackend = new Promise<void>((listo) => (soltar = listo));
+    const conexion = gateway(A);
+    await pausa();
+
+    await ordenar(backend, JSON.stringify({ mac: A }));
+    await pausa();
+    soltar();
+    const equipo = await conexion.catch(() => undefined);
+    await pausa();
+
+    expect(consultas).toEqual([A]);
+    expect(equipo?.connected ?? false).toBe(false);
+  });
+
+  test("después puede volver a conectarse si el backend lo aprueba", async () => {
+    const backend = await plataforma();
+    await ordenar(backend, JSON.stringify({ mac: A }));
+    await pausa();
+    const equipo = await gateway(A);
+    await pausa();
+    expect(equipo.connected).toBe(true);
   });
 });
 
