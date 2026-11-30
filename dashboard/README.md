@@ -57,6 +57,21 @@ Al conectarse o reconectarse con el broker, el backend vuelve a publicar todo y 
 
 Limitación: si se aprueba un cambio de clave sin conexión con el broker **y** el backend se reinicia antes de recuperarla, esa orden de desconexión se pierde. El gateway seguiría conectado con la clave anterior hasta su siguiente reconexión.
 
+## Avisos por correo
+
+Con `RESEND_API_KEY` definida, al aparecer una alerta en un monitoreo se envía un correo al **cliente** de ese pedido, si su cuenta tiene correo (se pone al crearla o editarla en **Clientes**).
+
+- Solo el **primer aviso de cada tipo** (temperatura, apertura, impacto, error de sensor) en cada monitoreo: como mucho cuatro correos por monitoreo.
+- No se avisa de eventos sin monitoreo ni a cuentas desactivadas. La dirección no se verifica.
+- Si el envío falla, se registra, se espera un minuto y la siguiente alerta de ese tipo lo reintenta.
+
+| Variable | Uso |
+|---|---|
+| `RESEND_API_KEY` | Clave de Resend. Vacía: sin correos |
+| `CORREO_REMITENTE` | Obligatoria con la clave; de un dominio verificado en Resend |
+| `URL_WEB` | Para el enlace al envío |
+| `NOMBRE_APP` | Nombre en el asunto; por defecto, FríoTrack |
+
 ## Sesión y permisos
 
 | Ruta | Quién |

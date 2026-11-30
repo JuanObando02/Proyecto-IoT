@@ -17,6 +17,11 @@ export interface ConfigBackend {
   claveMqtt: string;
   /** Carpeta de la web compilada. */
   directorioWeb: string;
+  /** Sin `RESEND_API_KEY` no se envían avisos. */
+  correo?: { claveApi: string; remitente: string } | undefined;
+  nombreApp: string;
+  /** Dirección pública de la web, para los enlaces de los correos. */
+  urlWeb?: string | undefined;
 }
 
 const LARGO_MINIMO_SECRETO = 16;
@@ -49,7 +54,19 @@ export function leerConfig(entorno: Record<string, string | undefined>): ConfigB
   if (!URL.canParse(urlMqtt) || !/^mqtts?:/.test(urlMqtt)) {
     throw new Error("MQTT_URL debe ser una dirección mqtt o mqtts");
   }
+  const claveApi = entorno.RESEND_API_KEY?.trim();
+  const remitente = entorno.CORREO_REMITENTE?.trim();
+  if (claveApi && !remitente) {
+    throw new Error("CORREO_REMITENTE es obligatoria si se define RESEND_API_KEY");
+  }
+  const urlWeb = entorno.URL_WEB?.trim() || undefined;
+  if (urlWeb && !(URL.canParse(urlWeb) && /^https?:/.test(urlWeb))) {
+    throw new Error("URL_WEB debe ser una dirección http o https");
+  }
   return {
+    correo: claveApi ? { claveApi, remitente: remitente! } : undefined,
+    nombreApp: entorno.NOMBRE_APP?.trim() || "FríoTrack",
+    urlWeb,
     urlMqtt,
     claveMqtt,
     directorioWeb: entorno.WEB_DIR || fileURLToPath(new URL("../../web/dist", import.meta.url)),

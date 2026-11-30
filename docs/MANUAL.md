@@ -87,5 +87,6 @@ Cuando un dato no aparece donde se esperaba:
 ### Cuentas
 
 - La contraseña del operador se cambia en la configuración del servidor (`OPERADOR_CLAVE`) y se aplica al reiniciar.
+- **Alertas por correo:** si la cuenta tiene un correo (al crearla o en **Editar datos**), recibe un aviso la primera vez que aparece cada tipo de alerta en cada monitoreo. Requiere que el servidor tenga configurado el envío ([despliegue](../deploy/README.md)).
 - Desactivar un cliente o cambiar su contraseña cierra sus sesiones al instante.
 - La web no borra registros: se desactivan.

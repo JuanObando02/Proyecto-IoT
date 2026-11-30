@@ -47,6 +47,13 @@ function CampoDeClave() {
   );
 }
 
+const CampoDeCorreo = ({ actual }: { actual?: string }) => (
+  <label>
+    Correo para alertas (opcional)
+    <input name="correo" type="email" maxLength={254} defaultValue={actual} autoComplete="off" />
+  </label>
+);
+
 export function Clientes() {
   const clientes = useLista<VistaCliente>("usuarios", { campo: "clientes" });
   const [aviso, setAviso] = useState("");
@@ -58,9 +65,9 @@ export function Clientes() {
       <Formulario
         titulo="Nuevo cliente"
         boton="Crear cuenta"
-        alEnviar={async ({ usuario, nombre, clave }) => {
+        alEnviar={async ({ usuario, nombre, correo, clave }) => {
           setAviso("");
-          await clientes.cambiar("usuarios", { cuerpo: { usuario, nombre, clave } });
+          await clientes.cambiar("usuarios", { cuerpo: { usuario, nombre, correo, clave } });
           setAviso(
             `Cuenta «${usuario}» creada. Entrega la contraseña ahora: no se vuelve a mostrar.`,
           );
@@ -82,6 +89,7 @@ export function Clientes() {
           Nombre
           <input name="nombre" maxLength={100} />
         </label>
+        <CampoDeCorreo />
         <CampoDeClave key={altas} />
       </Formulario>
       {aviso && (
@@ -112,10 +120,13 @@ export function Clientes() {
                   <p className="suave">
                     Usuario {c.usuario} · {c.pedidos} {c.pedidos === 1 ? "pedido" : "pedidos"}
                   </p>
+                  <p className="suave">
+                    {c.correo ? `Alertas a ${c.correo}` : "Sin correo: no recibe alertas"}
+                  </p>
                   <div className="botones">
                     <Edicion
-                      abrir="Cambiar nombre"
-                      titulo={`Nombre de ${c.usuario}`}
+                      abrir="Editar datos"
+                      titulo={`Datos de ${c.usuario}`}
                       alEnviar={(campos) =>
                         clientes.cambiar(ruta, { metodo: "PATCH", cuerpo: campos })
                       }
@@ -124,6 +135,7 @@ export function Clientes() {
                         Nombre
                         <input name="nombre" defaultValue={c.nombre ?? ""} maxLength={100} />
                       </label>
+                      <CampoDeCorreo actual={c.correo ?? ""} />
                     </Edicion>
                     <Edicion
                       abrir="Nueva contraseña"

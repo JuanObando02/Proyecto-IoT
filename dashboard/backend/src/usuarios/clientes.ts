@@ -1,4 +1,4 @@
-import type { NuevoCliente, VistaCliente } from "@iot/compartido";
+import type { EdicionCliente, NuevoCliente, VistaCliente } from "@iot/compartido";
 import { hashClave } from "../contrasenas.js";
 import type { BaseDeDatos } from "../db.js";
 import { ErrorHttp, sinDuplicar } from "../errores.js";
@@ -8,6 +8,7 @@ const CAMPOS = {
   id: true,
   usuario: true,
   nombre: true,
+  correo: true,
   activo: true,
   creadoEn: true,
   _count: { select: { pedidos: true } },
@@ -49,11 +50,17 @@ export function gestionDeClientes(bd: BaseDeDatos, alRevocar: (id: number) => vo
       return filas.map(vista);
     },
 
-    async crear({ usuario, nombre, clave }: NuevoCliente) {
+    async crear({ usuario, nombre, correo, clave }: NuevoCliente) {
       const claveHash = await hashClave(clave);
       const fila = await sinDuplicar(
         bd.usuario.create({
-          data: { usuario, nombre: nombre ?? null, rol: "cliente", claveHash },
+          data: {
+            usuario,
+            nombre: nombre ?? null,
+            correo: correo ?? null,
+            rol: "cliente",
+            claveHash,
+          },
           select: CAMPOS,
         }),
         "Ese nombre de usuario ya existe",
@@ -61,7 +68,12 @@ export function gestionDeClientes(bd: BaseDeDatos, alRevocar: (id: number) => vo
       return vista(fila);
     },
 
-    renombrar: (id: number, nombre: string | null) => cambiar(id, { nombre }),
+    /** Solo cambia lo que venga. */
+    editar: (id: number, { nombre, correo }: EdicionCliente) =>
+      cambiar(id, {
+        ...(nombre !== undefined && { nombre }),
+        ...(correo !== undefined && { correo }),
+      }),
 
     async restablecerClave(id: number, clave: string) {
       return revocar(id, { claveHash: await hashClave(clave) });
