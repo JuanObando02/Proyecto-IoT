@@ -78,6 +78,12 @@ En la configuración del recurso, en los dominios del servicio **dashboard**: `h
 
    Si alguno da `True`, comprueba si lo publica otro servicio del servidor.
 
+6. Comprobaciones de seguridad desde tu equipo (certificados, claves falsas, puertos, sesión):
+
+   ```bash
+   node deploy/seguridad.mjs --mqtt <dominio-mqtt> --web <dominio-web>
+   ```
+
 Los datos de la prueba quedan guardados: la web no borra registros, solo los desactiva.
 
 ## Copias de seguridad

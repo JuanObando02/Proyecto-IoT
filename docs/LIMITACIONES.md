@@ -1,0 +1,49 @@
+# Limitaciones conocidas
+
+Es un prototipo académico. Esto es lo que **no** hace o no está comprobado.
+
+## Sin comprobar en hardware
+
+El firmware compila y su lógica está probada en el computador, pero **todavía no se ha ejecutado en las placas** ([matriz de pruebas](PRUEBAS.md)). En particular:
+
+- la memoria del gateway con WiFi, TLS y Bluetooth a la vez;
+- la conexión TLS del ESP32 con el servidor;
+- los umbrales de apertura (15 y 10 cm son un punto de partida) y la medida de impactos.
+
+## Alcance
+
+- No hay localización GPS.
+- No controla la refrigeración ni valida el estado químico de los reactivos.
+- Las alertas son solo visuales en la web: no se envían correos ni mensajes.
+- Los rangos (2 a 8 °C, 3 g) son fijos.
+- El gateway se conecta por WiFi; la red móvil se aporta con un teléfono o un router.
+
+## Mediciones
+
+| Sensor | Limitación |
+|---|---|
+| DHT22 | Precisión nominal de ±0,5 °C: cerca de 2 y 8 °C puede marcar o no la alerta. Una lectura cada 2 minutos no ve cambios breves |
+| HC-SR04 | Necesita una superficie que refleje bien; la condensación y la inclinación lo afectan |
+| MPU6050 | El umbral es sobre la aceleración total, incluida la gravedad. Un filtro de 94 Hz atenúa golpes muy cortos |
+
+## Datos
+
+- Con la cola llena se **descarta lo más viejo**; las alertas se guardan aparte. Capacidad aproximada: nodo, 6400 lecturas (unos 8 días) y 1280 alertas; gateway, 17 900 lecturas (unos 3 días con 8 nodos) y 6400 alertas. *(Criterio aplicado como propuesta; por confirmar.)*
+- Los eventos sin hora propia llevan la de llegada al gateway y no se asignan solos a un envío.
+- Un mensaje rechazado no se puede reprocesar.
+- Al reiniciar el nodo, lo medido sin hora en el arranque anterior no se puede fechar.
+
+## Seguridad
+
+- **Bluetooth:** sin la clave opcional, el enlace no va cifrado y cualquiera cerca podría leer o borrar los registros de un nodo, o ponerle una hora falsa. Con la clave activada (sin probar en placa), la clave es fija y común: quien capture un emparejamiento puede llegar a deducirla.
+- **Claves en los equipos:** la clave del gateway y la red WiFi están en la flash sin cifrar; quien tenga la placa puede extraerlas. Si se pierde un gateway, desactivarlo en la web.
+- El registro de gateways es público (limitado en frecuencia y en cantidad de pendientes): la protección es la aprobación comparando la huella.
+- Hay una sola cuenta de operador, sin segundo factor.
+- La raíz de certificados está fija en el firmware (ISRG Root X1, vence en 2035).
+
+## Operación
+
+- Un solo servidor: las copias de seguridad quedan en la misma máquina y hay que sacarlas a mano.
+- El broker guarda los mensajes retenidos en memoria; el backend los vuelve a publicar.
+- Si se aprueba un cambio de clave sin conexión entre backend y broker y el backend se reinicia antes de recuperarla, el gateway sigue conectado con la clave anterior hasta su siguiente reconexión.
+- Probado con uno y dos nodos simulados; no se han hecho pruebas de carga con muchos gateways.
