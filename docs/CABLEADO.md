@@ -19,6 +19,8 @@ Placas: dos **ESP32 DevKit (WROOM-32)**. Antes de conectar, comparar la serigraf
 
 ## Nodo
 
+![Montaje del nodo](img/diagramas/wokwi-nodo.png)
+
 ![Cableado del nodo](img/diagramas/cableado.png)
 
 | Sensor | Pin del sensor | ESP32 |
@@ -46,7 +48,11 @@ En el punto central quedan unos 3,2 V.
 
 ## Gateway
 
+![Montaje del gateway](img/diagramas/wokwi-gateway.png)
+
 ![Cableado del gateway](img/diagramas/cableado-gateway.png)
+
+Para abrirlos en Wokwi o regenerarlos: [wokwi/](wokwi/README.md).
 
 | DS3231 | ESP32 |
 |---|---|

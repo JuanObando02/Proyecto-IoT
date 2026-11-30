@@ -136,9 +136,11 @@ Materiales y conexiones: [CABLEADO.md](CABLEADO.md).
 | ESP32 (gateway) | Recoge, guarda y transmite | |
 | DS3231 | Hora sin internet | I²C: GPIO 21 y 22 |
 
-![Cableado del nodo](img/diagramas/cableado.png)
+![Montaje del nodo](img/diagramas/wokwi-nodo.png)
 
-![Cableado del gateway](img/diagramas/cableado-gateway.png)
+![Montaje del gateway](img/diagramas/wokwi-gateway.png)
+
+Versión por etiquetas, útil al cablear: [nodo](img/diagramas/cableado.png) y [gateway](img/diagramas/cableado-gateway.png). Archivos para Wokwi: [wokwi/](wokwi/README.md).
 
 ### Nodo
 
@@ -327,7 +329,7 @@ Principales: firmware sin probar en placa; umbrales por calibrar; sin GPS; DHT22
 | 3 | Pregunta y objetivos | Pregunta y objetivo general (§3, §4) | — |
 | 4 | Alcance y usuarios | Qué incluye y qué no (§5) | — |
 | 5 | La solución en una imagen | Arquitectura (§7) | `diagramas/arquitectura.png` |
-| 6 | Hardware | Componentes y conexiones (§8) | `diagramas/cableado.png`, foto del montaje |
+| 6 | Hardware | Componentes y conexiones (§8) | `diagramas/wokwi-nodo.png`, foto del montaje |
 | 7 | Del sensor a la web | Recorrido de un dato (§7) | `diagramas/secuencia.png` |
 | 8 | Sin señal no se pierde nada | Tabla «Si falla…» | — |
 | 9 | Comunicación | BLE y temas MQTT (§9) | Ejemplo de evento |
