@@ -13,8 +13,8 @@ export function rutasDeUsuarios(gestion: ReturnType<typeof gestionDeClientes>) {
     respuesta.status(201).json(await gestion.crear(datos));
   });
   rutas.patch("/:id", async (peticion, respuesta) => {
-    const { nombre } = validar(esquemaEdicionCliente, peticion.body);
-    respuesta.json(await gestion.renombrar(validarId(peticion.params.id), nombre));
+    const datos = validar(esquemaEdicionCliente, peticion.body);
+    respuesta.json(await gestion.editar(validarId(peticion.params.id), datos));
   });
   rutas.post("/:id/clave", async (peticion, respuesta) => {
     const { clave } = validar(esquemaCambioClave, peticion.body);

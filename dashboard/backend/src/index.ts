@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { leerConfig } from "./config.js";
+import { crearAvisosPorCorreo } from "./correo/avisos.js";
+import { enviarConResend } from "./correo/resend.js";
 import { crearBaseDeDatos } from "./db.js";
 import { crearNovedades } from "./envivo/novedades.js";
 import { crearAppInterna } from "./http/interna.js";
@@ -13,11 +15,22 @@ const bd = crearBaseDeDatos(config.urlBaseDeDatos);
 await asegurarOperador(bd, config.operador.usuario, config.operador.clave);
 
 const novedades = crearNovedades(bd);
+const correo =
+  config.correo &&
+  crearAvisosPorCorreo({
+    bd,
+    enviar: enviarConResend(config.correo),
+    nombreApp: config.nombreApp,
+    urlWeb: config.urlWeb,
+  });
+console.log(correo ? "Avisos por correo activados" : "Avisos por correo desactivados");
+
 const plataforma = conectarPlataforma({
   url: config.urlMqtt,
   clave: config.claveMqtt,
   bd,
   novedades,
+  correo,
 });
 
 const hayWeb = existsSync(join(config.directorioWeb, "index.html"));

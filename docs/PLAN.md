@@ -69,7 +69,7 @@ Casos de uso: registrar neveras, iniciar y finalizar monitoreo, medir temperatur
 | Alta de nodos | Manual en la web; la lista llega al gateway por configuración retenida |
 | BLE | Sin cifrar al principio; emparejamiento con clave al final |
 | Despliegue | Un Docker Compose con broker, dashboard y PostgreSQL; un Dockerfile en `broker/` y otro en `dashboard/` |
-| Alertas externas | Solo visuales; correo con Resend se revisa al final |
+| Alertas externas | Visuales en la web y correo con Resend al cliente: el primero de cada tipo en cada monitoreo |
 | Rangos y umbrales | Fijos |
 
 ## 5. Contrato (resumen)

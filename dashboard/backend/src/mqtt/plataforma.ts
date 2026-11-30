@@ -20,6 +20,8 @@ export interface OpcionesPlataforma {
   bd: BaseDeDatos;
   /** A quién contar lo que llega, para la web en vivo. */
   novedades?: Novedades;
+  /** Avisos por correo, si están configurados. */
+  correo?: { eventoGuardado(id: string): void } | undefined;
   registrar?: (mensaje: string) => void;
   reconexionMs?: number;
 }
@@ -34,7 +36,8 @@ export interface Plataforma {
 }
 
 export function conectarPlataforma(opciones: OpcionesPlataforma): Plataforma {
-  const { url, clave, bd, novedades, registrar = console.log, reconexionMs = 2000 } = opciones;
+  const { url, clave, bd, novedades, correo, registrar = console.log } = opciones;
+  const { reconexionMs = 2000 } = opciones;
   // Si el broker no está, se sigue intentando: la web funciona igual.
   const cliente = mqtt.connect(url, {
     clientId: USUARIO_PLATAFORMA,
@@ -89,9 +92,10 @@ export function conectarPlataforma(opciones: OpcionesPlataforma): Plataforma {
       });
     } else if (canal === "eventos") {
       enFila(mac, async () => {
-        const respuesta = await procesarEvento(bd, mac, carga, new Date(), (id) =>
-          novedades?.eventoGuardado(id),
-        );
+        const respuesta = await procesarEvento(bd, mac, carga, new Date(), (id) => {
+          novedades?.eventoGuardado(id);
+          correo?.eventoGuardado(id);
+        });
         if (!respuesta) return registrar(`MQTT: evento de ${mac} sin respuesta`);
         if (respuesta.resultado === "rechazado") {
           registrar(`MQTT: evento de ${mac} rechazado (${respuesta.motivo})`);

@@ -86,6 +86,15 @@ En la configuración del recurso, en los dominios del servicio **dashboard**: `h
 
 Los datos de la prueba quedan guardados: la web no borra registros, solo los desactiva.
 
+## Avisos por correo (Resend)
+
+1. En [Resend](https://resend.com), tener un dominio **Verified** y crear una clave API con permiso **Sending access**.
+2. En Coolify, añadir `RESEND_API_KEY`. Si el remitente o la dirección de la web no son los de [compose.yaml](compose.yaml), definir `CORREO_REMITENTE` y `URL_WEB`.
+3. Redesplegar. En los registros de `dashboard` debe decir `Avisos por correo activados`.
+4. En la web, poner un correo a un cliente. Con la siguiente alerta de un monitoreo suyo llega el aviso; si algo falla, el registro dice el motivo.
+
+El plan gratuito de Resend admite 100 correos al día.
+
 ## Copias de seguridad
 
 Quedan en el volumen `respaldos`, **en el mismo servidor**: protegen de un error o un borrado, no de perder el servidor. Descarga una de vez en cuando.

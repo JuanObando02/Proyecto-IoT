@@ -28,6 +28,8 @@ let plataforma: Plataforma;
 let gateway: MqttClient;
 let e: Awaited<ReturnType<typeof crearEscenario>>;
 const abiertos: (() => void)[] = [];
+/** Lo que la ingesta pasa a los avisos por correo. */
+const paraCorreo: string[] = [];
 
 beforeAll(async () => {
   base = await crearBaseDePrueba();
@@ -59,6 +61,7 @@ beforeAll(async () => {
     clave: CLAVE_PLATAFORMA,
     bd: base.bd,
     novedades,
+    correo: { eventoGuardado: (id) => paraCorreo.push(id) },
     registrar: () => {},
   });
   await plataforma.lista;
@@ -200,6 +203,8 @@ test("ni un reenvío ni un rechazo se anuncian", async () => {
   const ultimo = await publicar(e.uno.mac);
   await hasta(() => operador.de("evento").some((v) => v.id === ultimo.id));
   expect(operador.de("evento").map((v) => v.id)).toEqual([primero.id, ultimo.id]);
+  // Los avisos por correo reciben exactamente lo mismo.
+  expect(paraCorreo.slice(-2)).toEqual([primero.id, ultimo.id]);
 });
 
 test("el estado de un gateway solo lo recibe el operador", async () => {

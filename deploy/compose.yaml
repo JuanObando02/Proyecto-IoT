@@ -48,6 +48,11 @@ services:
       SESION_SECRETO: ${SESION_SECRETO:?definir}
       OPERADOR_USUARIO: ${OPERADOR_USUARIO:-operador}
       OPERADOR_CLAVE: ${OPERADOR_CLAVE:?definir}
+      # Avisos por correo: sin clave, desactivados.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      CORREO_REMITENTE: "${CORREO_REMITENTE:-FríoTrack <friotrack@juanobando.dev>}"
+      URL_WEB: ${URL_WEB:-https://iot-dashboard.juanobando.dev}
+      NOMBRE_APP: ${NOMBRE_APP:-}
     # El dominio web se asigna en Coolify al puerto 3000. El 3001 no tiene ruta.
     expose:
       - "3000"

@@ -14,7 +14,7 @@ El firmware compila y su lógica está probada en el computador, pero **todavía
 
 - No hay localización GPS.
 - No controla la refrigeración ni valida el estado químico de los reactivos.
-- Las alertas son solo visuales en la web: no se envían correos ni mensajes.
+- Además de verse en la web, las alertas pueden llegar por correo al cliente, pero solo la primera de cada tipo en cada monitoreo, sin verificar la dirección ni reenviar si el servicio falla y no hay más alertas.
 - Los rangos (2 a 8 °C, 3 g) son fijos.
 - El gateway se conecta por WiFi; la red móvil se aporta con un teléfono o un router.
 
