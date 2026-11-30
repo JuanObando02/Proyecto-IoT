@@ -5,12 +5,17 @@ coverage/
 .pio/
 *.bin
 *.elf
+*.tsbuildinfo
+generado/
 
 # Secretos
+.local.json
+.simulador*.json
 .env
 .env.*
 !.env.example
 secrets.h
+clave_ble.h
 certs/
 *.key
 *.pem

@@ -1,0 +1,89 @@
+# Docker Compose para Coolify: broker, dashboard, PostgreSQL y respaldos.
+# Guía: deploy/README.md
+name: iot
+
+services:
+  broker:
+    build:
+      context: ..
+      dockerfile: broker/Dockerfile
+    restart: unless-stopped
+    environment:
+      INTERNO_SECRETO: ${INTERNO_SECRETO:?definir}
+      MQTT_PLATAFORMA_CLAVE: ${MQTT_PLATAFORMA_CLAVE:?definir}
+      MQTT_MONITOR_CLAVE: ${MQTT_MONITOR_CLAVE:-}
+    # Sin "ports": a internet solo se llega a través de Traefik.
+    expose:
+      - "1883"
+      - "1884"
+    labels:
+      - traefik.enable=true
+      # MQTT con TLS: Traefik elige este servicio por el dominio (SNI), termina
+      # el TLS y reenvía al 1883. El 1884 no tiene ruta.
+      # El dominio va escrito: Coolify no sustituye variables en las etiquetas.
+      - traefik.tcp.routers.iot-mqtt.rule=HostSNI(`mqtt.juanobando.dev`)
+      - traefik.tcp.routers.iot-mqtt.entrypoints=mqtts
+      - traefik.tcp.routers.iot-mqtt.tls=true
+      - traefik.tcp.routers.iot-mqtt.tls.certresolver=letsencrypt
+      - traefik.tcp.routers.iot-mqtt.service=iot-mqtt
+      - traefik.tcp.routers.iot-mqtt.middlewares=iot-mqtt-limite
+      - traefik.tcp.services.iot-mqtt.loadbalancer.server.port=1883
+      # Conexiones simultáneas por dirección IP.
+      - traefik.tcp.middlewares.iot-mqtt-limite.inflightconn.amount=20
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: dashboard/Dockerfile
+      args:
+        VITE_NOMBRE_APP: ${NOMBRE_APP:-}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://iot:${POSTGRES_PASSWORD:?definir}@postgres:5432/iot
+      INTERNO_SECRETO: ${INTERNO_SECRETO:?definir}
+      MQTT_PLATAFORMA_CLAVE: ${MQTT_PLATAFORMA_CLAVE:?definir}
+      SESION_SECRETO: ${SESION_SECRETO:?definir}
+      OPERADOR_USUARIO: ${OPERADOR_USUARIO:-operador}
+      OPERADOR_CLAVE: ${OPERADOR_CLAVE:?definir}
+    # El dominio web se asigna en Coolify al puerto 3000. El 3001 no tiene ruta.
+    expose:
+      - "3000"
+      - "3001"
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: iot
+      # Solo letras y números: va dentro de una dirección de conexión.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir}
+      POSTGRES_DB: iot
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iot -d iot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  respaldo:
+    build: ./respaldo
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: iot
+      PGPASSWORD: ${POSTGRES_PASSWORD:?definir}
+      PGDATABASE: iot
+      DIAS: ${RESPALDO_DIAS:-14}
+    volumes:
+      - respaldos:/respaldos
+
+volumes:
+  datos:
+  respaldos:

@@ -74,7 +74,7 @@ Casos de uso: registrar neveras, iniciar y finalizar monitoreo, medir temperatur
 
 ## 5. Contrato (resumen)
 
-La versión completa se escribe en `docs/PROTOCOLO.md` (issue #2). Lo que sigue es el punto de partida.
+La versión completa y vigente está en [PROTOCOLO.md](PROTOCOLO.md). Lo que sigue es un resumen.
 
 ### Identidad y registro del gateway
 
@@ -89,7 +89,7 @@ La versión completa se escribe en `docs/PROTOCOLO.md` (issue #2). Lo que sigue 
 |---|---|---|---|
 | `iot/v1/gateways/<mac>/eventos` | gateway → backend | No | Un evento por mensaje |
 | `iot/v1/gateways/<mac>/respuesta` | backend → gateway | No | `{id, resultado, motivo?}` |
-| `iot/v1/gateways/<mac>/config` | backend → gateway | Sí | Nodos asignados e intervalo |
+| `iot/v1/gateways/<mac>/config` | backend → gateway | Sí | Nodos asignados |
 | `iot/v1/gateways/<mac>/estado` | gateway → backend | Sí | Salud del gateway; *last will* `{"en_linea":false}` |
 
 El prefijo `iot` es neutro porque el nombre del producto está pendiente. Además hay un tema interno para que el backend ordene al broker desconectar un gateway.
@@ -149,10 +149,10 @@ feat/<issue>-<tema> ──PR, squash──► develop ──PR, merge──► m
 
 | Riesgo o punto | Dónde se resuelve |
 |---|---|
-| Entrada TCP 8883 en el Traefik de Coolify, enrutada por dominio (SNI). Nunca probada. | #5 |
-| El cliente MQTT del ESP32 debe enviar SNI y validar la cadena de Let's Encrypt. | #5, #20 |
+| Entrada TCP 8883 en el Traefik de Coolify: verificada en el servidor. MQTT Explorer en producción quedó sin probar. | #5 (cerrado) |
+| El cliente MQTT del ESP32 debe enviar SNI y validar la cadena de Let's Encrypt. Sin probar en placa. | #20 |
 | Memoria del gateway con BLE y TLS a la vez. | #20, #21 |
 | El prototipo ordena mal la cola entre reinicios (identificador aleatorio de arranque). | #19, #21 |
-| Cola llena: descartar lo más viejo (backend anterior) o rechazar lo nuevo (FríoTrack). **Por decidir.** | #19, #21 |
+| Cola llena: el nodo descarta lo más viejo y guarda las alertas en una cola aparte, que las lecturas normales no desplazan. **Aplicado como propuesta; por confirmar.** | #19, #21 |
 | El emparejamiento BLE puede dar problemas; si no funciona, queda como limitación documentada. | #24 |
 | Nombre de la aplicación y dominios pendientes de registro; todo va en variables de entorno. | #26 |

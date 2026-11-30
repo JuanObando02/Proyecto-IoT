@@ -1,0 +1,17 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "compartido"
+    },
+    {
+      "path": "broker"
+    },
+    {
+      "path": "dashboard/backend"
+    },
+    {
+      "path": "simulador"
+    }
+  ]
+}

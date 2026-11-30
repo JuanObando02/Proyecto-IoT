@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  software:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: iot
+          POSTGRES_PASSWORD: iot-local
+          POSTGRES_DB: iot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U iot -d iot"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verificar
+        env:
+          # No se usa el 55432 de local: en Linux cae entre los puertos
+          # temporales y a veces ya está ocupado.
+          DATABASE_URL_PRUEBAS: postgresql://iot:iot-local@127.0.0.1:5432/iot
+      - run: npm audit --audit-level=high
+
+  # Construye las imágenes, levanta el Compose de producción y lo recorre.
+  imagenes:
+    runs-on: ubuntu-latest
+    env:
+      # Claves de usar y tirar: la base vive lo que dura el trabajo.
+      INTERNO_SECRETO: secreto-interno-de-ci
+      MQTT_PLATAFORMA_CLAVE: clave-plataforma-de-ci
+      SESION_SECRETO: secreto-de-sesion-de-ci-0123456789
+      POSTGRES_PASSWORD: claveDeCi
+      OPERADOR_CLAVE: clave-del-operador-de-ci
+      CLIENTE_CLAVE: clave-del-cliente-de-ci
+      COMPOSE_FILE: deploy/compose.yaml:deploy/compose.prueba.yaml
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: docker compose up -d --build --wait
+      - run: node deploy/prueba.mjs
+      - run: docker compose exec -T respaldo respaldo.sh una
+      - if: failure()
+        run: docker compose logs --tail 100
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pruebas del firmware en el computador
+        run: sh firmware/pruebas/unitarias/correr.sh
+        env:
+          CXXFLAGS: -fsanitize=address,undefined -fno-sanitize-recover=all
+      - uses: actions/setup-python@v7
+        if: hashFiles('firmware/**/platformio.ini') != ''
+        with:
+          python-version: "3.13"
+      - name: Compilar cada proyecto de PlatformIO
+        if: hashFiles('firmware/**/platformio.ini') != ''
+        run: |
+          pip install platformio
+          find firmware -name platformio.ini -not -path '*/.pio/*' -print0 |
+            while IFS= read -r -d '' ini; do
+              pio run -d "$(dirname "$ini")" </dev/null
+            done
+      - name: Compilar el enlace BLE cifrado
+        run: |
+          pio run -d firmware/nodo
+          pio run -d firmware/gateway
+        env:
+          PLATFORMIO_BUILD_FLAGS: -D CLAVE_BLE=246810

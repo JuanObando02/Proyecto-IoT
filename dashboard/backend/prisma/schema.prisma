@@ -1,0 +1,177 @@
+// Modelo de datos. Las restricciones que Prisma no sabe expresar (sesiones sin
+// solape y fin posterior al inicio) están en SQL en la migración inicial.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generado/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  operador
+  cliente
+}
+
+enum EstadoGateway {
+  pendiente
+  aprobado
+  desactivado
+}
+
+enum TipoEvento {
+  temperatura
+  apertura
+  impacto
+  error_sensor
+}
+
+enum CalidadReloj {
+  sincronizado
+  estimado
+  recepcion_gateway
+}
+
+model Usuario {
+  id            Int      @id @default(autoincrement())
+  usuario       String   @unique @db.VarChar(50)
+  nombre        String?  @db.VarChar(100)
+  claveHash     String   @map("clave_hash")
+  rol           Rol
+  activo        Boolean  @default(true)
+  creadoEn      DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  /// Sube al desactivar o cambiar la clave: invalida las sesiones abiertas.
+  versionSesion Int      @default(0) @map("version_sesion")
+  pedidos       Pedido[]
+
+  @@map("usuarios")
+}
+
+model Gateway {
+  id                 Int           @id @default(autoincrement())
+  mac                String        @unique @db.VarChar(17)
+  /// Placa del vehículo o alias.
+  nombre             String?       @db.VarChar(50)
+  estado             EstadoGateway @default(pendiente)
+  /// SHA-256 de la clave activa; la clave nunca se guarda.
+  claveHash          String        @map("clave_hash") @db.VarChar(64)
+  clavePendienteHash String?       @map("clave_pendiente_hash") @db.VarChar(64)
+  firmware           String?       @db.VarChar(20)
+  ultimaConexion     DateTime?     @map("ultima_conexion") @db.Timestamptz(3)
+  /// Último mensaje de `estado` recibido.
+  ultimoEstado       Json?         @map("ultimo_estado")
+  creadoEn           DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  nodos      Nodo[]
+  eventos    Evento[]
+  rechazados MensajeRechazado[]
+
+  @@map("gateways")
+}
+
+model Nodo {
+  id        Int      @id @default(autoincrement())
+  /// MAC BLE.
+  mac       String   @unique @db.VarChar(17)
+  codigo    String   @unique @db.VarChar(50)
+  gatewayId Int?     @map("gateway_id")
+  activo    Boolean  @default(true)
+  creadoEn  DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  gateway  Gateway? @relation(fields: [gatewayId], references: [id], onDelete: SetNull)
+  sesiones Sesion[]
+  eventos  Evento[]
+
+  @@index([gatewayId])
+  @@map("nodos")
+}
+
+model Nevera {
+  id       Int      @id @default(autoincrement())
+  codigo   String   @unique @db.VarChar(50)
+  etiqueta String   @db.VarChar(100)
+  creadaEn DateTime @default(now()) @map("creada_en") @db.Timestamptz(3)
+  sesiones Sesion[]
+
+  @@map("neveras")
+}
+
+model Pedido {
+  id        Int      @id @default(autoincrement())
+  codigo    String   @unique @db.VarChar(50)
+  clienteId Int      @map("cliente_id")
+  origen    String   @db.VarChar(100)
+  destino   String   @db.VarChar(100)
+  creadoEn  DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  cliente  Usuario  @relation(fields: [clienteId], references: [id])
+  sesiones Sesion[]
+
+  @@index([clienteId])
+  @@map("pedidos")
+}
+
+/// Ventana de monitoreo que asocia un nodo y una nevera con un pedido.
+model Sesion {
+  id       Int       @id @default(autoincrement())
+  pedidoId Int       @map("pedido_id")
+  neveraId Int       @map("nevera_id")
+  nodoId   Int       @map("nodo_id")
+  inicio   DateTime  @default(now()) @db.Timestamptz(3)
+  /// Nulo mientras la sesión está abierta.
+  fin      DateTime? @db.Timestamptz(3)
+
+  pedido  Pedido   @relation(fields: [pedidoId], references: [id])
+  nevera  Nevera   @relation(fields: [neveraId], references: [id])
+  nodo    Nodo     @relation(fields: [nodoId], references: [id])
+  eventos Evento[]
+
+  @@index([pedidoId])
+  @@map("sesiones")
+}
+
+model Evento {
+  /// `id` del protocolo: impide guardar dos veces un reenvío.
+  id           String       @id @db.VarChar(30)
+  nodoId       Int          @map("nodo_id")
+  gatewayId    Int          @map("gateway_id")
+  sesionId     Int?         @map("sesion_id")
+  tipo         TipoEvento
+  valor        Float
+  medidoEn     DateTime     @map("medido_en") @db.Timestamptz(3)
+  recibidoEn   DateTime     @default(now()) @map("recibido_en") @db.Timestamptz(3)
+  calidadReloj CalidadReloj @map("calidad_reloj")
+  alerta       Boolean
+  saturado     Boolean      @default(false)
+
+  nodo    Nodo    @relation(fields: [nodoId], references: [id])
+  gateway Gateway @relation(fields: [gatewayId], references: [id])
+  sesion  Sesion? @relation(fields: [sesionId], references: [id])
+
+  @@index([sesionId, medidoEn(sort: Desc)])
+  @@index([nodoId, medidoEn(sort: Desc)])
+  @@index([alerta, medidoEn(sort: Desc)])
+  /// Historial completo, sin filtrar.
+  @@index([medidoEn(sort: Desc), id(sort: Desc)])
+  @@map("eventos")
+}
+
+model MensajeRechazado {
+  id         Int      @id @default(autoincrement())
+  gatewayId  Int      @map("gateway_id")
+  /// Si el mensaje traía un `id` legible.
+  eventoId   String?  @map("evento_id") @db.VarChar(100)
+  /// Mensaje original, tal como llegó.
+  carga      String
+  motivo     String   @db.VarChar(20)
+  recibidoEn DateTime @default(now()) @map("recibido_en") @db.Timestamptz(3)
+
+  gateway Gateway @relation(fields: [gatewayId], references: [id])
+
+  @@index([recibidoEn(sort: Desc)])
+  @@map("mensajes_rechazados")
+}
