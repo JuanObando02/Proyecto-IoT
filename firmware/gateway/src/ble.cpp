@@ -124,7 +124,8 @@ const Nodo *asignado(const ListaDeNodos &lista, const NimBLEAdvertisedDevice *eq
 
 void tarea(void *) {
   NimBLEScan *escaneo = NimBLEDevice::getScan();
-  escaneo->setActiveScan(false);
+  // Con búsqueda activa también llega la respuesta de exploración del nodo.
+  escaneo->setActiveScan(true);
   NimBLEClient *cliente = NimBLEDevice::createClient();
   cliente->setConnectTimeout(5000);
 #ifdef CLAVE_BLE
