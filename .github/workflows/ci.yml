@@ -44,11 +44,31 @@ jobs:
           DATABASE_URL_PRUEBAS: postgresql://iot:iot-local@127.0.0.1:5432/iot
       - run: npm audit --audit-level=high
 
+  # Construye las imágenes, levanta el Compose de producción y lo recorre.
   imagenes:
     runs-on: ubuntu-latest
+    env:
+      # Claves de usar y tirar: la base vive lo que dura el trabajo.
+      INTERNO_SECRETO: secreto-interno-de-ci
+      MQTT_PLATAFORMA_CLAVE: clave-plataforma-de-ci
+      SESION_SECRETO: secreto-de-sesion-de-ci-0123456789
+      POSTGRES_PASSWORD: claveDeCi
+      OPERADOR_CLAVE: clave-del-operador-de-ci
+      CLIENTE_CLAVE: clave-del-cliente-de-ci
+      COMPOSE_FILE: deploy/compose.yaml:deploy/compose.prueba.yaml
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -f broker/Dockerfile .
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: docker compose up -d --build --wait
+      - run: node deploy/prueba.mjs
+      - run: docker compose exec -T respaldo respaldo.sh una
+      - if: failure()
+        run: docker compose logs --tail 100
 
   firmware:
     runs-on: ubuntu-latest

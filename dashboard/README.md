@@ -2,7 +2,7 @@
 
 `backend/`: suscriptor MQTT, API y base de datos. `web/`: React con Vite.
 
-Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. La web está completa; falta desplegarla (#18). Ver [el plan](../docs/PLAN.md).
+Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. La web está completa. Despliegue: [deploy/](../deploy/README.md). Ver [el plan](../docs/PLAN.md).
 
 ## Servicios del backend
 
