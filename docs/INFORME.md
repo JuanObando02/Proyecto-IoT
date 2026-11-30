@@ -132,7 +132,7 @@ Materiales y conexiones: [CABLEADO.md](CABLEADO.md).
 | ESP32 (nodo) | Mide, guarda y sirve los datos por BLE | |
 | DHT22 | Temperatura (precisión nominal ±0,5 °C) | GPIO 4 |
 | MPU6050 | Aceleración en tres ejes, ±16 g | I²C: GPIO 21 y 22 |
-| HC-SR04 | Distancia a la tapa | TRIG 26, ECHO 27 con divisor 1 kΩ / 1,8 kΩ |
+| HC-SR04 | Distancia a la tapa | Alimentado a 3,3 V; TRIG 26, ECHO 27 |
 | ESP32 (gateway) | Recoge, guarda y transmite | |
 | DS3231 | Hora sin internet | I²C: GPIO 21 y 22 |
 

@@ -29,7 +29,7 @@ El firmware compila y su lógica está probada en el computador, pero **todavía
 | Sensor | Limitación |
 |---|---|
 | DHT22 | Precisión nominal de ±0,5 °C: cerca de 2 y 8 °C puede marcar o no la alerta. Una lectura cada 2 minutos no ve cambios breves |
-| HC-SR04 | Necesita una superficie que refleje bien; la condensación y la inclinación lo afectan |
+| HC-SR04 | Necesita una superficie que refleje bien; la condensación y la inclinación lo afectan. Se alimenta a 3,3 V: el modelo clásico declara 5 V, así que su alcance y estabilidad pueden bajar (por verificar en las pruebas) |
 | MPU6050 | El umbral es sobre la aceleración total, incluida la gravedad. Un filtro de 94 Hz atenúa golpes muy cortos |
 
 ## Datos

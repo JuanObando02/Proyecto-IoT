@@ -9,7 +9,7 @@ constexpr int PIN_DHT = 4;
 constexpr int PIN_SDA = 21;
 constexpr int PIN_SCL = 22;
 constexpr int PIN_TRIG = 26;
-constexpr int PIN_ECHO = 27;  // a través de un divisor: el sensor entrega 5 V
+constexpr int PIN_ECHO = 27;  // directo con el sensor a 3,3 V; a 5 V necesita divisor
 constexpr uint8_t DIRECCION_MPU = 0x68;
 
 // --- Tapa (por calibrar con la nevera real) ---

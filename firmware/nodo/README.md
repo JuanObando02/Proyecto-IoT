@@ -10,8 +10,8 @@ ESP32 en la nevera: DHT22, MPU6050 y HC-SR04, cola en flash y servidor BLE ([pro
 |---|---|---|---|
 | DHT22 | DATA | GPIO 4 | A 3,3 V. Sensor suelto: resistencia de 10 kΩ entre DATA y 3V3 |
 | MPU6050 | SDA / SCL | GPIO 21 / 22 | A 3,3 V. AD0 a GND (dirección `0x68`) |
-| HC-SR04 | TRIG | GPIO 26 | A 5 V |
-| HC-SR04 | ECHO | GPIO 27 | **Con divisor** 1 kΩ (arriba) y 1,8 kΩ (abajo): entrega 5 V |
+| HC-SR04 | TRIG | GPIO 26 | Sensor alimentado a 3,3 V |
+| HC-SR04 | ECHO | GPIO 27 | Directo. Si se alimenta a 5 V, [necesita divisor](../../docs/CABLEADO.md#alimentación-del-hc-sr04) |
 
 Todas las masas unidas. Nunca 5 V directos a un GPIO.
 

@@ -16,7 +16,6 @@ const PIEZAS = createRequire(import.meta.url)
 
 const COLOR = {
   v33: "#d32f2f",
-  v5: "#ef6c00",
   tierra: "#111111",
   dato: "#c2185b",
   sda: "#1565c0",
@@ -35,27 +34,19 @@ const nodo = {
     { id: "sonar", tipo: "wokwi-hc-sr04", x: 40, y: 40, rotulo: "HC-SR04 · apertura" },
     { id: "mpu", tipo: "wokwi-mpu6050", x: 560, y: 130, texto: ["MPU6050 · impactos", 520, 214] },
     { id: "dht", tipo: "wokwi-dht22", x: 560, y: 420, texto: ["DHT22 · temperatura", 528, 625] },
-    {
-      id: "r1",
-      tipo: "wokwi-resistor",
-      x: 165,
-      y: 144.35,
-      attrs: { value: "1000" },
-      texto: ["1 kΩ", 194, 138],
-    },
-    {
-      id: "r2",
-      tipo: "wokwi-resistor",
-      x: 215.43,
-      y: 209.33,
-      giro: 90,
-      attrs: { value: "1800" },
-      texto: ["1,8 kΩ", 260, 226],
-    },
   ],
   cables: [
     // HC-SR04
-    ["sonar:VCC", "esp:VIN", "v5", [["y", 378.5]]],
+    [
+      "sonar:VCC",
+      "esp:3V3",
+      "v33",
+      [
+        ["y", 440],
+        ["x", 480],
+        ["y", 378.5],
+      ],
+    ],
     [
       "sonar:TRIG",
       "esp:D26",
@@ -66,25 +57,24 @@ const nodo = {
         ["y", 321],
       ],
     ],
-    ["sonar:ECHO", "r1:1", "eco", [["y", 150]]],
-    ["r1:2", "r2:1", "eco", [["x", 245]]],
     [
-      "r1:2",
+      "sonar:ECHO",
       "esp:D27",
       "eco",
       [
+        ["y", 275],
         ["x", 325],
         ["y", 330.8],
       ],
     ],
-    ["r2:2", "esp:GND.2", "tierra", [["y", 369]]],
     [
       "sonar:GND",
-      "r2:2",
+      "esp:GND.2",
       "tierra",
       [
         ["y", 265],
         ["x", 245],
+        ["y", 369],
       ],
     ],
     // MPU6050
@@ -171,7 +161,6 @@ const nodo = {
   ],
   leyenda: [
     ["v33", "3V3"],
-    ["v5", "5V"],
     ["tierra", "GND"],
     ["dato", "DHT22 (GPIO 4)"],
     ["sda", "SDA (GPIO 21)"],
