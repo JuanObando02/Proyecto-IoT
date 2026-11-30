@@ -223,4 +223,4 @@ El nodo es servidor GATT y el gateway es cliente. MTU solicitado: 100. Números 
 
 Si el registro llega sin hora válida (calidad 0), el gateway pone la suya y marca `recepcion_gateway`.
 
-El enlace no va cifrado en esta versión. El emparejamiento con clave se agrega en el issue #24.
+El cifrado es **opcional** y se elige al compilar: con una clave de 6 dígitos, las tres características exigen un enlace cifrado y emparejado con esa clave (LE Secure Connections, entrada de clave; el nodo la «muestra» y el gateway la introduce). Sin clave, el enlace va sin cifrar. Ver [firmware/comun](../firmware/comun/README.md).

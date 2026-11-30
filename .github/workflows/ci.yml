@@ -74,6 +74,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Pruebas del firmware en el computador
+        run: sh firmware/pruebas/unitarias/correr.sh
+        env:
+          CXXFLAGS: -fsanitize=address,undefined -fno-sanitize-recover=all
       - uses: actions/setup-python@v7
         if: hashFiles('firmware/**/platformio.ini') != ''
         with:
@@ -86,3 +90,9 @@ jobs:
             while IFS= read -r -d '' ini; do
               pio run -d "$(dirname "$ini")" </dev/null
             done
+      - name: Compilar el enlace BLE cifrado
+        run: |
+          pio run -d firmware/nodo
+          pio run -d firmware/gateway
+        env:
+          PLATFORMIO_BUILD_FLAGS: -D CLAVE_BLE=246810
