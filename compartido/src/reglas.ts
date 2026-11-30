@@ -5,7 +5,7 @@ export type TipoEvento = (typeof TIPOS_EVENTO)[number];
 /** Rango de conservación en °C, con los límites incluidos. */
 export const RANGO_TEMPERATURA = { minimo: 2, maximo: 8 } as const;
 
-export const INTERVALO_TEMPERATURA_S = 120;
+export const INTERVALO_TEMPERATURA_S = 30;
 
 /** Sin temperatura durante más de este tiempo, una nevera está «sin datos recientes». */
 export const SIN_DATOS_RECIENTES_S = 360;

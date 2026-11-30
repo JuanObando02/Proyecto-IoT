@@ -66,7 +66,7 @@ Sistema IoT que supervisa, durante el transporte terrestre, la **temperatura**, 
 | Operador | Personal de la empresa | Registra equipos, inicia y finaliza monitoreos, consulta todo |
 | Cliente | Laboratorio o distribuidor | Consulta el estado y el historial de **sus** envíos; recibe alertas por correo |
 
-**Incluye:** temperatura cada 2 minutos, cada apertura, impactos desde 3 g, fecha y hora, almacenamiento local sin conexión, alertas en la web y por correo, historial y exportación.
+**Incluye:** temperatura cada 30 segundos, cada apertura, impactos desde 5 g, fecha y hora, almacenamiento local sin conexión, alertas en la web y por correo, historial y exportación.
 
 **No incluye:** localización GPS, control de la refrigeración, modificación automática de la temperatura ni validación de la estabilidad química de los reactivos.
 
@@ -77,8 +77,8 @@ Sistema IoT que supervisa, durante el transporte terrestre, la **temperatura**, 
 | Requisito | Implementación | Estado |
 |---|---|---|
 | Rango de 2 a 8 °C | Alerta si es menor que 2 o mayor que 8 | Probado con simulador |
-| Temperatura cada 2 minutos | DHT22 cada 120 s | Programado; falta placa |
-| Registrar cada apertura | HC-SR04 con histéresis (abre ≥ 15 cm, cierra ≤ 10 cm, 3 lecturas) | Lógica probada; **calibrar** |
+| Temperatura cada 30 segundos | DHT22 cada 30 s | Programado; falta placa |
+| Registrar cada apertura | HC-SR04 con histéresis (abre ≥ 20 cm, cierra ≤ 15 cm, 3 lecturas) | Lógica probada; calibrado en la caja de prueba, **falta la prueba de aperturas** |
 | Impactos entre 3 y 16 g | MPU6050 en ±16 g, 200 muestras/s; se informa el pico | Lógica probada; falta placa |
 | Fecha y hora | RTC DS3231 y NTP en el gateway, que se la da al nodo | Programado; falta placa |
 | Sin conexión no se pierde | Colas en flash en nodo y gateway | Probado en computador con cortes de energía |
@@ -110,7 +110,7 @@ Sistema IoT que supervisa, durante el transporte terrestre, la **temperatura**, 
 
 | Si falla… | Qué pasa |
 |---|---|
-| Bluetooth | El nodo guarda (unos 8 días de lecturas) |
+| Bluetooth | El nodo guarda (unos 2 días de lecturas) |
 | La red del vehículo | El gateway sigue recogiendo y guarda en flash |
 | El broker | El gateway reconecta y recibe de nuevo su configuración |
 | El backend o la base | No se responde, así que el gateway repite |
@@ -129,9 +129,9 @@ Materiales y conexiones: [CABLEADO.md](CABLEADO.md).
 
 | Componente | Función | Conexión |
 |---|---|---|
-| ESP32 (nodo) | Mide, guarda y sirve los datos por BLE | |
-| DHT22 | Temperatura (precisión nominal ±0,5 °C) | GPIO 4 |
-| MPU6050 | Aceleración en tres ejes, ±16 g | I²C: GPIO 21 y 22 |
+| ESP32 (nodo) | Mide, guarda y sirve los datos por BLE | DevKitC V4 de 38 pines; sensores en el lado del 3V3 |
+| DHT22 | Temperatura (precisión nominal ±0,5 °C) | GPIO 25 |
+| MPU6050 | Aceleración en tres ejes, ±16 g | I²C: GPIO 32 y 33 |
 | HC-SR04 | Distancia a la tapa | Alimentado a 3,3 V; TRIG 26, ECHO 27 |
 | ESP32 (gateway) | Recoge, guarda y transmite | |
 | DS3231 | Hora sin internet | I²C: GPIO 21 y 22 |
@@ -144,7 +144,7 @@ Versión por etiquetas, útil al cablear: [nodo](img/diagramas/cableado.png) y [
 
 ### Nodo
 
-- Temperatura cada 120 s; distancia cada 150 ms; aceleración a 200 muestras/s leídas de la memoria interna del sensor, para no perder golpes mientras atiende lo demás.
+- Temperatura cada 30 s; distancia cada 150 ms; aceleración a 200 muestras/s leídas de la memoria interna del sensor, para no perder golpes mientras atiende lo demás.
 - Un golpe se informa con su **pico** dentro de una ventana de 100 ms; no se cuenta otro hasta que vuelve la calma.
 - Un sensor averiado avisa una vez y luego como mucho cada 10 minutos.
 - Sin reloj propio: usa la hora que le escribe el gateway y estima la de lo medido antes en el mismo arranque.
@@ -160,8 +160,8 @@ Versión por etiquetas, útil al cablear: [nodo](img/diagramas/cableado.png) y [
 
 | | Lecturas normales | Alertas |
 |---|---|---|
-| Nodo | 6 400 (unos 8 días) | 1 280 |
-| Gateway | 17 920 (unos 3 días con 8 nodos) | 6 400 |
+| Nodo | 6 400 (unos 2 días) | 1 280 |
+| Gateway | 17 920 (unas 18 horas con 8 nodos) | 6 400 |
 
 Llenas, se descarta lo más viejo; las lecturas normales **nunca desplazan a las alertas**.
 
@@ -243,7 +243,7 @@ Riesgos que quedan: [LIMITACIONES.md](LIMITACIONES.md#seguridad).
 |---|---|---|---|
 | CU-01 | Registrar neveras | Web: Nodos y neveras | Probado |
 | CU-02 | Iniciar monitoreo | Web: Envíos | Probado en producción |
-| CU-03 | Monitorear temperatura | Nodo, cada 120 s | Simulado; falta placa |
+| CU-03 | Monitorear temperatura | Nodo, cada 30 s | Simulado; falta placa |
 | CU-04 | Detectar fuera de rango | Backend | Probado |
 | CU-05 | Detectar apertura | Nodo | Falta placa |
 | CU-06 | Detectar golpes | Nodo | Falta placa |
@@ -316,7 +316,7 @@ Un recurso **Docker Compose** en **Coolify** (servidor propio) con cuatro servic
 
 ## 18. Limitaciones y trabajo futuro
 
-Principales: firmware sin probar en placa; umbrales por calibrar; sin GPS; DHT22 con ±0,5 °C y una lectura cada 2 minutos; un solo servidor; clave de Bluetooth fija. Lista completa: [LIMITACIONES.md](LIMITACIONES.md).
+Principales: firmware sin probar en placa; umbrales por calibrar; sin GPS; DHT22 con ±0,5 °C y una lectura cada 30 segundos; un solo servidor; clave de Bluetooth fija. Lista completa: [LIMITACIONES.md](LIMITACIONES.md).
 
 **Trabajo futuro posible:** sensor de temperatura más preciso y calibrado; módem celular en el gateway; GPS; claves de Bluetooth por equipo; actualización del firmware a distancia; avisos por mensajería; rangos configurables por producto; copias de seguridad fuera del servidor.
 

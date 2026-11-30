@@ -49,7 +49,7 @@ Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registro
 | S2 | Fuera de rango | Sacar el nodo de la nevera | Alerta en la web al superar 8 °C | | |
 | S3 | Apertura | Abrir y cerrar la tapa 20 veces | 20 aperturas, ninguna de más | | |
 | S4 | Falsas aperturas | 15 min cerrada, moviendo la caja | Ninguna apertura | | |
-| S5 | Impacto | Golpes y caídas cortas desde 5, 10 y 20 cm | Impactos desde 3 g, mayores al subir | | |
+| S5 | Impacto | Golpes y caídas cortas desde 5, 10 y 20 cm | Impactos desde 5 g, mayores al subir | | |
 | S6 | Manipulación normal | Cargar y descargar la caja con cuidado | Ningún impacto | | |
 | S7 | Sensor desconectado | Quitar el cable de datos de cada sensor | Un «error de sensor» del que corresponde, y no más de uno cada 10 min | | |
 
@@ -58,7 +58,7 @@ Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registro
 | ID | Prueba | Pasos | Se espera | Resultado | Evidencia |
 |---|---|---|---|---|---|
 | C1 | Alta del gateway | Primer arranque | Pendiente con huella igual a la del monitor; al aprobar, en línea | | |
-| C2 | De la medida a la web | Monitoreo en curso | Una temperatura cada 2 min en el envío correcto | | |
+| C2 | De la medida a la web | Monitoreo en curso | Una temperatura cada 30 s en el envío correcto | | |
 | C3 | Sin internet | Apagar el WiFi 20 min con aperturas y golpes, y encenderlo | Todo llega, una sola vez y con su hora original | | |
 | C4 | Sin gateway | Apagar el gateway 20 min | El nodo conserva y entrega todo al volver | | |
 | C5 | Reinicio del nodo | Cortar su energía con registros pendientes | Llegan en orden, sin pérdidas | | |

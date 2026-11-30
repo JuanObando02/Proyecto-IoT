@@ -35,7 +35,7 @@ enum Sensor : uint8_t { SENSOR_DHT22 = 1, SENSOR_MPU6050 = 2, SENSOR_HCSR04 = 3 
 
 constexpr float TEMPERATURA_MINIMA = 2.0f;
 constexpr float TEMPERATURA_MAXIMA = 8.0f;
-constexpr float IMPACTO_UMBRAL_G = 3.0f;
+constexpr float IMPACTO_UMBRAL_G = 5.0f;
 
 // 2020-01-01: una hora anterior indica un reloj sin ajustar.
 constexpr uint32_t HORA_MINIMA = 1577836800UL;

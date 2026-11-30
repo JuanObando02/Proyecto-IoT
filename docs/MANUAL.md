@@ -49,9 +49,9 @@ Se filtran por envío, tipo y fechas. La descarga en CSV respeta los filtros.
 
 | Evento | Cuándo se registra |
 |---|---|
-| Temperatura | Cada 2 minutos; es alerta si está fuera de rango |
+| Temperatura | Cada 30 segundos; es alerta si está fuera de rango |
 | Apertura | Cada vez que se abre la tapa |
-| Impacto | Desde 3 g, con la intensidad máxima |
+| Impacto | Desde 5 g, con la intensidad máxima |
 | Error de sensor | Cuando un sensor deja de responder |
 
 «Hora estimada» u «hora de llegada» indican que el nodo no tenía la hora exacta al medir.

@@ -4,11 +4,12 @@ Es un prototipo académico. Esto es lo que **no** hace o no está comprobado.
 
 ## Sin comprobar en hardware
 
-El firmware compila y su lógica está probada en el computador, pero **todavía no se ha ejecutado en las placas** ([matriz de pruebas](PRUEBAS.md)). En particular:
+El firmware se ejecutó en las placas por primera vez el 30 de noviembre de 2026, pero **la [matriz de pruebas](PRUEBAS.md) todavía no se ha completado**. En particular falta comprobar:
 
-- la memoria del gateway con WiFi, TLS y Bluetooth a la vez;
-- la conexión TLS del ESP32 con el servidor;
-- los umbrales de apertura (15 y 10 cm son un punto de partida) y la medida de impactos.
+- la memoria del gateway durante horas, con WiFi, TLS y Bluetooth a la vez;
+- que no se pierda nada al cortar la señal o la energía;
+- la temperatura frente a un termómetro de referencia;
+- las aperturas repetidas (umbrales de 20 y 15 cm, calibrados en la caja de prueba) y la medida de impactos.
 
 ## Alcance
 
@@ -16,7 +17,7 @@ El firmware compila y su lógica está probada en el computador, pero **todavía
 - No controla la refrigeración ni valida el estado químico de los reactivos.
 - Además de verse en la web, las alertas pueden llegar por correo al cliente, pero solo la primera de cada tipo en cada monitoreo, sin verificar la dirección ni reenviar si el servicio falla y no hay más alertas.
 - El operador no recibe correos; solo los clientes. El envío depende de un servicio externo (Resend), con un cupo de 100 correos al día en el plan gratuito.
-- Los rangos (2 a 8 °C, 3 g) son fijos.
+- Los rangos (2 a 8 °C, 5 g) son fijos.
 - La web no borra registros: solo los desactiva.
 - El gateway se conecta por WiFi; la red móvil se aporta con un teléfono o un router.
 
@@ -28,13 +29,13 @@ El firmware compila y su lógica está probada en el computador, pero **todavía
 
 | Sensor | Limitación |
 |---|---|
-| DHT22 | Precisión nominal de ±0,5 °C: cerca de 2 y 8 °C puede marcar o no la alerta. Una lectura cada 2 minutos no ve cambios breves |
+| DHT22 | Precisión nominal de ±0,5 °C: cerca de 2 y 8 °C puede marcar o no la alerta. Una lectura cada 30 segundos puede no ver cambios muy breves |
 | HC-SR04 | Necesita una superficie que refleje bien; la condensación y la inclinación lo afectan. Se alimenta a 3,3 V: el modelo clásico declara 5 V, así que su alcance y estabilidad pueden bajar (por verificar en las pruebas) |
 | MPU6050 | El umbral es sobre la aceleración total, incluida la gravedad. Un filtro de 94 Hz atenúa golpes muy cortos |
 
 ## Datos
 
-- Con la cola llena se **descarta lo más viejo**; las alertas se guardan aparte. Capacidad aproximada: nodo, 6400 lecturas (unos 8 días) y 1280 alertas; gateway, 17 900 lecturas (unos 3 días con 8 nodos) y 6400 alertas. *(Criterio aplicado como propuesta; por confirmar.)*
+- Con la cola llena se **descarta lo más viejo**; las alertas se guardan aparte. Capacidad aproximada: nodo, 6400 lecturas (unos 2 días) y 1280 alertas; gateway, 17 900 lecturas (unas 18 horas con 8 nodos) y 6400 alertas. *(Criterio aplicado como propuesta; por confirmar.)*
 - Los eventos sin hora propia llevan la de llegada al gateway y no se asignan solos a un envío.
 - Un mensaje rechazado no se puede reprocesar.
 - Al reiniciar el nodo, lo medido sin hora en el arranque anterior no se puede fechar.

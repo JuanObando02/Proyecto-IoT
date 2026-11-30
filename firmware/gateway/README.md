@@ -40,7 +40,7 @@ pio device monitor
 
 - Un solo evento en vuelo; sin respuesta en 10 s se repite. Los repetidos los descarta el backend por su identificador.
 - Un registro medido sin hora toma la del gateway y se marca así: no se asocia solo a un monitoreo. Si el gateway tampoco tiene hora, se queda en el nodo.
-- Cola para unas 17 900 lecturas normales (3 días con 8 nodos) y 6400 alertas. Llena, descarta lo más viejo; las lecturas normales nunca desplazan a las alertas.
+- Cola para unas 17 900 lecturas normales (unas 18 horas con 8 nodos) y 6400 alertas. Llena, descarta lo más viejo; las lecturas normales nunca desplazan a las alertas.
 
 ## Comportamiento
 

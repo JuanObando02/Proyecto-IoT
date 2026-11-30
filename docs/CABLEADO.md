@@ -1,12 +1,17 @@
 # Cableado
 
-Placas: dos **ESP32 DevKit (WROOM-32)**. Antes de conectar, comparar la serigrafía de la placa: algunas variantes cambian la posición de los pines.
+Placas: dos **ESP32 WROOM-32**. El nodo y el gateway **pueden usar placas distintas**, con otro número de pines y en otro orden: antes de conectar, comparar la serigrafía de cada una con su diagrama y guiarse por el nombre del pin, no por su posición.
+
+| Equipo | Placa del diagrama |
+|---|---|
+| Nodo | ESP32 DevKitC V4, de 38 pines |
+| Gateway | ESP32 DevKit de 30 pines |
 
 ## Materiales
 
 | Cantidad | Elemento | Para |
 |---|---|---|
-| 2 | ESP32 DevKit WROOM-32 | Nodo y gateway |
+| 2 | Placa ESP32 WROOM-32 | Nodo y gateway |
 | 1 | Sensor DHT22 | Temperatura |
 | 1 | Módulo MPU6050 | Impactos |
 | 1 | Sensor HC-SR04 | Apertura de la tapa |
@@ -22,20 +27,28 @@ Placas: dos **ESP32 DevKit (WROOM-32)**. Antes de conectar, comparar la serigraf
 
 ![Cableado del nodo](img/diagramas/cableado.png)
 
+Todo se conecta en el **lado izquierdo** de la placa, el del pin 3V3 (antena arriba, USB abajo). Ese lado, de arriba abajo, con los pines que se usan en negrita:
+
+**3V3** · EN · VP · VN · 34 · 35 · **32** · **33** · **25** · **26** · **27** · 14 · 12 · **GND** · 13 · D2 · D3 · CMD · 5V
+
 | Sensor | Pin del sensor | ESP32 |
 |---|---|---|
-| DHT22 | VCC / DATA / GND | 3V3 / GPIO 4 / GND |
-| MPU6050 | VCC / SDA / SCL / GND | 3V3 / GPIO 21 / GPIO 22 / GND |
+| DHT22 | VCC / DATA / GND | 3V3 / GPIO 25 / GND |
+| MPU6050 | VCC / SDA / SCL / GND | 3V3 / GPIO 32 / GPIO 33 / GND |
 | MPU6050 | AD0 | GND (dirección `0x68`) |
 | HC-SR04 | VCC / GND | **3V3** / GND |
 | HC-SR04 | TRIG | GPIO 26 |
 | HC-SR04 | ECHO | GPIO 27, directo |
 
+- Hay un solo 3V3 y un solo GND en ese lado: llevarlos a los rieles de la protoboard y tomar de allí los de cada sensor.
+- Si el DHT22 es el sensor suelto, poner 10 kΩ entre DATA y 3V3.
+- Si hay que cambiar un pin, evitar 34, 35, VP y VN (solo entrada), 12 (afecta el arranque), D2, D3 y CMD (los usa la memoria flash). El 5V no se usa, salvo en la [alternativa del HC-SR04](#alimentación-del-hc-sr04).
+
 ### Alimentación del HC-SR04
 
 Se alimenta a **3,3 V**: así ECHO nunca supera lo que admite el ESP32 y no hacen falta resistencias. El equipo ya había usado el sensor de esta forma en una actividad anterior.
 
-El modelo clásico declara 5 V; las variantes **HC-SR04P** o **HC-SR04+** admiten 3,3 V. Si en la [prueba de sensores](../firmware/pruebas/sensores/README.md) las lecturas fallan, se puede alimentar a 5V (VIN), pero entonces ECHO entrega 5 V y es **obligatorio** un divisor:
+El modelo clásico declara 5 V; las variantes **HC-SR04P** o **HC-SR04+** admiten 3,3 V. Si en la [prueba de sensores](../firmware/pruebas/sensores/README.md) las lecturas fallan, se puede alimentar desde el pin **5V** del mismo lado (VIN en las placas de 30 pines), pero entonces ECHO entrega 5 V y es **obligatorio** un divisor:
 
 ```
 ECHO ──[ 1 kΩ ]──┬── GPIO 27   (≈ 3,2 V)
@@ -50,6 +63,8 @@ ECHO ──[ 1 kΩ ]──┬── GPIO 27   (≈ 3,2 V)
 ![Montaje del gateway](img/diagramas/wokwi-gateway.png)
 
 ![Cableado del gateway](img/diagramas/cableado-gateway.png)
+
+Sus pines I²C **no son los del nodo**.
 
 Para abrirlos en Wokwi o regenerarlos: [wokwi/](wokwi/README.md).
 

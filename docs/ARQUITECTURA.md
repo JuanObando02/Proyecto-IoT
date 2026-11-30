@@ -90,7 +90,7 @@ Cada eslabón borra su copia **solo cuando el siguiente confirma que la tiene**.
 
 | Si falla | Qué pasa |
 |---|---|
-| El enlace BLE | El nodo conserva los registros (unos 8 días de lecturas) |
+| El enlace BLE | El nodo conserva los registros (unos 2 días de lecturas) |
 | La red del vehículo | El gateway sigue recogiendo y guarda en flash |
 | El broker | El gateway reconecta; el backend vuelve a publicar la configuración |
 | El backend o la base | No se responde, así que el gateway repite hasta que se guarde |
@@ -136,10 +136,10 @@ Una **sesión** (en la web, «monitoreo») asocia un pedido, una nevera y un nod
 |---|---|---|
 | CU-01 Registrar neveras | Web: Nodos y neveras | Pruebas y recorrido en navegador |
 | CU-02 Iniciar monitoreo | Web: Envíos | Pruebas y recorrido en navegador |
-| CU-03 Monitorear temperatura | Nodo, cada 120 s | Con simulador; falta placa |
+| CU-03 Monitorear temperatura | Nodo, cada 30 s | Con simulador; falta placa |
 | CU-04 Temperatura fuera de rango | Backend (menor que 2 o mayor que 8 °C) | Pruebas |
 | CU-05 Aperturas | Nodo (HC-SR04) | Lógica probada; falta placa |
-| CU-06 Golpes e impactos | Nodo (MPU6050, desde 3 g) | Lógica probada; falta placa |
+| CU-06 Golpes e impactos | Nodo (MPU6050, desde 5 g) | Lógica probada; falta placa |
 | CU-07 Alertas | Web: Resumen y Alertas; correo al cliente | Con simulador; correo con pruebas automáticas |
 | CU-08 Estado de las neveras | Web: Resumen y detalle | Con simulador |
 | CU-09 Historial | Web: Historial y CSV | Pruebas y navegador |

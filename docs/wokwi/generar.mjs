@@ -1,5 +1,6 @@
 // Genera, a partir de una sola definición, el «diagram.json» de Wokwi y la
-// imagen de cada montaje, con las piezas oficiales de Wokwi.
+// imagen de cada montaje, con las piezas oficiales de Wokwi (la placa que no
+// trae su biblioteca se dibuja aquí).
 //
 //   cd docs/wokwi && npm install && npm run generar
 //
@@ -24,78 +25,120 @@ const COLOR = {
   eco: "#2e7d32",
 };
 
+// La biblioteca de Wokwi no trae el ESP32 DevKitC V4 de 38 pines: se dibuja
+// aquí. Nombres y posiciones de los pines (en milímetros) como en la definición
+// «esp32-devkit-c-v4» de github.com/wokwi/wokwi-boards.
+const MM = 96 / 25.4;
+const columna = (x, nombres) =>
+  nombres.split(" ").map((name, i) => ({ name, x: x * MM, y: (7.62 + i * 2.54) * MM }));
+const PINES_38 = [
+  ...columna(1.22, "3V3 EN VP VN 34 35 32 33 25 26 27 14 12 GND.1 13 D2 D3 CMD 5V"),
+  ...columna(26.66, "GND.2 23 22 TX RX 21 GND.3 19 18 5 17 16 4 0 2 15 D1 D0 CLK"),
+];
+
+/** Dibuja en la página la placa de 38 pines (antena, módulo, USB y pines). */
+function placa38(usados) {
+  const [ancho, alto] = [105.4, 214];
+  const parte = (x, y, w, h, estilo, t = "") =>
+    `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;` +
+    `text-align:center;white-space:nowrap;${estilo}">${t}</div>`;
+  const antena = "border:2px solid #8a8f94;box-sizing:border-box;";
+  const pines = PINES_38.map(({ name, x, y }) => {
+    const usado = usados[name];
+    // Los pines usados se resaltan con el color de su cable.
+    let color = "color:#fff";
+    if (usado === "tierra") color = "color:#111;background:#fff";
+    else if (usado) color = `color:#fff;background:${COLOR[usado]}`;
+    return (
+      parte(x - 3.2, y - 3.2, 6.4, 6.4, "border-radius:4px;background:#f2c94c") +
+      `<span style="position:absolute;${x < ancho / 2 ? "left:10px" : "right:10px"};` +
+      `top:${y - 4.6}px;height:9.2px;line-height:9.2px;padding:0 2px;border-radius:2px;` +
+      `font-size:8.5px;font-weight:700;${color}">${name.split(".")[0]}</span>`
+    );
+  });
+  const html = [
+    parte(31, 5, 44, 13, `${antena}border-bottom:0`),
+    parte(45, 5, 16, 9, `${antena}border-top:0`),
+    parte(31, 24, 43, 90, "background:#b9bec3;border-radius:2px"),
+    parte(31, 52, 43, 14, "font-size:11px;font-weight:700;color:#222", "ESP32"),
+    parte(31, 68, 43, 10, "font-size:7px;color:#222", "WROOM-32"),
+    parte(35, 172, 10, 10, "background:#d9d9d9;border-radius:5px"),
+    parte(60, 172, 10, 10, "background:#d9d9d9;border-radius:5px"),
+    parte(
+      38,
+      196,
+      29,
+      22,
+      "background:#cfcfcf;border-radius:2px;font-size:8px;font-weight:700;color:#333;line-height:22px",
+      "USB",
+    ),
+    ...pines,
+  ].join("");
+  return `<div style="position:relative;width:${ancho}px;height:${alto}px;background:#1b1b1b;border-radius:5px">${html}</div>`;
+}
+
 // Cada cable va de un pin a otro por tramos rectos: ["x", n] avanza en
 // horizontal hasta n y ["y", n] en vertical.
+// En el nodo todo se conecta al lado izquierdo de la placa: los 3V3 se juntan
+// en el borde izquierdo de la imagen (x = 24) y los GND en x = 270.
 const nodo = {
   titulo: "Nodo (nevera)",
-  tamano: [760, 700],
+  tamano: [600, 650],
   piezas: [
-    { id: "esp", tipo: "wokwi-esp32-devkit-v1", x: 360, y: 220 },
-    { id: "sonar", tipo: "wokwi-hc-sr04", x: 40, y: 40, rotulo: "HC-SR04 · apertura" },
-    { id: "mpu", tipo: "wokwi-mpu6050", x: 560, y: 130, texto: ["MPU6050 · impactos", 520, 214] },
-    { id: "dht", tipo: "wokwi-dht22", x: 560, y: 420, texto: ["DHT22 · temperatura", 528, 625] },
+    {
+      id: "esp",
+      tipo: "board-esp32-devkit-c-v4",
+      x: 450,
+      y: 192,
+      pines: PINES_38,
+      html: placa38({
+        "3V3": "v33",
+        32: "sda",
+        33: "scl",
+        25: "dato",
+        26: "trig",
+        27: "eco",
+        "GND.1": "tierra",
+      }),
+      texto: ["ESP32 DevKitC V4<br>38 pines · USB abajo", 448, 428],
+    },
+    // Girado 180° para que sus pines queden abajo, como los de los otros.
+    { id: "mpu", tipo: "wokwi-mpu6050", x: 95, y: 80, giro: 180, rotulo: "MPU6050 · impactos" },
+    { id: "dht", tipo: "wokwi-dht22", x: 110, y: 216, rotulo: "DHT22 · temperatura" },
+    { id: "sonar", tipo: "wokwi-hc-sr04", x: 60, y: 405, rotulo: "HC-SR04 · apertura" },
   ],
   cables: [
-    // HC-SR04
+    // MPU6050
     [
-      "sonar:VCC",
+      "mpu:VCC",
       "esp:3V3",
       "v33",
       [
-        ["y", 440],
-        ["x", 480],
-        ["y", 378.5],
-      ],
-    ],
-    [
-      "sonar:TRIG",
-      "esp:D26",
-      "trig",
-      [
-        ["y", 285],
-        ["x", 315],
-        ["y", 321],
-      ],
-    ],
-    [
-      "sonar:ECHO",
-      "esp:D27",
-      "eco",
-      [
-        ["y", 275],
-        ["x", 325],
-        ["y", 330.8],
-      ],
-    ],
-    [
-      "sonar:GND",
-      "esp:GND.2",
-      "tierra",
-      [
-        ["y", 265],
-        ["x", 245],
-        ["y", 369],
-      ],
-    ],
-    // MPU6050
-    [
-      "mpu:SCL",
-      "esp:D22",
-      "scl",
-      [
-        ["y", 105],
-        ["x", 490],
-        ["y", 254],
+        ["y", 182],
+        ["x", 24],
+        ["y", 48],
+        ["x", 422],
+        ["y", 220.8],
       ],
     ],
     [
       "mpu:SDA",
-      "esp:D21",
+      "esp:32",
       "sda",
       [
-        ["y", 115],
-        ["x", 505],
-        ["y", 282.9],
+        ["y", 158],
+        ["x", 396],
+        ["y", 278.4],
+      ],
+    ],
+    [
+      "mpu:SCL",
+      "esp:33",
+      "scl",
+      [
+        ["y", 170],
+        ["x", 372],
+        ["y", 288],
       ],
     ],
     [
@@ -103,19 +146,9 @@ const nodo = {
       "esp:GND.1",
       "tierra",
       [
-        ["y", 85],
-        ["x", 670],
-        ["y", 369],
-      ],
-    ],
-    [
-      "mpu:VCC",
-      "esp:3V3",
-      "v33",
-      [
-        ["y", 95],
-        ["x", 690],
-        ["y", 378.5],
+        ["y", 182],
+        ["x", 270],
+        ["y", 345.6],
       ],
     ],
     [
@@ -123,52 +156,98 @@ const nodo = {
       "mpu:GND",
       "tierra",
       [
-        ["y", 125],
-        ["x", 624.8],
+        ["y", 146],
+        ["x", 111.8],
       ],
     ],
     // DHT22
-    [
-      "dht:SDA",
-      "esp:D4",
-      "dato",
-      [
-        ["y", 590],
-        ["x", 520],
-        ["y", 340],
-      ],
-    ],
-    [
-      "dht:GND",
-      "esp:GND.1",
-      "tierra",
-      [
-        ["y", 550],
-        ["x", 670],
-        ["y", 369],
-      ],
-    ],
     [
       "dht:VCC",
       "esp:3V3",
       "v33",
       [
-        ["y", 570],
-        ["x", 690],
-        ["y", 378.5],
+        ["y", 345.6],
+        ["x", 24],
+        ["y", 48],
+        ["x", 422],
+        ["y", 220.8],
       ],
     ],
+    [
+      "dht:SDA",
+      "esp:25",
+      "dato",
+      [
+        ["y", 361],
+        ["x", 298],
+        ["y", 297.6],
+      ],
+    ],
+    ["dht:GND", "esp:GND.1", "tierra", [["y", 345.6]]],
+    // HC-SR04
+    [
+      "sonar:VCC",
+      "esp:3V3",
+      "v33",
+      [
+        ["y", 515],
+        ["x", 24],
+        ["y", 48],
+        ["x", 422],
+        ["y", 220.8],
+      ],
+    ],
+    [
+      "sonar:TRIG",
+      "esp:26",
+      "trig",
+      [
+        ["y", 543],
+        ["x", 322],
+        ["y", 307.2],
+      ],
+    ],
+    [
+      "sonar:ECHO",
+      "esp:27",
+      "eco",
+      [
+        ["y", 529],
+        ["x", 346],
+        ["y", 316.8],
+      ],
+    ],
+    [
+      "sonar:GND",
+      "esp:GND.1",
+      "tierra",
+      [
+        ["y", 515],
+        ["x", 270],
+        ["y", 345.6],
+      ],
+    ],
+  ],
+  // Puntos donde se unen cables del mismo color; en los demás cruces no se tocan.
+  uniones: [
+    ["v33", 24, 182],
+    ["v33", 24, 345.6],
+    ["tierra", 111.8, 146],
+    ["tierra", 270, 345.6],
   ],
   leyenda: [
     ["v33", "3V3"],
     ["tierra", "GND"],
-    ["dato", "DHT22 (GPIO 4)"],
-    ["sda", "SDA (GPIO 21)"],
-    ["scl", "SCL (GPIO 22)"],
+    ["dato", "DHT22 (GPIO 25)"],
+    ["sda", "SDA (GPIO 32)"],
+    ["scl", "SCL (GPIO 33)"],
     ["trig", "TRIG (GPIO 26)"],
     ["eco", "ECHO (GPIO 27)"],
   ],
-  notas: ["Si el DHT22 es el sensor suelto, añadir 10 kΩ entre su dato y 3V3."],
+  notas: [
+    "Todo se conecta en el lado izquierdo de la placa, el del pin 3V3.",
+    "Si el DHT22 es el sensor suelto, añadir 10 kΩ entre su dato y 3V3.",
+  ],
 };
 
 const gateway = {
@@ -248,6 +327,11 @@ function componer({ montaje, COLOR }) {
   const elementos = {};
   return Promise.all(
     montaje.piezas.map(async (pieza) => {
+      // La placa dibujada aquí trae sus propios pines.
+      if (pieza.pines) {
+        elementos[pieza.id] = { pinInfo: pieza.pines };
+        return;
+      }
       const el = document.createElement(pieza.tipo);
       for (const [nombre, valor] of Object.entries(pieza.attrs ?? {})) {
         el.setAttribute(nombre, valor);
@@ -270,10 +354,14 @@ function componer({ montaje, COLOR }) {
       if (!pin) throw new Error(`No existe el pin ${referencia}`);
       if (!pieza.giro) return [pieza.x + pin.x, pieza.y + pin.y];
       const caja = el.shadowRoot.querySelector("svg").getBoundingClientRect();
-      // Girada 90°: el ancho en pantalla es el alto original.
-      const [w, h] = [caja.height, caja.width];
-      const [cx, cy] = [pieza.x + w / 2, pieza.y + h / 2];
-      return [cx - (pin.y - h / 2), cy + (pin.x - w / 2)];
+      // A 90° o 270°, el ancho en pantalla es el alto original.
+      const [w, h] = pieza.giro % 180 ? [caja.height, caja.width] : [caja.width, caja.height];
+      const angulo = (pieza.giro * Math.PI) / 180;
+      const [dx, dy] = [pin.x - w / 2, pin.y - h / 2];
+      return [
+        pieza.x + w / 2 + dx * Math.cos(angulo) - dy * Math.sin(angulo),
+        pieza.y + h / 2 + dx * Math.sin(angulo) + dy * Math.cos(angulo),
+      ];
     };
 
     const rutas = montaje.cables.map(([desde, hasta, color, tramos]) => {
@@ -315,6 +403,7 @@ function componer({ montaje, COLOR }) {
           `left:${pieza.x}px;top:${pieza.y}px;width:112px;height:72px;background:#1e4f8f;border-radius:6px`,
         );
       }
+      if (pieza.html) poner(pieza.html, `left:${pieza.x}px;top:${pieza.y}px`);
       if (pieza.rotulo) {
         const posicion = `left:${pieza.x - 10}px;top:${pieza.y - 20}px`;
         poner(pieza.rotulo, `${posicion};font-size:13px;font-weight:700;color:#183045`);
@@ -339,8 +428,11 @@ function componer({ montaje, COLOR }) {
         ),
       )
       .join("");
+    const uniones = (montaje.uniones ?? [])
+      .map(([color, x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="${COLOR[color]}"/>`)
+      .join("");
     poner(
-      `<svg width="${ancho}" height="${alto}">${lineas}${nudos}</svg>`,
+      `<svg width="${ancho}" height="${alto}">${lineas}${nudos}${uniones}</svg>`,
       "left:0;top:0;line-height:0;pointer-events:none",
     );
     poner(

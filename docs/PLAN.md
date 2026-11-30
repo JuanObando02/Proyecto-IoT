@@ -26,9 +26,9 @@ Los repositorios anteriores no se modifican; solo se copia código.
 
 | Tema | Valor |
 |---|---|
-| Temperatura | DHT22, una lectura cada 120 s, rango 2 a 8 °C (alerta si es menor que 2 o mayor que 8) |
-| Impacto | MPU6050 en ±16 g, alerta desde 3 g |
-| Apertura | HC-SR04, se registra cada apertura; umbrales por calibrar (punto de partida: abre en 15 cm, cierra en 10 cm) |
+| Temperatura | DHT22, una lectura cada 30 s (antes 120 s; cambiado para la exposición), rango 2 a 8 °C (alerta si es menor que 2 o mayor que 8) |
+| Impacto | MPU6050 en ±16 g, alerta desde 5 g (antes 3 g; ajustado en las pruebas con la caja) |
+| Apertura | HC-SR04, se registra cada apertura; abre en 20 cm y cierra en 15 cm (calibrado en la caja de prueba) |
 | Hora | RTC DS3231 en el gateway, sincronizado por NTP |
 | Sin conexión | Los registros se guardan en flash y se envían al volver la señal |
 | Usuarios | Operador (todo) y cliente (solo sus envíos) |
