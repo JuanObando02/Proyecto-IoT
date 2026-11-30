@@ -16,6 +16,9 @@
 #include "nodos.h"
 #include "registro.h"
 
+// El bucle hace el saludo TLS del registro y escribe en flash.
+SET_LOOP_TASK_STACK_SIZE(12 * 1024);
+
 namespace {
 
 iot::Turno turno(ESPERA_RESPUESTA_MS);
