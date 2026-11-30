@@ -221,6 +221,8 @@ El nodo es servidor GATT y el gateway es cliente. MTU solicitado: 100. Números 
 
 **Reloj** (4 bytes): hora Unix UTC u32. El gateway la escribe al conectarse.
 
-Si el registro llega sin hora válida (calidad 0), el gateway pone la suya y marca `recepcion_gateway`.
+Si el registro llega sin hora válida (calidad 0), el gateway pone la suya y marca `recepcion_gateway`. Si tampoco la tiene, no lo confirma y el nodo lo conserva.
+
+Un registro de 24 bytes con versión, arranque y secuencia correctos pero valores imposibles se confirma y se descarta, para que no bloquee a los siguientes. Uno que no se entiende (otro tamaño o versión) no se confirma.
 
 El cifrado es **opcional** y se elige al compilar: con una clave de 6 dígitos, las tres características exigen un enlace cifrado y emparejado con esa clave (LE Secure Connections, entrada de clave; el nodo la «muestra» y el gateway la introduce). Sin clave, el enlace va sin cifrar. Ver [firmware/comun](../firmware/comun/README.md).

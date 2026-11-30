@@ -19,27 +19,7 @@ Placas: dos **ESP32 DevKit (WROOM-32)**. Antes de conectar, comparar la serigraf
 
 ## Nodo
 
-```mermaid
-flowchart LR
-  subgraph ESP32
-    P33["3V3"]
-    P5["5V / VIN"]
-    GND["GND"]
-    G4["GPIO 4"]
-    G21["GPIO 21 (SDA)"]
-    G22["GPIO 22 (SCL)"]
-    G26["GPIO 26"]
-    G27["GPIO 27"]
-  end
-  P33 --> DHT["DHT22"]
-  G4 --- DHT
-  P33 --> MPU["MPU6050"]
-  G21 --- MPU
-  G22 --- MPU
-  P5 --> US["HC-SR04"]
-  G26 -->|TRIG| US
-  US -->|"ECHO por divisor"| G27
-```
+![Cableado del nodo](img/diagramas/cableado.png)
 
 | Sensor | Pin del sensor | ESP32 |
 |---|---|---|
@@ -65,6 +45,8 @@ ECHO ──[ 1 kΩ ]──┬── GPIO 27
 En el punto central quedan unos 3,2 V.
 
 ## Gateway
+
+![Cableado del gateway](img/diagramas/cableado-gateway.png)
 
 | DS3231 | ESP32 |
 |---|---|

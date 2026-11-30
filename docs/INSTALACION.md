@@ -16,12 +16,16 @@ Seguir [deploy/README.md](../deploy/README.md). Al terminar:
 
 Sin servidor se puede probar todo el software en un computador con `npm run local` ([simulador](../simulador/README.md)).
 
+En la instalación actual la web es `https://iot-dashboard.juanobando.dev` y el broker `mqtt.juanobando.dev:8883`.
+
 ## 2. Herramientas en el computador
 
 | Para | Instalar |
 |---|---|
 | Programar las placas | VS Code con la extensión **PlatformIO** (incluye `pio`) |
 | Software (opcional) | Node 22.12 o superior y Docker |
+
+Para programar basta abrir en VS Code la carpeta del proyecto de la placa (`firmware/gateway`, `firmware/nodo` o la prueba) y usar los botones de PlatformIO, o los comandos de abajo en su terminal.
 
 En Windows, si la placa no aparece como puerto COM, instalar el controlador de su chip USB (CP210x o CH340).
 
@@ -77,6 +81,8 @@ En la web ([manual](MANUAL.md)):
 3. **Envíos:** registrar el pedido e **iniciar el monitoreo**.
 4. **Resumen:** en unos minutos llega la primera temperatura.
 
+Para recibir las alertas por correo, poner un correo en la cuenta del cliente y activar el envío en el servidor ([despliegue](../deploy/README.md#avisos-por-correo-resend)).
+
 ## Si algo no funciona
 
 | Síntoma | Revisar |
@@ -87,3 +93,4 @@ En la web ([manual](MANUAL.md)):
 | Llegan datos pero no salen en el envío | Web, **Sin procesar**: motivo del rechazo, o eventos sin monitoreo |
 | «Sin datos recientes» | Más de 6 minutos sin temperatura: alimentación y distancia entre nodo y gateway |
 | Error de sensor repetido | Cableado de ese sensor; usar la prueba de sensores |
+| No llega el correo | Cuenta del cliente con correo; ver la [tabla de la guía de despliegue](../deploy/README.md#avisos-por-correo-resend) |

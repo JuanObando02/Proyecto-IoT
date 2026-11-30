@@ -755,6 +755,11 @@ tbody tr:last-child td {
 
 .campo-clave label {
   flex: 1;
+  min-width: 0;
+}
+
+.campo-clave input {
+  width: 100%;
 }
 
 .mitades {

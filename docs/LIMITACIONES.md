@@ -15,8 +15,14 @@ El firmware compila y su lógica está probada en el computador, pero **todavía
 - No hay localización GPS.
 - No controla la refrigeración ni valida el estado químico de los reactivos.
 - Además de verse en la web, las alertas pueden llegar por correo al cliente, pero solo la primera de cada tipo en cada monitoreo, sin verificar la dirección ni reenviar si el servicio falla y no hay más alertas.
+- El operador no recibe correos; solo los clientes. El envío depende de un servicio externo (Resend), con un cupo de 100 correos al día en el plan gratuito.
 - Los rangos (2 a 8 °C, 3 g) son fijos.
+- La web no borra registros: solo los desactiva.
 - El gateway se conecta por WiFi; la red móvil se aporta con un teléfono o un router.
+
+## Energía
+
+- No se ha optimizado ni medido el consumo: el nodo está pensado para alimentarse por USB o fuente. Un uso con batería requeriría modos de reposo.
 
 ## Mediciones
 
@@ -46,4 +52,5 @@ El firmware compila y su lógica está probada en el computador, pero **todavía
 - Un solo servidor: las copias de seguridad quedan en la misma máquina y hay que sacarlas a mano.
 - El broker guarda los mensajes retenidos en memoria; el backend los vuelve a publicar.
 - Si se aprueba un cambio de clave sin conexión entre backend y broker y el backend se reinicia antes de recuperarla, el gateway sigue conectado con la clave anterior hasta su siguiente reconexión.
-- Probado con uno y dos nodos simulados; no se han hecho pruebas de carga con muchos gateways.
+- Probado con un gateway simulado y uno o dos nodos; no se han hecho pruebas de carga con muchos gateways.
+- El backend es una sola instancia: los avisos en vivo y el reparto de correos viven en su memoria.

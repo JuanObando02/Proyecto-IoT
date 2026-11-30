@@ -4,6 +4,8 @@ Supervisión de neveras de reactivos de diagnóstico durante el transporte terre
 
 ## Vista general
 
+Imagen para presentaciones: [arquitectura.png](img/diagramas/arquitectura.png).
+
 ```mermaid
 flowchart LR
   subgraph Nevera
@@ -20,6 +22,7 @@ flowchart LR
     C["Respaldos"]
   end
   U["Operador y clientes<br/>navegador"]
+  E["Resend<br/>correo"]
 
   N <-- "BLE" --> G
   G -- "MQTT + TLS :8883" --> T
@@ -31,6 +34,8 @@ flowchart LR
   B -- "¿gateway aprobado? :3001" --> D
   D --> P
   C --> P
+  D -- "alerta nueva" --> E
+  E -. "correo al cliente" .-> U
 ```
 
 ## Capas
@@ -49,6 +54,8 @@ flowchart LR
 | Nodo y gateway | C++, Arduino sobre PlatformIO, NimBLE, esp-mqtt, LittleFS | [firmware/](../firmware/README.md) |
 | Broker | Node.js, TypeScript, Aedes | [broker/](../broker/README.md) |
 | Backend | Node.js, Express, Prisma | [dashboard/](../dashboard/README.md) |
+| Base de datos | PostgreSQL | `dashboard/backend/prisma` |
+| Correo | API de Resend | `dashboard/backend/src/correo` |
 | Web | React, Vite | [dashboard/web](../dashboard/README.md) |
 | Contrato compartido | TypeScript y Zod; cabeceras C++ comprobadas contra él | `compartido/` |
 | Pruebas sin placas | Gateway simulado e integración | [simulador/](../simulador/README.md) |
@@ -76,6 +83,7 @@ sequenceDiagram
   B->>G: entrega la respuesta
   G->>G: borra
   D-->>W: aviso en vivo
+  Note over D: si es la primera alerta de ese tipo,<br/>envía un correo al cliente
 ```
 
 Cada eslabón borra su copia **solo cuando el siguiente confirma que la tiene**. Si algo se corta, se reintenta; los repetidos se reconocen por el identificador del evento y se guardan una sola vez.
@@ -101,6 +109,7 @@ erDiagram
   SESION |o--o{ EVENTO : "agrupa"
   GATEWAY ||--o{ EVENTO : "entrega"
   GATEWAY ||--o{ RECHAZADO : "envió"
+  SESION ||--o{ AVISO_CORREO : "ya avisó"
 ```
 
 Una **sesión** (en la web, «monitoreo») asocia un pedido, una nevera y un nodo durante un intervalo. Cada evento pertenece a la sesión abierta en la hora en que se **midió**, aunque llegue después. La base impide que un nodo o una nevera estén en dos sesiones a la vez.
@@ -118,6 +127,8 @@ Una **sesión** (en la web, «monitoreo») asocia un pedido, una nevera y un nod
 | Datos de cada cliente | La API, las descargas y los avisos en vivo filtran por cliente |
 | Web | Política de contenido que solo admite archivos propios; protección contra CSRF |
 | Enlace nodo ↔ gateway | Cifrado opcional con clave ([ver limitaciones](LIMITACIONES.md)) |
+| Secretos | Solo en variables de entorno del servidor y en archivos fuera de git |
+| Correo | La dirección solo la ve el operador; no se escribe en los registros |
 
 ## Casos de uso
 
@@ -129,7 +140,7 @@ Una **sesión** (en la web, «monitoreo») asocia un pedido, una nevera y un nod
 | CU-04 Temperatura fuera de rango | Backend (menor que 2 o mayor que 8 °C) | Pruebas |
 | CU-05 Aperturas | Nodo (HC-SR04) | Lógica probada; falta placa |
 | CU-06 Golpes e impactos | Nodo (MPU6050, desde 3 g) | Lógica probada; falta placa |
-| CU-07 Alertas | Web: Resumen y Alertas | Con simulador |
+| CU-07 Alertas | Web: Resumen y Alertas; correo al cliente | Con simulador; correo con pruebas automáticas |
 | CU-08 Estado de las neveras | Web: Resumen y detalle | Con simulador |
 | CU-09 Historial | Web: Historial y CSV | Pruebas y navegador |
 | CU-10 Finalizar monitoreo | Web: Envíos | Pruebas y navegador |

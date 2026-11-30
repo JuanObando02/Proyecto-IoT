@@ -9,6 +9,12 @@ Hay dos tipos de cuenta:
 
 Las fechas se muestran en hora de Colombia. La web funciona en computador y celular, y se actualiza sola: arriba a la derecha dice **En vivo** (o **Reconectando…** si se perdió la conexión).
 
+## Entrar y salir
+
+![Acceso](img/acceso.png)
+
+Cada persona entra con su usuario y contraseña; el menú muestra solo lo que le corresponde. **Cerrar sesión** está al final del menú (en el celular, tras el botón ☰). Después de varios intentos fallidos hay que esperar unos minutos.
+
 ## Para el operador y el cliente
 
 ### Resumen
@@ -50,6 +56,12 @@ Se filtran por envío, tipo y fechas. La descarga en CSV respeta los filtros.
 
 «Hora estimada» u «hora de llegada» indican que el nodo no tenía la hora exacta al medir.
 
+![Historial](img/historial.png)
+
+### Alertas por correo
+
+Si la cuenta del cliente tiene un correo, recibe un aviso la **primera vez** que aparece cada tipo de alerta en cada monitoreo (como mucho cuatro por monitoreo), con el dato, la hora, el pedido, la nevera y un enlace al envío. Las siguientes alertas se consultan en la web. El correo lo pone el operador al crear o editar la cuenta.
+
 ### En el celular
 
 <img src="img/celular.png" alt="La web en un celular" width="300">
@@ -59,13 +71,21 @@ Se filtran por envío, tipo y fechas. La descarga en CSV respeta los filtros.
 ### Preparar un envío
 
 1. **Nodos y neveras:** registrar el nodo (con su MAC Bluetooth, asignado a un gateway) y la nevera.
-2. **Clientes:** crear la cuenta. Con **Generar** se obtiene una contraseña; entregarla en ese momento, porque no se vuelve a mostrar.
+2. **Clientes:** crear la cuenta, con su correo si debe recibir alertas. Con **Generar** se obtiene una contraseña; entregarla en ese momento, porque no se vuelve a mostrar.
 3. **Envíos:** registrar el pedido y **Iniciar monitoreo** eligiendo nevera y nodo libres.
 4. Al entregar, **Finalizar**. El historial queda disponible.
 
 Iniciar o finalizar no envía nada al nodo: mide siempre, y cada dato se asigna al envío según la hora en que se midió. Por eso los datos que lleguen tarde (por falta de señal) se asignan igualmente al envío correcto.
 
 ![Envíos](img/envios.png)
+
+### Nodos y neveras
+
+![Nodos y neveras](img/equipos.png)
+
+- El **nodo** es el aparato con sensores; la **nevera**, donde viaja. Se eligen juntos al iniciar el monitoreo, así un nodo puede pasar de una nevera a otra.
+- Cada gateway atiende hasta **8 nodos** activos. Al cambiar la asignación, el gateway recibe la lista nueva solo.
+- Un nodo en monitoreo no se puede desactivar: primero hay que finalizar.
 
 ### Gateways
 
@@ -84,9 +104,15 @@ Cuando un dato no aparece donde se esperaba:
 - **Mensajes rechazados:** con el motivo y el mensaje original. El más habitual es un nodo sin registrar; el enlace lleva a registrarlo. Lo rechazado no se recupera: hay que corregir la causa.
 - **Eventos sin monitoreo:** se guardaron, pero no había un envío abierto para ese nodo a esa hora.
 
-### Cuentas
+### Clientes
+
+![Clientes](img/clientes.png)
+
+- **Editar datos:** nombre y correo para alertas (dejarlo vacío para que no reciba).
+- **Nueva contraseña** y **Desactivar** cierran sus sesiones al instante.
+
+### Cuentas y datos
 
 - La contraseña del operador se cambia en la configuración del servidor (`OPERADOR_CLAVE`) y se aplica al reiniciar.
-- **Alertas por correo:** si la cuenta tiene un correo (al crearla o en **Editar datos**), recibe un aviso la primera vez que aparece cada tipo de alerta en cada monitoreo. Requiere que el servidor tenga configurado el envío ([despliegue](../deploy/README.md)).
-- Desactivar un cliente o cambiar su contraseña cierra sus sesiones al instante.
 - La web no borra registros: se desactivan.
+- Los correos requieren que el servidor tenga configurado el envío ([despliegue](../deploy/README.md#avisos-por-correo-resend)).
