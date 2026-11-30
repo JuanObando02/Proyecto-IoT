@@ -4,7 +4,7 @@ El contrato entre el broker, el backend, la web y el simulador, escrito una sola
 
 | Archivo | Contenido |
 |---|---|
-| [reglas.ts](src/reglas.ts) | Valores fijos: rango de temperatura, límites por tipo, qué es alerta, plazos |
+| [reglas.ts](src/reglas.ts) | Valores del proyecto: rango de temperatura de fábrica, límites por tipo, qué es alerta, plazos |
 | [eventos.ts](src/eventos.ts) | Mensaje de evento, respuesta, motivos de rechazo y validación |
 | [gateway.ts](src/gateway.ts) | Registro, autenticación interna, configuración y estado |
 | [temas.ts](src/temas.ts) | Temas MQTT y usuarios especiales |

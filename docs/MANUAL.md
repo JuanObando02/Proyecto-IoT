@@ -26,8 +26,8 @@ Cada persona entra con su usuario y contraseña; el menú muestra solo lo que le
 
 | Estado | Significa |
 |---|---|
-| ✓ En rango | La última temperatura está entre 2 y 8 °C |
-| ⚠ Fuera de rango | Está por debajo de 2 o por encima de 8 °C |
+| ✓ En rango | La última temperatura está dentro del rango |
+| ⚠ Fuera de rango | Está por debajo del mínimo o por encima del máximo |
 | Sin datos recientes | Más de 6 minutos sin temperatura |
 | Esperando lectura | Recién iniciado |
 
@@ -37,7 +37,7 @@ El operador ve además si el gateway del vehículo está en línea.
 
 ![Detalle de un envío](img/monitoreo.png)
 
-- **Gráfica:** la franja verde es el rango de 2 a 8 °C; los puntos rojos, lecturas fuera de rango. Al pasar el cursor (o con las flechas del teclado) se ve cada lectura. La línea se corta donde faltan datos.
+- **Gráfica:** la franja verde es el rango vigente (de fábrica, 2 a 8 °C); los puntos rojos, lecturas fuera de rango. Al pasar el cursor (o con las flechas del teclado) se ve cada lectura. La línea se corta donde faltan datos.
 - **Periodo:** 1 hora, 6 horas, 24 horas o todo.
 - **Descargar CSV:** abre en Excel con la configuración de Colombia.
 
@@ -110,6 +110,13 @@ Cuando un dato no aparece donde se esperaba:
 
 - **Editar datos:** nombre y correo para alertas (dejarlo vacío para que no reciba).
 - **Nueva contraseña** y **Desactivar** cierran sus sesiones al instante.
+
+### Ajustes: rango de temperatura
+
+En **Ajustes** se escribe el mínimo y el máximo, y se guarda. Es el mismo rango para todos los envíos; de fábrica es de **2 a 8 °C**. El valor vigente se ve siempre en el menú.
+
+- Se aplica a las lecturas que lleguen **desde ese momento**; las anteriores conservan su resultado, así que el estado de una nevera cambia con su siguiente lectura.
+- No hay que recargar los equipos.
 
 ### Cuentas y datos
 

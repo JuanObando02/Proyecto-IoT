@@ -124,7 +124,7 @@ El nombre de la aplicación se cambia con `VITE_NOMBRE_APP` al compilar (en el d
 | Pantalla | Contenido |
 |---|---|
 | Resumen | Indicadores, estado de cada nevera en transporte y alertas recientes |
-| Monitoreo (al abrir una nevera) | Última lectura, gráfica con la banda de 2 a 8 °C, eventos y CSV |
+| Monitoreo (al abrir una nevera) | Última lectura, gráfica con la banda del rango vigente, eventos y CSV |
 | Alertas e historial | Listas filtrables por monitoreo, tipo y fechas, con descarga en CSV |
 | Gateways (operador) | Aprobar con la huella, cambios de clave, estado en línea, desactivar |
 | Envíos (operador) | Pedidos, iniciar y finalizar monitoreos |

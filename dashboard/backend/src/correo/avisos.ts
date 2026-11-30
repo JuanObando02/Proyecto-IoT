@@ -1,6 +1,7 @@
 // Avisa por correo al cliente cuando aparece una alerta en uno de sus envíos.
 // Solo la primera de cada tipo en cada monitoreo: el resto se ve en la web.
-import type { TipoEvento } from "@iot/compartido";
+import type { RangoTemperatura, TipoEvento } from "@iot/compartido";
+import { leerRango } from "../ajustes/rango.js";
 import { fechaEnColombia, SENSORES } from "../consultas/formato.js";
 import type { BaseDeDatos } from "../db.js";
 import type { Correo, Enviar } from "./resend.js";
@@ -12,6 +13,8 @@ export interface DatosDelAviso {
   monitoreoId: number;
   pedido: { codigo: string; origen: string; destino: string };
   nevera: { codigo: string; etiqueta: string };
+  /** El vigente al enviar el aviso. */
+  rango: RangoTemperatura;
 }
 
 export interface Presentacion {
@@ -22,10 +25,12 @@ export interface Presentacion {
 
 const numero = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
 
-const QUE_PASO: Record<TipoEvento, (valor: number) => [titulo: string, detalle: string]> = {
-  temperatura: (v) => [
+type Descripcion = (valor: number, rango: RangoTemperatura) => [titulo: string, detalle: string];
+
+const QUE_PASO: Record<TipoEvento, Descripcion> = {
+  temperatura: (v, { minimo, maximo }) => [
     "Temperatura fuera de rango",
-    `${numero.format(v)} °C (el rango es de 2 a 8 °C)`,
+    `${numero.format(v)} °C (el rango es de ${numero.format(minimo)} a ${numero.format(maximo)} °C)`,
   ],
   apertura: (v) => ["Se abrió la nevera", `Tapa a ${numero.format(v)} cm`],
   impacto: (v) => ["Impacto detectado", `${numero.format(v)} g`],
@@ -38,7 +43,7 @@ export function redactar(
   aviso: DatosDelAviso,
   { nombreApp, urlWeb }: Presentacion,
 ): Omit<Correo, "para"> {
-  const [titulo, detalle] = QUE_PASO[aviso.tipo](aviso.valor);
+  const [titulo, detalle] = QUE_PASO[aviso.tipo](aviso.valor, aviso.rango);
   const { pedido, nevera } = aviso;
   const enlace = urlWeb && new URL(`/monitoreos/${aviso.monitoreoId}`, urlWeb).href;
   const filas: [string, string][] = [
@@ -113,6 +118,7 @@ export function crearAvisosPorCorreo(opciones: OpcionesAvisos) {
           monitoreoId: sesion.id,
           pedido: sesion.pedido,
           nevera: sesion.nevera,
+          rango: await leerRango(bd),
         },
         opciones,
       );

@@ -2,7 +2,13 @@
 export const TIPOS_EVENTO = ["temperatura", "apertura", "impacto", "error_sensor"] as const;
 export type TipoEvento = (typeof TIPOS_EVENTO)[number];
 
-/** Rango de conservación en °C, con los límites incluidos. */
+/** Límites incluidos, en °C. */
+export interface RangoTemperatura {
+  minimo: number;
+  maximo: number;
+}
+
+/** Rango de conservación de fábrica; el operador lo puede cambiar en la web. */
 export const RANGO_TEMPERATURA = { minimo: 2, maximo: 8 } as const;
 
 export const INTERVALO_TEMPERATURA_S = 30;
@@ -39,7 +45,11 @@ export function valorValido(tipo: TipoEvento, valor: number): boolean {
   return tipo !== "error_sensor" || Number.isInteger(valor);
 }
 
-export function esAlerta(tipo: TipoEvento, valor: number): boolean {
+export function esAlerta(
+  tipo: TipoEvento,
+  valor: number,
+  rango: RangoTemperatura = RANGO_TEMPERATURA,
+): boolean {
   if (tipo !== "temperatura") return true;
-  return valor < RANGO_TEMPERATURA.minimo || valor > RANGO_TEMPERATURA.maximo;
+  return valor < rango.minimo || valor > rango.maximo;
 }

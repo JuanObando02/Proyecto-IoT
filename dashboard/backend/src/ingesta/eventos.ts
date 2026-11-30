@@ -10,6 +10,7 @@ import {
   validarEvento,
   VERSION_PROTOCOLO,
 } from "@iot/compartido";
+import { leerRango } from "../ajustes/rango.js";
 import type { BaseDeDatos } from "../db.js";
 import { Prisma } from "../generado/prisma/client.js";
 
@@ -99,7 +100,7 @@ export async function procesarEvento(
         medidoEn,
         recibidoEn: ahora,
         calidadReloj: evento.calidadReloj,
-        alerta: esAlerta(evento.tipo, evento.valor),
+        alerta: esAlerta(evento.tipo, evento.valor, await leerRango(bd)),
         saturado: evento.saturado,
       },
     });

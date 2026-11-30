@@ -112,7 +112,7 @@ erDiagram
   SESION ||--o{ AVISO_CORREO : "ya avisó"
 ```
 
-Una **sesión** (en la web, «monitoreo») asocia un pedido, una nevera y un nodo durante un intervalo. Cada evento pertenece a la sesión abierta en la hora en que se **midió**, aunque llegue después. La base impide que un nodo o una nevera estén en dos sesiones a la vez.
+Una **sesión** (en la web, «monitoreo») asocia un pedido, una nevera y un nodo durante un intervalo. Cada evento pertenece a la sesión abierta en la hora en que se **midió**, aunque llegue después. La base impide que un nodo o una nevera estén en dos sesiones a la vez. Aparte, la tabla de ajustes guarda en una sola fila el rango de temperatura que elige el operador; sin ella rige el de fábrica.
 
 ## Seguridad
 
@@ -137,7 +137,7 @@ Una **sesión** (en la web, «monitoreo») asocia un pedido, una nevera y un nod
 | CU-01 Registrar neveras | Web: Nodos y neveras | Pruebas y recorrido en navegador |
 | CU-02 Iniciar monitoreo | Web: Envíos | Pruebas y recorrido en navegador |
 | CU-03 Monitorear temperatura | Nodo, cada 30 s | Con simulador; falta placa |
-| CU-04 Temperatura fuera de rango | Backend (menor que 2 o mayor que 8 °C) | Pruebas |
+| CU-04 Temperatura fuera de rango | Backend (fuera del rango vigente; de fábrica, 2 a 8 °C) | Pruebas |
 | CU-05 Aperturas | Nodo (HC-SR04) | Lógica probada; falta placa |
 | CU-06 Golpes e impactos | Nodo (MPU6050, desde 5 g) | Lógica probada; falta placa |
 | CU-07 Alertas | Web: Resumen y Alertas; correo al cliente | Con simulador; correo con pruebas automáticas |

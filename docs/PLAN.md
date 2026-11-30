@@ -26,7 +26,7 @@ Los repositorios anteriores no se modifican; solo se copia código.
 
 | Tema | Valor |
 |---|---|
-| Temperatura | DHT22, una lectura cada 30 s (antes 120 s; cambiado para la exposición), rango 2 a 8 °C (alerta si es menor que 2 o mayor que 8) |
+| Temperatura | DHT22, una lectura cada 30 s (antes 120 s; cambiado para la exposición), rango de fábrica 2 a 8 °C (alerta fuera del rango vigente) |
 | Impacto | MPU6050 en ±16 g, alerta desde 5 g (antes 3 g; ajustado en las pruebas con la caja) |
 | Apertura | HC-SR04, se registra cada apertura; abre en 20 cm y cierra en 15 cm (calibrado en la caja de prueba) |
 | Hora | RTC DS3231 en el gateway, sincronizado por NTP |
@@ -76,7 +76,7 @@ Casos de uso: registrar neveras, iniciar y finalizar monitoreo, medir temperatur
 | CSV | Separado por `;`, coma decimal y hora de Colombia, para abrirlo en Excel |
 | Cola llena (por confirmar) | Se descarta lo más viejo; las alertas van aparte y las lecturas normales no las desplazan |
 | Alertas externas | Visuales en la web y correo con Resend al cliente: el primero de cada tipo en cada monitoreo |
-| Rangos y umbrales | Fijos |
+| Rangos y umbrales | Rango de temperatura general, que el operador cambia en la web (antes fijo); impacto fijo en el firmware |
 
 ## 5. Contrato (resumen)
 

@@ -12,6 +12,7 @@ import type { Aviso } from "../enVivo";
 import { situacionDe, SITUACIONES } from "../estado";
 import { fechaHora, grados, hace } from "../formato";
 import { GraficaTemperatura } from "../grafica/GraficaTemperatura";
+import { useRango } from "../rango";
 import { ahora as horaActual, useAhora } from "../reloj";
 import { EstadoDeGateway, textoDeAlertas } from "./Resumen";
 
@@ -26,6 +27,7 @@ function Temperatura({ id, abierto }: { id: number; abierto: boolean }) {
   // Un monitoreo terminado puede ser antiguo: se muestra entero.
   const [elegido, setElegido] = useState<number | null>(null);
   const horas = elegido ?? (abierto ? 6 : 0);
+  const { rango } = useRango();
 
   const { datos, error } = useConsulta(
     `temperatura-${id}-${horas}`,
@@ -76,7 +78,7 @@ function Temperatura({ id, abierto }: { id: number; abierto: boolean }) {
       ) : lecturas.length === 0 ? (
         <p className="vacio">No hay lecturas de temperatura en este periodo.</p>
       ) : (
-        <GraficaTemperatura lecturas={lecturas} />
+        <GraficaTemperatura lecturas={lecturas} rango={rango} />
       )}
       {datos?.siguiente && (
         <p className="suave">Se muestran las {LIMITE_HISTORIAL.maximo} lecturas más recientes.</p>

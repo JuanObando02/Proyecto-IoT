@@ -46,7 +46,7 @@ Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registro
 | ID | Prueba | Pasos | Se espera | Resultado | Evidencia |
 |---|---|---|---|---|---|
 | S1 | Temperatura contra referencia | Nodo y un termómetro juntos, 15 min a temperatura ambiente y 15 min en nevera | Diferencia de hasta ±1 °C | | |
-| S2 | Fuera de rango | Sacar el nodo de la nevera | Alerta en la web al superar 8 °C | | |
+| S2 | Fuera de rango | Sacar el nodo de la nevera | Alerta en la web al superar el máximo configurado | | |
 | S3 | Apertura | Abrir y cerrar la tapa 20 veces | 20 aperturas, ninguna de más | | |
 | S4 | Falsas aperturas | 15 min cerrada, moviendo la caja | Ninguna apertura | | |
 | S5 | Impacto | Golpes y caídas cortas desde 5, 10 y 20 cm | Impactos desde 5 g, mayores al subir | | |

@@ -17,7 +17,8 @@ El firmware se ejecutó en las placas por primera vez el 30 de noviembre de 2026
 - No controla la refrigeración ni valida el estado químico de los reactivos.
 - Además de verse en la web, las alertas pueden llegar por correo al cliente, pero solo la primera de cada tipo en cada monitoreo, sin verificar la dirección ni reenviar si el servicio falla y no hay más alertas.
 - El operador no recibe correos; solo los clientes. El envío depende de un servicio externo (Resend), con un cupo de 100 correos al día en el plan gratuito.
-- Los rangos (2 a 8 °C, 5 g) son fijos.
+- El rango de temperatura (de fábrica 2 a 8 °C) se cambia en la web, pero es **uno solo para todos los envíos**. Al cambiarlo, las lecturas anteriores conservan su resultado. Las placas siguen usando 2 a 8 °C para decidir qué conservar primero si se llena la memoria.
+- El umbral de impacto (5 g) es fijo en el firmware.
 - La web no borra registros: solo los desactiva.
 - El gateway se conecta por WiFi; la red móvil se aporta con un teléfono o un router.
 

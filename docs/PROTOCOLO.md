@@ -88,7 +88,7 @@ Un evento por mensaje.
 
 | `tipo` | `valor` | Rango válido | ¿Es alerta? |
 |---|---|---|---|
-| `temperatura` | °C | -40 a 80 | Si es menor que 2 o mayor que 8 |
+| `temperatura` | °C | -40 a 80 | Si queda fuera del rango vigente en el servidor al guardarla (de fábrica, 2 a 8) |
 | `apertura` | distancia en cm | 0 a 500 | Siempre |
 | `impacto` | g | 3 a 28 | Siempre |
 | `error_sensor` | 1 DHT22, 2 MPU6050, 3 HC-SR04 | 1, 2 o 3 | Siempre |

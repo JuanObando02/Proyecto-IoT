@@ -21,6 +21,7 @@ import { rutasDeEventos, rutasDeRechazados, rutasDeResumen } from "./consultas.j
 import { rutasDeMonitoreos, rutasDeNeveras, rutasDeNodos, rutasDePedidos } from "./envios.js";
 import { enVivo } from "./envivo.js";
 import { rutasDeGateways } from "./gateways.js";
+import { rutasDeRango } from "./rango.js";
 import {
   cookieDeSesion,
   type OpcionesSesion,
@@ -111,6 +112,7 @@ export function crearAppPublica(opciones: OpcionesAppPublica) {
   app.use("/api/rechazados", soloOperador, rechazados);
 
   const conSesion = requiereSesion(bd);
+  app.use("/api/rango", conSesion, rutasDeRango(bd, novedades, registrar));
   app.use("/api/pedidos", conSesion, rutasDePedidos(gestionDePedidos(bd)));
   const monitoreos = gestionDeMonitoreos(bd, { alCambiar: novedades.monitoreoCambiado });
   const resumen = consultasDeResumen(bd, monitoreos);

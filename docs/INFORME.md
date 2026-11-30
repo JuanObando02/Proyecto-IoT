@@ -76,7 +76,7 @@ Sistema IoT que supervisa, durante el transporte terrestre, la **temperatura**, 
 
 | Requisito | Implementación | Estado |
 |---|---|---|
-| Rango de 2 a 8 °C | Alerta si es menor que 2 o mayor que 8 | Probado con simulador |
+| Rango de 2 a 8 °C, que el operador puede cambiar | Alerta si queda fuera del rango vigente (apartado «Ajustes» de la web) | Probado con simulador |
 | Temperatura cada 30 segundos | DHT22 cada 30 s | Programado; falta placa |
 | Registrar cada apertura | HC-SR04 con histéresis (abre ≥ 20 cm, cierra ≤ 15 cm, 3 lecturas) | Lógica probada; calibrado en la caja de prueba, **falta la prueba de aperturas** |
 | Impactos entre 3 y 16 g | MPU6050 en ±16 g, 200 muestras/s; se informa el pico | Lógica probada; falta placa |
@@ -318,7 +318,7 @@ Un recurso **Docker Compose** en **Coolify** (servidor propio) con cuatro servic
 
 Principales: firmware sin probar en placa; umbrales por calibrar; sin GPS; DHT22 con ±0,5 °C y una lectura cada 30 segundos; un solo servidor; clave de Bluetooth fija. Lista completa: [LIMITACIONES.md](LIMITACIONES.md).
 
-**Trabajo futuro posible:** sensor de temperatura más preciso y calibrado; módem celular en el gateway; GPS; claves de Bluetooth por equipo; actualización del firmware a distancia; avisos por mensajería; rangos configurables por producto; copias de seguridad fuera del servidor.
+**Trabajo futuro posible:** sensor de temperatura más preciso y calibrado; módem celular en el gateway; GPS; claves de Bluetooth por equipo; actualización del firmware a distancia; avisos por mensajería; un rango distinto por producto o envío; copias de seguridad fuera del servidor.
 
 ## 19. Guion de diapositivas
 
