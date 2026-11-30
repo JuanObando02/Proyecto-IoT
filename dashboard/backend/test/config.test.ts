@@ -21,6 +21,16 @@ describe("configuración", () => {
     expect(leerConfig({ ...completa, NODE_ENV: "production" }).cookieSegura).toBe(true);
   });
 
+  test("el correo es opcional y, con clave, exige remitente", () => {
+    expect(leerConfig(completa)).toMatchObject({ correo: undefined, nombreApp: "FríoTrack" });
+    const conClave = { ...completa, RESEND_API_KEY: "re_x" };
+    expect(() => leerConfig(conClave)).toThrow("CORREO_REMITENTE");
+    expect(
+      leerConfig({ ...conClave, CORREO_REMITENTE: "a@b.co", URL_WEB: "https://w.co" }),
+    ).toMatchObject({ correo: { claveApi: "re_x", remitente: "a@b.co" }, urlWeb: "https://w.co" });
+    expect(() => leerConfig({ ...completa, URL_WEB: "w.co" })).toThrow("URL_WEB");
+  });
+
   test.each([
     "DATABASE_URL",
     "INTERNO_SECRETO",

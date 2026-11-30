@@ -20,6 +20,15 @@ const esquemaNombrePersona = z
   .nullable()
   .transform((nombre) => nombre || null);
 
+/** Dirección para los avisos; vacía equivale a no tenerla. */
+const esquemaCorreo = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.union([z.literal(""), z.email().max(254)]))
+  .nullable()
+  .transform((correo) => correo || null);
+
 /** Al iniciar sesión no se exigen las reglas de creación, solo límites. */
 export const esquemaInicioSesion = z.object({
   usuario: z.string().trim().toLowerCase().max(50),
@@ -29,11 +38,15 @@ export const esquemaInicioSesion = z.object({
 export const esquemaNuevoCliente = z.object({
   usuario: esquemaNombreUsuario,
   nombre: esquemaNombrePersona.optional(),
+  correo: esquemaCorreo.optional(),
   clave: esquemaClaveUsuario,
 });
 export type NuevoCliente = z.output<typeof esquemaNuevoCliente>;
 
-export const esquemaEdicionCliente = z.object({ nombre: esquemaNombrePersona });
+export const esquemaEdicionCliente = z
+  .object({ nombre: esquemaNombrePersona.optional(), correo: esquemaCorreo.optional() })
+  .refine((datos) => Object.values(datos).some((v) => v !== undefined));
+export type EdicionCliente = z.output<typeof esquemaEdicionCliente>;
 export const esquemaCambioClave = z.object({ clave: esquemaClaveUsuario });
 
 /** Quien tiene la sesión abierta. */
@@ -48,6 +61,8 @@ export interface VistaCliente {
   id: number;
   usuario: string;
   nombre: string | null;
+  /** Adonde llegan los avisos de sus envíos. */
+  correo: string | null;
   activo: boolean;
   creadoEn: string;
   pedidos: number;

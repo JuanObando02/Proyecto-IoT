@@ -40,6 +40,8 @@ model Usuario {
   id            Int      @id @default(autoincrement())
   usuario       String   @unique @db.VarChar(50)
   nombre        String?  @db.VarChar(100)
+  /// Adonde llegan los avisos de sus envíos.
+  correo        String?  @db.VarChar(254)
   claveHash     String   @map("clave_hash")
   rol           Rol
   activo        Boolean  @default(true)
@@ -129,9 +131,24 @@ model Sesion {
   nevera  Nevera   @relation(fields: [neveraId], references: [id])
   nodo    Nodo     @relation(fields: [nodoId], references: [id])
   eventos Evento[]
+  avisos  AvisoCorreo[]
 
   @@index([pedidoId])
   @@map("sesiones")
+}
+
+/// Correo ya enviado: uno por tipo de alerta en cada monitoreo.
+model AvisoCorreo {
+  sesionId Int        @map("sesion_id")
+  tipo     TipoEvento
+  /// El evento que lo provocó.
+  eventoId String     @map("evento_id") @db.VarChar(30)
+  creadoEn DateTime   @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  sesion Sesion @relation(fields: [sesionId], references: [id], onDelete: Cascade)
+
+  @@id([sesionId, tipo])
+  @@map("avisos_correo")
 }
 
 model Evento {

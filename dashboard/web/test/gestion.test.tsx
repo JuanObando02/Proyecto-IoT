@@ -253,6 +253,7 @@ describe("envíos", () => {
     id,
     usuario: `lab${id}`,
     nombre: `Laboratorio ${id}`,
+    correo: null,
     activo,
     creadoEn: new Date().toISOString(),
     pedidos: 1,
@@ -355,6 +356,7 @@ describe("clientes", () => {
             id: 2,
             usuario: "lab",
             nombre: "Laboratorio",
+            correo: "lab@ejemplo.co",
             activo: true,
             creadoEn: new Date().toISOString(),
             pedidos: 1,
@@ -363,6 +365,7 @@ describe("clientes", () => {
       },
     ],
     "POST /api/usuarios": () => [201, {}],
+    "PATCH /api/usuarios/2": () => [200, {}],
     "POST /api/usuarios/2/clave": () => [200, {}],
     "POST /api/usuarios/2/desactivar": () => [200, {}],
   };
@@ -372,12 +375,18 @@ describe("clientes", () => {
     await ficha("lab");
     const alta = formulario("Nuevo cliente");
     escribir(alta, "Usuario", "nuevo");
+    escribir(alta, "Correo para alertas (opcional)", "nuevo@ejemplo.co");
     pulsar(alta, "Generar");
     const clave = valorDe(alta, `Contraseña (mínimo ${LARGO_MINIMO_CLAVE})`);
     expect(clave.length).toBeGreaterThanOrEqual(LARGO_MINIMO_CLAVE);
     pulsar(alta, "Crear cuenta");
     expect(await screen.findByText(/Cuenta «nuevo» creada/)).toBeTruthy();
-    expect(cambios(falso)[0]?.cuerpo).toEqual({ usuario: "nuevo", nombre: "", clave });
+    expect(cambios(falso)[0]?.cuerpo).toEqual({
+      usuario: "nuevo",
+      nombre: "",
+      correo: "nuevo@ejemplo.co",
+      clave,
+    });
     expect(valorDe(formulario("Nuevo cliente"), `Contraseña (mínimo ${LARGO_MINIMO_CLAVE})`)).toBe(
       "",
     );
@@ -397,6 +406,23 @@ describe("clientes", () => {
         ["/api/usuarios/2/clave", { clave: "otra-clave-larga" }],
         ["/api/usuarios/2/desactivar", {}],
       ]),
+    );
+  });
+
+  test("el correo se ve y se puede cambiar", async () => {
+    const falso = abrir("/clientes", rutas);
+    const tarjeta = await ficha("lab");
+    expect(tarjeta.getByText("Alertas a lab@ejemplo.co")).toBeTruthy();
+    pulsar(tarjeta, "Editar datos");
+    expect(valorDe(tarjeta, "Correo para alertas (opcional)")).toBe("lab@ejemplo.co");
+    escribir(tarjeta, "Correo para alertas (opcional)", "otro@ejemplo.co");
+    pulsar(tarjeta, "Guardar");
+    await waitFor(() =>
+      expect(cambios(falso)[0]).toEqual({
+        metodo: "PATCH",
+        ruta: "/api/usuarios/2",
+        cuerpo: { nombre: "Laboratorio", correo: "otro@ejemplo.co" },
+      }),
     );
   });
 
