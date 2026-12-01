@@ -46,6 +46,7 @@ export function resumen(
   return {
     monitoreo: monitoreo(propio),
     temperatura: { valor: 5.4, alerta: false, medidoEn: new Date().toISOString() },
+    ultimoImpacto: null,
     sinDatosRecientes: false,
     alertas: { temperatura: 0, apertura: 0, impacto: 0, error_sensor: 0 },
     ...resto,

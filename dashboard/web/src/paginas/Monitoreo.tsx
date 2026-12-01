@@ -1,16 +1,22 @@
 /** Un monitoreo: su estado, la temperatura en el tiempo y sus eventos. */
-import { LIMITE_HISTORIAL, type PaginaEventos, type VistaResumen } from "@iot/compartido";
+import {
+  IMPACTO_RECIENTE_S,
+  LIMITE_HISTORIAL,
+  type PaginaEventos,
+  type VistaResumen,
+} from "@iot/compartido";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../api";
 import { Cargando } from "../componentes/Cargando";
+import { Icono } from "../componentes/Icono";
 import { Pagina } from "../componentes/Pagina";
 import { Pastilla } from "../componentes/Pastilla";
 import { TablaEventos } from "../componentes/TablaEventos";
 import { consultaDe, useConsulta, useEventos } from "../datos";
 import type { Aviso } from "../enVivo";
 import { situacionDe, SITUACIONES } from "../estado";
-import { fechaHora, grados, hace } from "../formato";
+import { fechaHora, grados, hace, valorDe } from "../formato";
 import { GraficaTemperatura } from "../grafica/GraficaTemperatura";
 import { useRango } from "../rango";
 import { ahora as horaActual, useAhora } from "../reloj";
@@ -117,6 +123,26 @@ function Eventos({ id }: { id: number }) {
   );
 }
 
+/** Nota en rojo mientras el último impacto sea reciente. */
+function AvisoDeImpacto({
+  impacto,
+  instante,
+}: {
+  impacto: NonNullable<VistaResumen["ultimoImpacto"]>;
+  instante: Date;
+}) {
+  if (instante.getTime() - Date.parse(impacto.medidoEn) > IMPACTO_RECIENTE_S * 1000) return null;
+  return (
+    <p className="aviso-impacto" role="alert">
+      <Icono nombre="alerta" />
+      <span>
+        <strong>Impacto de {valorDe({ tipo: "impacto", ...impacto })}</strong>
+        <small>{hace(impacto.medidoEn, instante)}</small>
+      </span>
+    </p>
+  );
+}
+
 export function Monitoreo() {
   const id = Number(useParams().id);
   const instante = useAhora();
@@ -138,7 +164,7 @@ export function Monitoreo() {
       </Pagina>
     );
   }
-  const { monitoreo, temperatura, gatewayEnLinea } = datos;
+  const { monitoreo, temperatura, gatewayEnLinea, ultimoImpacto } = datos;
   const situacion = SITUACIONES[situacionDe(datos, instante)];
   const { pedido, equipo } = monitoreo;
 
@@ -150,7 +176,12 @@ export function Monitoreo() {
       {error && <Cargando error={error} />}
       <section className="tarjeta ficha">
         <div>
-          <p className="temperatura">{temperatura ? grados(temperatura.valor) : "—"}</p>
+          <div className="lectura">
+            <p className="temperatura">{temperatura ? grados(temperatura.valor) : "—"}</p>
+            {!monitoreo.fin && ultimoImpacto && (
+              <AvisoDeImpacto impacto={ultimoImpacto} instante={instante} />
+            )}
+          </div>
           <p className="suave">
             {temperatura ? `Medida ${hace(temperatura.medidoEn, instante)}` : "Aún sin lecturas"}
           </p>

@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { IMPACTO_RECIENTE_S } from "@iot/compartido";
 import { App } from "../src/App";
 import { evento, monitoreo, resumen } from "./ejemplos";
 import { CLIENTE, enVivoFalso, OPERADOR, type Rutas, rutasDeSesion, servidorFalso } from "./falso";
@@ -208,6 +209,35 @@ describe("un monitoreo", () => {
   const rutas = (eventos = [evento({ valor: 9.2, alerta: true }), evento({ id: "b" })]): Rutas => ({
     "GET /api/monitoreos/7/resumen": () => [200, resumen({ gatewayEnLinea: true })],
     "GET /api/eventos": () => [200, { eventos, siguiente: null }],
+  });
+
+  const conImpacto = (haceSegundos: number, fin: string | null = null): Rutas => ({
+    ...rutas(),
+    "GET /api/monitoreos/7/resumen": () => [
+      200,
+      resumen({
+        monitoreo: { fin },
+        ultimoImpacto: {
+          valor: 7.2,
+          saturado: false,
+          medidoEn: new Date(Date.now() - haceSegundos * 1000).toISOString(),
+        },
+      }),
+    ],
+  });
+
+  test("un impacto reciente sale en rojo junto a la temperatura", async () => {
+    abrir("/monitoreos/7", conImpacto(40));
+    expect((await screen.findByRole("alert")).textContent).toContain("Impacto de 7,2 g");
+  });
+
+  test.each([
+    ["uno de hace rato", conImpacto(IMPACTO_RECIENTE_S + 30)],
+    ["en un monitoreo terminado", conImpacto(40, new Date().toISOString())],
+  ])("no destaca %s", async (_nombre, deEste) => {
+    abrir("/monitoreos/7", deEste);
+    await screen.findByRole("img", { name: /Temperatura/ });
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   test("ficha, gráfica, periodo y descarga", async () => {

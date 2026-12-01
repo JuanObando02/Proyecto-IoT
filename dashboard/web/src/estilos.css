@@ -559,6 +559,29 @@ td small {
   white-space: nowrap;
 }
 
+.lectura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.aviso-impacto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--mal);
+  border-radius: 10px;
+  padding: 8px 14px;
+  background: var(--mal-suave);
+  color: var(--mal);
+}
+
+.aviso-impacto strong,
+.aviso-impacto small {
+  display: block;
+}
+
 .ficha {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

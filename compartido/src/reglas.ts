@@ -13,6 +13,9 @@ export const RANGO_TEMPERATURA = { minimo: 2, maximo: 8 } as const;
 
 export const INTERVALO_TEMPERATURA_S = 30;
 
+/** Cuánto tiempo destaca la web un impacto, contado desde que se midió. */
+export const IMPACTO_RECIENTE_S = 300;
+
 /** Sin temperatura durante más de este tiempo, una nevera está «sin datos recientes». */
 export const SIN_DATOS_RECIENTES_S = 360;
 

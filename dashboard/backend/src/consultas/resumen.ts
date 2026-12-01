@@ -22,7 +22,7 @@ export function consultasDeResumen(
   async function resumir(lista: VistaMonitoreo[]): Promise<VistaResumen[]> {
     const ids = lista.map((m) => m.id);
     const macs = lista.flatMap((m) => m.equipo?.gateway?.mac ?? []);
-    const [conteos, temperaturas, gateways] = await Promise.all([
+    const [conteos, temperaturas, impactos, gateways] = await Promise.all([
       bd.evento.groupBy({
         by: ["sesionId", "tipo"],
         where: { sesionId: { in: ids }, alerta: true },
@@ -37,6 +37,15 @@ export function consultasDeResumen(
           }),
         ),
       ),
+      Promise.all(
+        ids.map((sesionId) =>
+          bd.evento.findFirst({
+            where: { sesionId, tipo: "impacto" },
+            orderBy: [{ medidoEn: "desc" }, { id: "desc" }],
+            select: { valor: true, medidoEn: true, saturado: true },
+          }),
+        ),
+      ),
       bd.gateway.findMany({
         where: { mac: { in: macs } },
         select: { mac: true, ultimaConexion: true, ultimoEstado: true },
@@ -46,6 +55,7 @@ export function consultasDeResumen(
     const instante = ahora();
     return lista.map((monitoreo, i) => {
       const ultima = temperaturas[i];
+      const impacto = impactos[i];
       const alertas = sinAlertas();
       for (const conteo of conteos) {
         if (conteo.sesionId === monitoreo.id) alertas[conteo.tipo] = conteo._count._all;
@@ -54,6 +64,7 @@ export function consultasDeResumen(
       return {
         monitoreo,
         temperatura: ultima ? { ...ultima, medidoEn: ultima.medidoEn.toISOString() } : null,
+        ultimoImpacto: impacto ? { ...impacto, medidoEn: impacto.medidoEn.toISOString() } : null,
         sinDatosRecientes:
           monitoreo.fin === null &&
           sinDatosRecientes(ultima?.medidoEn ?? new Date(monitoreo.inicio), instante),
