@@ -204,3 +204,43 @@ export function useEventos(filtro: Filtro, limite = 50) {
 
   return { ...actual, cargarMas };
 }
+
+/** Dónde se está y a dónde se puede ir. */
+export interface Paginas {
+  numero: number;
+  anterior: (() => void) | undefined;
+  siguiente: (() => void) | undefined;
+}
+
+/**
+ * El historial de una página en una. Lo que llega en vivo entra por la primera;
+ * las demás no se mueven mientras se leen.
+ */
+export function usePaginaDeEventos(filtro: Filtro, porPagina: number) {
+  const base = consultaDe(filtro);
+  /** El cursor de cada página por la que se ha avanzado; la primera no tiene. */
+  const [vista, setVista] = useState({ base, cursores: [] as string[] });
+  // Al cambiar los filtros se vuelve a la primera.
+  if (vista.base !== base) setVista({ base, cursores: [] });
+  const cursores = vista.base === base ? vista.cursores : [];
+  const cursor = cursores.at(-1);
+  const consulta = consultaDe(filtro, { limite: porPagina, ...(cursor && { cursor }) });
+
+  const { datos, error } = useConsulta(
+    `eventos${consulta}`,
+    () => api<PaginaEventos>(`/api/eventos${consulta}`),
+    {
+      alAvisar: (a) =>
+        a.nombre === "listo" || (!cursor && a.nombre === "evento" && cumple(a.datos, filtro)),
+    },
+  );
+  const despues = datos?.siguiente;
+  const ir = (nuevos: string[]) => setVista({ base, cursores: nuevos });
+
+  const paginas: Paginas = {
+    numero: cursores.length + 1,
+    anterior: cursor ? () => ir(cursores.slice(0, -1)) : undefined,
+    siguiente: despues ? () => ir([...cursores, despues]) : undefined,
+  };
+  return { eventos: datos?.eventos, error, paginas };
+}

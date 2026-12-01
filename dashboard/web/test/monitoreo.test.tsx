@@ -131,7 +131,7 @@ describe("alertas e historial", () => {
       "GET /api/eventos": () => [200, { eventos: [en(10, "a")], siguiente: null }],
     });
     await screen.findByRole("table");
-    expect(pedidas(falso, "/api/eventos")[0]?.ruta).toBe("/api/eventos?alertas=1&limite=50");
+    expect(pedidas(falso, "/api/eventos")[0]?.ruta).toBe("/api/eventos?alertas=1&limite=15");
 
     fireEvent.change(screen.getByLabelText("Tipo"), { target: { value: "impacto" } });
     fireEvent.change(screen.getByLabelText("Hasta"), { target: { value: "2026-11-29" } });
@@ -150,35 +150,44 @@ describe("alertas e historial", () => {
     const falso = abrir("/historial?monitoreoId=7&tipo=temperatura&desde=ayer", {});
     await screen.findByText("No hay eventos con estos filtros.");
     expect(pedidas(falso, "/api/eventos")[0]?.ruta).toBe(
-      "/api/eventos?monitoreoId=7&tipo=temperatura&limite=50",
+      "/api/eventos?monitoreoId=7&tipo=temperatura&limite=15",
     );
     await screen.findByRole("option", { name: "PED-1 · Reactivos A" });
     expect((screen.getByLabelText("Monitoreo") as HTMLSelectElement).value).toBe("7");
   });
 
-  test("carga más páginas y suma lo que llega en vivo, sin repetir", async () => {
-    abrir("/alertas", {
+  test("va por páginas, y lo que llega en vivo entra por la primera", async () => {
+    let primera = [en(20, "a"), en(10, "b")];
+    const falso = abrir("/alertas", {
       "GET /api/eventos": ({ ruta }) =>
         ruta.includes("cursor=")
           ? [200, { eventos: [en(1, "c")], siguiente: null }]
-          : [200, { eventos: [en(20, "a"), en(10, "b")], siguiente: "123_b" }],
+          : [200, { eventos: primera, siguiente: "123_b" }],
     });
     await screen.findByRole("table");
     expect(filas()).toHaveLength(2);
 
+    primera = [en(30, "nuevo"), en(20, "a")];
     await emitir("evento", en(30, "nuevo"));
-    await emitir("evento", en(30, "nuevo"));
-    // No es una alerta: no le toca a esta pantalla.
-    await emitir("evento", en(31, "normal", { alerta: false }));
-    // Más antiguo que lo cargado y quedan páginas: no se intercala todavía.
-    await emitir("evento", en(5, "viejo"));
-    expect(filas()).toHaveLength(3);
-    expect(filas()[0]?.textContent).toContain("12,0 °C");
+    await screen.findByText("12,0 °C", undefined, esperar);
+    // La página no crece.
+    expect(filas()).toHaveLength(2);
 
-    fireEvent.click(screen.getByRole("button", { name: "Cargar más" }));
+    fireEvent.click(screen.getByRole("button", { name: /Más antiguos/ }));
     await screen.findByText("9,1 °C");
-    expect(filas()).toHaveLength(4);
-    expect(screen.queryByRole("button", { name: "Cargar más" })).toBeNull();
+    expect(filas()).toHaveLength(1);
+    expect(screen.getByText("Página 2")).toBeTruthy();
+    const antes = pedidas(falso, "/api/eventos?").length;
+    await emitir("evento", en(31, "otro"));
+    await act(() => new Promise((listo) => setTimeout(listo, 700)));
+    expect(pedidas(falso, "/api/eventos?")).toHaveLength(antes);
+
+    // Otro filtro empieza por la primera página.
+    fireEvent.change(screen.getByLabelText("Tipo"), { target: { value: "impacto" } });
+    await screen.findByText("Página 1");
+    expect(pedidas(falso, "/api/eventos?").at(-1)?.ruta).toBe(
+      "/api/eventos?alertas=1&tipo=impacto&limite=15",
+    );
   });
 
   test("al reconectar vuelve a consultar lo que se perdió", async () => {
@@ -187,6 +196,7 @@ describe("alertas e historial", () => {
     await screen.findByRole("table");
     eventos = [en(20, "b"), en(10, "a")];
     await emitir("listo");
+    await screen.findByText("11,0 °C", undefined, esperar);
     expect(filas()).toHaveLength(2);
   });
 
