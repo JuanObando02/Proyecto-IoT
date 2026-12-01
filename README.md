@@ -7,7 +7,7 @@ Monitoreo de temperatura, aperturas e impactos de neveras de reactivos de diagn�
 | Parte | Estado |
 |---|---|
 | Broker, backend, web y correo | En producción, con datos de las placas |
-| Firmware del nodo y del gateway | En marcha en las placas; **falta completar la [matriz de pruebas](docs/PRUEBAS.md)** |
+| Firmware del nodo y del gateway | Probado en las placas; lo que falta está en la [matriz de pruebas](docs/PRUEBAS.md) |
 
 El avance está en los [issues](https://github.com/JuanObando02/Proyecto-IoT/issues).
 

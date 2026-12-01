@@ -2,7 +2,7 @@
 
 Dos programas para ESP32 en C++ (Arduino sobre PlatformIO).
 
-> **Estado:** su lógica tiene pruebas en el computador y se ejecuta en las placas desde el 30 de noviembre de 2026; **falta completar la [matriz de pruebas](../docs/PRUEBAS.md)**.
+> **Estado:** su lógica tiene pruebas en el computador y se probó en las placas el 30 de noviembre de 2026; lo que falta está en la [matriz de pruebas](../docs/PRUEBAS.md).
 
 | Carpeta | Contenido | Issue |
 |---|---|---|

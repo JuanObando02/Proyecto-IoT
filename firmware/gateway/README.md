@@ -2,7 +2,7 @@
 
 ESP32 en el vehículo, con reloj DS3231: recoge por Bluetooth los registros de sus nodos, los guarda en flash y los entrega al backend por MQTT con TLS.
 
-> **Estado:** en marcha en la placa desde el 30 de noviembre de 2026; faltan las pruebas formales.
+> **Estado:** probado en la placa el 30 de noviembre de 2026 ([resultados](../../docs/PRUEBAS.md)).
 
 ## Arquitectura del código
 
@@ -88,12 +88,13 @@ pio device monitor
 - Cada minuto muestra la memoria libre y la cola.
 - Borrar la memoria (`pio run -t erase`) le crea una clave nueva, que habrá que aprobar, y vacía la cola.
 
-## Por comprobar en placa
+## Comprobaciones en placa
 
-- [ ] Se registra, se aprueba en la web y aparece en línea (TLS con SNI y certificado de Let's Encrypt).
+- [x] Se registra, se aprueba en la web y aparece en línea (TLS con SNI y certificado de Let's Encrypt).
 - [ ] El DS3231 conserva la hora al apagar y sin internet.
-- [ ] Recibe la lista de nodos y la conserva al reiniciar.
-- [ ] Al cortar la energía, la web lo muestra sin conexión (*last will*).
-- [ ] Recoge los registros de uno y de varios nodos, y llegan **una sola vez** a la web.
-- [ ] Sin WiFi sigue recogiendo, y al volver entrega en orden.
+- [x] Recibe la lista de nodos y la conserva al reiniciar.
+- [x] Al cortar la energía, la web lo muestra sin conexión (*last will*).
+- [x] Recoge los registros de un nodo y llegan a la web.
+- [ ] Lo mismo con varios nodos.
+- [x] Sin WiFi sigue recogiendo, y al volver entrega.
 - [ ] La memoria mínima se mantiene estable durante horas con WiFi, TLS y Bluetooth.
