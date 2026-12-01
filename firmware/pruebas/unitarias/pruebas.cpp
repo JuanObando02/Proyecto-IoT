@@ -378,9 +378,9 @@ static void tapa() {
 static void golpes() {
   DetectorGolpe d;
   Golpe g{};
-  COMPROBAR(!d.muestra(1, false, 0, g) && !d.muestra(2.9f, false, 5, g));
+  COMPROBAR(!d.muestra(1, false, 0, g) && !d.muestra(4.9f, false, 5, g));
   int avisos = 0;
-  const float serie[] = {3.5f, 9, 16, 4, 1};
+  const float serie[] = {5.5f, 9, 16, 4, 1};
   uint32_t ms = 10;
   for (float v : serie) {
     avisos += d.muestra(v, v == 16, ms, g);
@@ -392,9 +392,9 @@ static void golpes() {
   // Rebotes sin calma de por medio no cuentan.
   COMPROBAR(!d.muestra(8, false, 200, g) && !d.muestra(8, false, 700, g));
   COMPROBAR(!d.muestra(1, false, 800, g));
-  COMPROBAR(!d.muestra(4, false, 810, g));
+  COMPROBAR(!d.muestra(6, false, 810, g));
   COMPROBAR(d.muestra(1, false, 910, g));
-  COMPROBAR(g.g == 4 && !g.saturado);
+  COMPROBAR(g.g == 6 && !g.saturado);
   // Nunca por encima de lo que admite el protocolo.
   DetectorGolpe fuerte;
   fuerte.muestra(40, true, 0, g);

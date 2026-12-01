@@ -1,7 +1,8 @@
 /** Temperatura en el tiempo, sobre la banda del rango objetivo. */
-import { RANGO_TEMPERATURA } from "@iot/compartido";
+import { RANGO_TEMPERATURA, type RangoTemperatura } from "@iot/compartido";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { diaHora, grados, horaCorta } from "../formato";
+import { textoDeRango } from "../rango";
 import { dominio, type Lectura, marcas, masCercana, tramos } from "./escala";
 
 const ALTO = 260;
@@ -25,11 +26,17 @@ function useAncho() {
 }
 
 /** `lecturas` en orden de tiempo y con al menos una. */
-export function GraficaTemperatura({ lecturas }: { lecturas: Lectura[] }) {
+export function GraficaTemperatura({
+  lecturas,
+  rango = RANGO_TEMPERATURA,
+}: {
+  lecturas: Lectura[];
+  rango?: RangoTemperatura | undefined;
+}) {
   const { caja, ancho } = useAncho();
   const [elegida, setElegida] = useState<number | null>(null);
 
-  const [minimo, maximo] = dominio(lecturas);
+  const [minimo, maximo] = dominio(lecturas, rango);
   const inicio = lecturas[0]!.t;
   const fin = lecturas.at(-1)!.t;
   const util = ancho - MARGEN.izquierda - MARGEN.derecha;
@@ -86,9 +93,9 @@ export function GraficaTemperatura({ lecturas }: { lecturas: Lectura[] }) {
           <rect
             className="banda"
             x={MARGEN.izquierda}
-            y={y(RANGO_TEMPERATURA.maximo)}
+            y={y(rango.maximo)}
             width={util}
-            height={y(RANGO_TEMPERATURA.minimo) - y(RANGO_TEMPERATURA.maximo)}
+            height={y(rango.minimo) - y(rango.maximo)}
           />
           {marcas(minimo, maximo).map((valor) => (
             <g key={valor}>
@@ -190,7 +197,7 @@ export function GraficaTemperatura({ lecturas }: { lecturas: Lectura[] }) {
         </span>
         <span>
           <i className="clave-banda" />
-          Rango {RANGO_TEMPERATURA.minimo} a {RANGO_TEMPERATURA.maximo} °C
+          Rango {textoDeRango(rango)}
         </span>
       </figcaption>
     </figure>

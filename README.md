@@ -4,12 +4,18 @@ Monitoreo de temperatura, aperturas e impactos de neveras de reactivos de diagn�
 
 ![Resumen de monitoreo](docs/img/resumen.png)
 
-**Estado:** el software está completo y probado con un gateway simulado; el firmware compila y falta probarlo en las placas. El avance está en los [issues](https://github.com/JuanObando02/Proyecto-IoT/issues).
+| Parte | Estado |
+|---|---|
+| Broker, backend, web y correo | En producción, probados con un gateway simulado |
+| Firmware del nodo y del gateway | Compila y su lógica está probada en computador; **falta probarlo en las placas** |
+
+El avance está en los [issues](https://github.com/JuanObando02/Proyecto-IoT/issues).
 
 ## Documentación
 
 | Documento | Para |
 |---|---|
+| [**Material para informe y diapositivas**](docs/INFORME.md) | Todo en un solo lugar: problema, solución, resultados, guion y preguntas |
 | [Arquitectura](docs/ARQUITECTURA.md) | Entender cómo funciona, la seguridad y los casos de uso |
 | [Instalación](docs/INSTALACION.md) | Pasar de cero a un envío monitoreado |
 | [Cableado](docs/CABLEADO.md) | Montar el nodo y el gateway |

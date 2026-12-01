@@ -151,6 +151,17 @@ model AvisoCorreo {
   @@map("avisos_correo")
 }
 
+/// Ajustes generales que cambia el operador. Hay una sola fila; sin ella
+/// valen los de fábrica.
+model Ajustes {
+  id                Int      @id @default(1)
+  temperaturaMinima Float    @map("temperatura_minima")
+  temperaturaMaxima Float    @map("temperatura_maxima")
+  actualizadoEn     DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  @@map("ajustes")
+}
+
 model Evento {
   /// `id` del protocolo: impide guardar dos veces un reenvío.
   id           String       @id @db.VarChar(30)

@@ -32,7 +32,7 @@ constexpr unsigned MAXIMO_POR_VISITA = 64;
 
 // --- Cola en flash: segmentos de 64 lecturas ---
 constexpr uint32_t REGISTROS_POR_SEGMENTO = 64;
-// 17 920 lecturas normales: unos 3 días con 8 nodos sin conexión.
+// 17 920 lecturas normales: unas 18 horas con 8 nodos sin conexión.
 constexpr uint32_t SEGMENTOS_NORMALES = 280;
 // 6400 alertas, que las lecturas normales nunca desplazan.
 constexpr uint32_t SEGMENTOS_ALERTAS = 100;

@@ -4,16 +4,18 @@ ESP32 en la nevera: DHT22, MPU6050 y HC-SR04, cola en flash y servidor BLE ([pro
 
 > **Estado:** compila; **sin probar en placa**.
 
-## Cableado (ESP32 DevKit WROOM-32)
+## Cableado (ESP32 DevKitC V4, 38 pines)
+
+Todo en el lado izquierdo de la placa, el del pin 3V3. Comparar la serigrafía antes de conectar (la placa del gateway puede ser distinta); orden de los pines y diagramas en [CABLEADO.md](../../docs/CABLEADO.md#nodo).
 
 | Sensor | Pin del sensor | ESP32 | Notas |
 |---|---|---|---|
-| DHT22 | DATA | GPIO 4 | A 3,3 V. Sensor suelto: resistencia de 10 kΩ entre DATA y 3V3 |
-| MPU6050 | SDA / SCL | GPIO 21 / 22 | A 3,3 V. AD0 a GND (dirección `0x68`) |
-| HC-SR04 | TRIG | GPIO 26 | A 5 V |
-| HC-SR04 | ECHO | GPIO 27 | **Con divisor** 1 kΩ (arriba) y 1,8 kΩ (abajo): entrega 5 V |
+| DHT22 | DATA | GPIO 25 | A 3,3 V. Sensor suelto: resistencia de 10 kΩ entre DATA y 3V3 |
+| MPU6050 | SDA / SCL | GPIO 32 / 33 | A 3,3 V. AD0 a GND (dirección `0x68`) |
+| HC-SR04 | TRIG | GPIO 26 | Sensor alimentado a 3,3 V |
+| HC-SR04 | ECHO | GPIO 27 | Directo. Si se alimenta a 5 V, [necesita divisor](../../docs/CABLEADO.md#alimentación-del-hc-sr04) |
 
-Todas las masas unidas. Nunca 5 V directos a un GPIO.
+VCC de los tres sensores a 3V3 y todas las masas a GND, en ese mismo lado. Nunca 5 V directos a un GPIO.
 
 Montaje: el HC-SR04 fijo, apuntando a una superficie que se aleje al abrir la tapa; el MPU6050 sujeto al cuerpo de la nevera; el DHT22 protegido de la condensación sin tapar la entrada de aire.
 
@@ -30,15 +32,15 @@ La primera vez, la memoria de datos se formatea sola. Al arrancar muestra la **M
 
 ## Ajustes
 
-Pines, tiempos, tamaño de la cola y umbrales de la tapa en [ajustes.h](include/ajustes.h). Los umbrales de apertura (abre a 15 cm, cierra a 10 cm) **hay que calibrarlos** con la nevera real.
+Pines, tiempos, tamaño de la cola y umbrales de la tapa en [ajustes.h](include/ajustes.h). Los umbrales de apertura (abre a 20 cm, cierra a 15 cm) están calibrados para la caja de prueba (cerrada 11,5 cm, abierta unos 68 cm); con otra caja **hay que repetir la calibración**.
 
 ## Cómo se comporta
 
 | Medida | Cada cuánto | Evento |
 |---|---|---|
-| Temperatura | 120 s | Siempre |
+| Temperatura | 30 s | Siempre |
 | Distancia | 150 ms | Una apertura al superar el umbral en 3 lecturas seguidas |
-| Aceleración | 200 muestras/s | Un impacto desde 3 g, con su pico |
+| Aceleración | 200 muestras/s | Un impacto desde 5 g, con su pico |
 
 - Un sensor que falla se avisa al detectarlo y luego como mucho cada 10 minutos.
 - El nodo no tiene reloj: usa la hora que le escribe el gateway. Lo medido antes en el mismo arranque se estima; lo de arranques anteriores sin hora llega marcado como tal.
@@ -46,7 +48,7 @@ Pines, tiempos, tamaño de la cola y umbrales de la tapa en [ajustes.h](include/
 
 ### Si la cola se llena
 
-Hay sitio para unas 6400 lecturas normales (unos 8 días sin gateway) y, aparte, 1280 alertas. Al llenarse se descarta **lo más viejo**, por bloques de 64, y las lecturas normales **nunca desplazan a las alertas**.
+Hay sitio para unas 6400 lecturas normales (unos 2 días sin gateway) y, aparte, 1280 alertas. Al llenarse se descarta **lo más viejo**, por bloques de 64, y las lecturas normales **nunca desplazan a las alertas**.
 
 ## Limitaciones
 

@@ -21,6 +21,8 @@ DHT22: 24.1 °C 55 % | HC-SR04: 12.3 cm (entre 4.8 y 22.0) | aceleración máxim
 | Aceleración en reposo | Cerca de 1,00 g |
 | Un golpe suave en la mesa | La máxima de esa línea sube |
 
+Si la distancia sale `sin eco` o salta sin motivo, revisar los cables y después la [alimentación del HC-SR04](../../../docs/CABLEADO.md#alimentación-del-hc-sr04).
+
 ## Calibrar la tapa
 
 Con el HC-SR04 montado en la nevera, anotar la distancia con la tapa **cerrada** y **abierta**. Poner en [ajustes.h](../../nodo/include/ajustes.h):

@@ -1,5 +1,5 @@
 /** Cálculos de la gráfica de temperatura, separados del dibujo. */
-import { RANGO_TEMPERATURA, SIN_DATOS_RECIENTES_S } from "@iot/compartido";
+import { RANGO_TEMPERATURA, type RangoTemperatura, SIN_DATOS_RECIENTES_S } from "@iot/compartido";
 
 export interface Lectura {
   t: number;
@@ -19,10 +19,13 @@ export function marcas(minimo: number, maximo: number, cuantas = 6): number[] {
 }
 
 /** El eje vertical siempre muestra el rango completo, con un grado de aire. */
-export function dominio(lecturas: Lectura[]): [number, number] {
+export function dominio(
+  lecturas: Lectura[],
+  rango: RangoTemperatura = RANGO_TEMPERATURA,
+): [number, number] {
   const valores = lecturas.map((l) => l.valor);
-  const minimo = Math.min(RANGO_TEMPERATURA.minimo, ...valores);
-  const maximo = Math.max(RANGO_TEMPERATURA.maximo, ...valores);
+  const minimo = Math.min(rango.minimo, ...valores);
+  const maximo = Math.max(rango.maximo, ...valores);
   return [Math.floor(minimo - 1), Math.ceil(maximo + 1)];
 }
 

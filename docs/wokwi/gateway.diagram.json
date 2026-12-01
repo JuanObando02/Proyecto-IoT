@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "author": "Grupo 8",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 55,
+      "left": 240,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ds1307",
+      "id": "rtc",
+      "top": 95,
+      "left": 440,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "rtc:SCL",
+      "esp:D22",
+      "#6a1b9a",
+      [
+        "h-84.5",
+        "v-50"
+      ]
+    ],
+    [
+      "rtc:SDA",
+      "esp:D21",
+      "#1565c0",
+      [
+        "h-69.5",
+        "v-11.6"
+      ]
+    ],
+    [
+      "rtc:GND",
+      "esp:GND.1",
+      "#111111",
+      [
+        "h-49.5",
+        "v94"
+      ]
+    ],
+    [
+      "rtc:5V",
+      "esp:3V3",
+      "#d32f2f",
+      [
+        "h-34.5",
+        "v93.5"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

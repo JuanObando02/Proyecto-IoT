@@ -16,7 +16,7 @@ namespace {
 DHT dht(PIN_DHT, DHT22);
 iot::DetectorTapa tapa(ABRE_CM, CIERRA_CM);
 iot::DetectorGolpe golpe;
-// El DHT22 se lee cada dos minutos: dos fallos seguidos ya cuentan.
+// El DHT22 se lee cada 30 segundos: dos fallos seguidos ya cuentan.
 iot::DetectorFalla fallaDht(2, REPETIR_ERROR_MS);
 iot::DetectorFalla fallaDistancia(20, REPETIR_ERROR_MS);
 iot::DetectorFalla fallaAcelerometro(10, REPETIR_ERROR_MS);

@@ -15,7 +15,7 @@ export type Aviso = {
   [N in keyof AvisosEnVivo]: { nombre: N; datos: AvisosEnVivo[N] };
 }[keyof AvisosEnVivo];
 
-const NOMBRES: (keyof AvisosEnVivo)[] = ["listo", "evento", "monitoreo", "gateway"];
+const NOMBRES: (keyof AvisosEnVivo)[] = ["listo", "evento", "monitoreo", "gateway", "rango"];
 
 type Oyente = (aviso: Aviso) => void;
 

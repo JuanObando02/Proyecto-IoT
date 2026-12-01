@@ -1,6 +1,6 @@
 // Reparte lo que acaba de pasar entre las sesiones web abiertas. Vive en la
 // memoria del backend: hay una sola instancia.
-import type { AvisosEnVivo, VistaSesion } from "@iot/compartido";
+import type { AvisosEnVivo, RangoTemperatura, VistaSesion } from "@iot/compartido";
 import { CON_RELACIONES, vistaDeEvento } from "../consultas/eventos.js";
 import type { BaseDeDatos } from "../db.js";
 
@@ -58,6 +58,11 @@ export function crearNovedades(
 
     gatewayCambiado(mac: string) {
       difundir({ nombre: "gateway", datos: { mac } }, null);
+    },
+
+    /** Lo reciben todos: también los clientes ven el rango. */
+    rangoCambiado(rango: RangoTemperatura) {
+      for (const suscriptor of suscriptores) suscriptor.enviar({ nombre: "rango", datos: rango });
     },
 
     /** Al desactivar una cuenta o cambiar su clave. */

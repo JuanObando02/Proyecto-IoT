@@ -175,6 +175,7 @@ test("lo escrito por el operador no se convierte en HTML", () => {
       monitoreoId: 1,
       pedido: { codigo: "<b>P</b>", origen: "A", destino: "B" },
       nevera: { codigo: "N", etiqueta: '<img src=x onerror="alert(1)">' },
+      rango: { minimo: 2, maximo: 8 },
     },
     { nombreApp: "App" },
   );

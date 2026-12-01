@@ -1,6 +1,14 @@
 # Matriz de pruebas
 
-Estado a **29 de noviembre de 2026**. Lo automático se ejecuta en cada cambio (GitHub Actions); lo físico está **pendiente** hasta tener el montaje.
+Estado a **30 de noviembre de 2026**. Lo automático se ejecuta en cada cambio (GitHub Actions); lo físico está **pendiente** hasta tener el montaje.
+
+| Tipo | Estado |
+|---|---|
+| Automáticas | 458 pruebas en TypeScript y más de 190 000 comprobaciones del firmware en C++: superadas |
+| Producción con datos simulados | Superadas |
+| Seguridad desde internet | Superadas (15 de 15) |
+| En las placas | Pendientes |
+| Wireshark | Pendiente |
 
 ## 1. Automáticas (superadas)
 
@@ -14,9 +22,20 @@ Estado a **29 de noviembre de 2026**. Lo automático se ejecuta en cada cambio (
 | Recorrido completo | Procesos reales: backend caído, base bloqueada, reinicio del broker, desactivación | `simulador/test` |
 | Web | Acceso por rol, pantallas, actualización en vivo | `dashboard/web/test` |
 | Despliegue | El Compose de producción arranca y recibe datos del simulador | trabajo `imagenes` del CI |
+| Correo | A quién y cuándo se avisa, sin repetidos, fallos del servicio, formato de la petición | `dashboard/backend/test/correo.test.ts` |
 | Firmware | Cola con cortes de energía, cola llena, entrega sin pérdidas con mensajes perdidos, detección | `firmware/pruebas/unitarias` |
 
-Además, comprobadas a mano: web en navegador (computador y celular) como operador y cliente; respaldo y restauración de la base; certificado y rechazo de claves en el broker de producción.
+Además, comprobadas en navegador (computador y celular) como operador y cliente: flujo completo desde una base vacía, actualización en vivo, descarga del CSV y rechazados. Respaldo, borrado y restauración de la base, y reinicio sin pérdida de datos, con el Compose de producción en un equipo local.
+
+## Producción con datos simulados (29 de noviembre de 2026)
+
+| ID | Prueba | Resultado | Evidencia |
+|---|---|---|---|
+| P1 | El simulador se registra en la web desplegada y el operador lo aprueba comparando la huella | Superada | Registro del simulador y comentario del issue #18 |
+| P2 | Conexión MQTT con TLS por el 8883 y entrega de la configuración | Superada | Íd. |
+| P3 | Eventos guardados con respuesta de la aplicación | 26 guardados, 0 rechazados | Íd. |
+| P4 | Los datos aparecen solos en Resumen, con «En vivo» | Superada, confirmada por el operador | Íd. |
+| P5 | Correo de alerta con la clave real | Pendiente | |
 
 ## 2. En las placas (pendientes)
 
@@ -27,10 +46,10 @@ Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registro
 | ID | Prueba | Pasos | Se espera | Resultado | Evidencia |
 |---|---|---|---|---|---|
 | S1 | Temperatura contra referencia | Nodo y un termómetro juntos, 15 min a temperatura ambiente y 15 min en nevera | Diferencia de hasta ±1 °C | | |
-| S2 | Fuera de rango | Sacar el nodo de la nevera | Alerta en la web al superar 8 °C | | |
+| S2 | Fuera de rango | Sacar el nodo de la nevera | Alerta en la web al superar el máximo configurado | | |
 | S3 | Apertura | Abrir y cerrar la tapa 20 veces | 20 aperturas, ninguna de más | | |
 | S4 | Falsas aperturas | 15 min cerrada, moviendo la caja | Ninguna apertura | | |
-| S5 | Impacto | Golpes y caídas cortas desde 5, 10 y 20 cm | Impactos desde 3 g, mayores al subir | | |
+| S5 | Impacto | Golpes y caídas cortas desde 5, 10 y 20 cm | Impactos desde 5 g, mayores al subir | | |
 | S6 | Manipulación normal | Cargar y descargar la caja con cuidado | Ningún impacto | | |
 | S7 | Sensor desconectado | Quitar el cable de datos de cada sensor | Un «error de sensor» del que corresponde, y no más de uno cada 10 min | | |
 
@@ -39,7 +58,7 @@ Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registro
 | ID | Prueba | Pasos | Se espera | Resultado | Evidencia |
 |---|---|---|---|---|---|
 | C1 | Alta del gateway | Primer arranque | Pendiente con huella igual a la del monitor; al aprobar, en línea | | |
-| C2 | De la medida a la web | Monitoreo en curso | Una temperatura cada 2 min en el envío correcto | | |
+| C2 | De la medida a la web | Monitoreo en curso | Una temperatura cada 30 s en el envío correcto | | |
 | C3 | Sin internet | Apagar el WiFi 20 min con aperturas y golpes, y encenderlo | Todo llega, una sola vez y con su hora original | | |
 | C4 | Sin gateway | Apagar el gateway 20 min | El nodo conserva y entrega todo al volver | | |
 | C5 | Reinicio del nodo | Cortar su energía con registros pendientes | Llegan en orden, sin pérdidas | | |
@@ -48,7 +67,7 @@ Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registro
 | C8 | Sin internet desde el arranque | Encender el gateway sin WiFi, con el DS3231 ya ajustado | Recoge registros con hora válida | | |
 | C9 | Caída detectada | Desenchufar el gateway | La web lo muestra sin conexión en pocos minutos | | |
 | C10 | Memoria | Gateway funcionando 12 h | La memoria mínima libre no disminuye de forma continua; sin reinicios | | |
-| C11 | Cola llena | Sin gateway, con `SEGMENTOS_NORMALES` reducido a 2 en `ajustes.h` | Se descarta lo más viejo; las alertas se conservan | | |
+| C11 | Cola llena | Sin gateway, con `SEGMENTOS_NORMALES` = 2 y `CADA_TEMPERATURA_MS` = 2000 en `ajustes.h` del nodo, 10 min | Se descarta lo más viejo; las alertas se conservan. Restaurar los valores | | |
 | C12 | Dos nodos | Dos nodos en el mismo gateway | Ambos entregan | | |
 
 ### Cifrado Bluetooth (opcional)
@@ -72,7 +91,9 @@ Comprueba certificado y TLS, rechazo de conexiones anónimas y claves falsas, pu
 
 | ID | Prueba | Resultado | Evidencia |
 |---|---|---|---|
-| G1 | `seguridad.mjs` completo contra producción | | |
+| G1 | `seguridad.mjs` completo contra producción | 15 de 15 superadas (29 y 30 de noviembre) | Salida del script |
+
+Comprobado: TLS 1.3 con certificado de Let's Encrypt; sin TLS no hay MQTT en el 8883; conexiones anónimas y claves falsas rechazadas; nadie entra como plataforma; puertos 1883, 1884, 3000, 3001 y 5432 cerrados; web por HTTPS con redirección; cabeceras de seguridad; datos solo con sesión; autenticación interna no publicada; contraseña falsa rechazada; protección CSRF; registro mal formado rechazado.
 
 ### Wireshark
 

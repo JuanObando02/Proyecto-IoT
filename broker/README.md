@@ -9,6 +9,16 @@ Aedes en TypeScript. El contrato está en [PROTOCOLO.md](../docs/PROTOCOLO.md).
 
 Cada conexión de un gateway se confirma con el backend. Si el backend no responde, el broker rechaza la conexión y el gateway reintenta. Los mensajes retenidos viven en memoria y se pierden al reiniciar; el backend vuelve a publicar la configuración al reconectarse.
 
+## Qué hace cumplir
+
+| Quién | Puede publicar | Puede suscribirse |
+|---|---|---|
+| Gateway aprobado | sus temas `eventos` y `estado` | sus temas `respuesta` y `config` |
+| `plataforma` (solo por el 1884) | `respuesta`, `config` y la orden de desconexión | `eventos` y `estado` de todos |
+| `monitor` | nada | todo, salvo `$SYS` |
+
+Además: sin conexiones anónimas, sesión limpia obligatoria, paquetes de hasta 4096 bytes y límite también antes de autenticar.
+
 ## Variables de entorno
 
 | Variable | Por defecto | Uso |

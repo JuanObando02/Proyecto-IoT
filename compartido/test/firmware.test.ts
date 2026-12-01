@@ -34,7 +34,9 @@ describe("protocolo.h", () => {
     expect(Number(constante("VERSION_REGISTRO"))).toBe(VERSION_PROTOCOLO);
     expect(Number(constante("TEMPERATURA_MINIMA"))).toBe(RANGO_TEMPERATURA.minimo);
     expect(Number(constante("TEMPERATURA_MAXIMA"))).toBe(RANGO_TEMPERATURA.maximo);
-    expect(Number(constante("IMPACTO_UMBRAL_G"))).toBe(LIMITES_VALOR.impacto.minimo);
+    expect(Number(constante("IMPACTO_UMBRAL_G"))).toBeGreaterThanOrEqual(
+      LIMITES_VALOR.impacto.minimo,
+    );
     expect(Number(constante("HORA_MINIMA"))).toBe(TS_MINIMO);
   });
 
