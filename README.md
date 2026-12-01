@@ -1,4 +1,4 @@
-# Proyecto IoT · FríoTrack (nombre provisional)
+# Proyecto IoT · FríoTrack
 
 Monitoreo de temperatura, aperturas e impactos de neveras de reactivos de diagnóstico durante el transporte terrestre. Proyecto de Internet de las Cosas, Universidad Santiago de Cali, Grupo 8.
 

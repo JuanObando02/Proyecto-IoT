@@ -11,7 +11,7 @@ Todo lo necesario en un solo lugar. El detalle técnico está en los documentos 
 | Dato | Valor |
 |---|---|
 | Proyecto | Monitoreo IoT de la cadena de frío en el transporte de reactivos de diagnóstico |
-| Nombre de la aplicación | FríoTrack (provisional) |
+| Nombre de la aplicación | FríoTrack |
 | Curso | Internet de las Cosas |
 | Universidad | Universidad Santiago de Cali, Facultad de Ingeniería |
 | Grupo | 8 |
@@ -80,7 +80,7 @@ Sistema IoT que supervisa, durante el transporte terrestre, la **temperatura**, 
 | Temperatura cada 30 segundos | DHT22 cada 30 s | Probado en placa |
 | Registrar cada apertura | HC-SR04 con histéresis (abre ≥ 20 cm, cierra ≤ 15 cm, 3 lecturas) | Probado en placa, calibrado en la caja de prueba |
 | Impactos entre 3 y 16 g | MPU6050 en ±16 g, 200 muestras/s; se informa el pico | Probado en placa (se alerta desde 5 g) |
-| Fecha y hora | RTC DS3231 y NTP en el gateway, que se la da al nodo | NTP probado en placa; DS3231 por confirmar |
+| Fecha y hora | RTC DS3231 y NTP en el gateway, que se la da al nodo | Probado en placa |
 | Sin conexión no se pierde | Colas en flash en nodo y gateway | Probado en computador con cortes de energía |
 | Alertas visibles | Web (y correo) | Web y correo probados en producción |
 | Historial por envío | Filtros, gráfica y CSV | Probado |

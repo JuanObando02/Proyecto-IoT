@@ -7,8 +7,7 @@ Es un prototipo académico. Esto es lo que **no** hace o no está comprobado.
 Las pruebas principales se hicieron el 30 de noviembre de 2026 ([matriz](PRUEBAS.md)). Son observaciones del equipo, sin mediciones anotadas. Falta:
 
 - la memoria del gateway durante 12 horas, con WiFi, TLS y Bluetooth a la vez;
-- llenar las colas en las placas, usar dos nodos y activar el cifrado Bluetooth;
-- confirmar el funcionamiento sin internet con el reloj DS3231.
+- llenar las colas en las placas, usar dos nodos y activar el cifrado Bluetooth.
 
 **Alcance Bluetooth:** la placa usada como nodo no tiene antena propia. Con la antena improvisada, la señal es débil y las conexiones fallan a ratos; nada se pierde, pero los datos pueden llegar con retraso. Se resolvería con una antena de 2,4 GHz adecuada.
 

@@ -6,7 +6,7 @@ import { seccionesDe } from "./secciones";
 import { ConSesion, useSesion } from "./sesion";
 
 interface Props {
-  /** Nombre provisional hasta que se defina junto con el dominio (issue #26). */
+  /** Nombre visible en la web; por defecto, el del proyecto. */
   nombre?: string;
 }
 
