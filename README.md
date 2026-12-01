@@ -6,8 +6,8 @@ Monitoreo de temperatura, aperturas e impactos de neveras de reactivos de diagn�
 
 | Parte | Estado |
 |---|---|
-| Broker, backend, web y correo | En producción, probados con un gateway simulado |
-| Firmware del nodo y del gateway | Compila y su lógica está probada en computador; **falta probarlo en las placas** |
+| Broker, backend, web y correo | En producción, con datos de las placas |
+| Firmware del nodo y del gateway | En marcha en las placas; **falta completar la [matriz de pruebas](docs/PRUEBAS.md)** |
 
 El avance está en los [issues](https://github.com/JuanObando02/Proyecto-IoT/issues).
 
@@ -59,4 +59,8 @@ npm run formato                 # aplica el formato
 
 ## Equipo
 
-Juan Sebastian Obando · Catalina Estrada Rivas · David Steven Muñoz
+| Integrante | GitHub |
+|---|---|
+| Juan Sebastian Obando | [JuanObando02](https://github.com/JuanObando02) |
+| Catalina Estrada Rivas | [Cata-Estrada](https://github.com/Cata-Estrada) |
+| David Steven Muñoz | [Darksteven30](https://github.com/Darksteven30) |

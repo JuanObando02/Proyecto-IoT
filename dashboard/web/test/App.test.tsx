@@ -134,6 +134,8 @@ describe("acceso", () => {
     servidorFalso(rutasDeSesion(OPERADOR));
     render(<App />);
     await titulo("Resumen");
+    // Al entrar, un efecto deja el menú cerrado: se espera a que haya corrido.
+    await act(async () => {});
     const boton = screen.getByRole("button", { name: "Menú" });
     fireEvent.click(boton);
     expect(boton.getAttribute("aria-expanded")).toBe("true");

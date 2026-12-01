@@ -4,10 +4,12 @@ import { useSearchParams } from "react-router";
 import { api } from "../api";
 import { Cargando } from "../componentes/Cargando";
 import { Pagina } from "../componentes/Pagina";
+import { Paginador } from "../componentes/Paginador";
 import { TablaEventos } from "../componentes/TablaEventos";
-import { consultaDe, type Filtro, useConsulta, useEventos } from "../datos";
+import { consultaDe, type Filtro, useConsulta, usePaginaDeEventos } from "../datos";
 import { inicioDeDia, NOMBRES_TIPO } from "../formato";
 
+const POR_PAGINA = 15;
 const FORMATO_DIA = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Los filtros viven en la dirección: se pueden enlazar y volver atrás. */
@@ -52,7 +54,7 @@ interface Props {
 
 function ListaDeEventos({ titulo, descripcion, base }: Props) {
   const { filtro, valores, cambiar } = useFiltros(base);
-  const { eventos, siguiente, cargando, error, cargarMas } = useEventos(filtro);
+  const { eventos, error, paginas } = usePaginaDeEventos(filtro, POR_PAGINA);
   const monitoreos = useConsulta(
     "monitoreos",
     () => api<{ monitoreos: VistaMonitoreo[] }>("/api/monitoreos"),
@@ -114,18 +116,14 @@ function ListaDeEventos({ titulo, descripcion, base }: Props) {
         </label>
       </div>
       {error && <Cargando error={error} />}
-      {cargando ? (
-        <Cargando />
+      {!eventos ? (
+        !error && <Cargando />
       ) : eventos.length === 0 ? (
         <p className="tarjeta vacio">No hay eventos con estos filtros.</p>
       ) : (
         <TablaEventos eventos={eventos} />
       )}
-      {siguiente && (
-        <button className="boton mas" onClick={() => void cargarMas()}>
-          Cargar más
-        </button>
-      )}
+      <Paginador {...paginas} />
     </Pagina>
   );
 }
