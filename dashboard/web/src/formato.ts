@@ -60,7 +60,11 @@ const SENSORES: Record<number, string> = {
   3: "HC-SR04 (aperturas)",
 };
 
-export function valorDe({ tipo, valor, saturado }: VistaEvento): string {
+export function valorDe({
+  tipo,
+  valor,
+  saturado,
+}: Pick<VistaEvento, "tipo" | "valor" | "saturado">): string {
   if (tipo === "temperatura") return grados(valor);
   if (tipo === "apertura") return `${numero(valor)} cm`;
   if (tipo === "impacto") return `${numero(valor)} g${saturado ? " o más" : ""}`;

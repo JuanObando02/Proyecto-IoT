@@ -208,6 +208,29 @@ describe("estado actual", () => {
     expect(otro.alertas.impacto).toBe(1);
   });
 
+  test("el último impacto del monitoreo, por hora de medición", async () => {
+    expect((await uno(e.uno.sesion.id)).ultimoImpacto).toBeNull();
+    const ultimo = await e.evento(e.uno, hace(30), { tipo: "impacto", valor: 7.5 });
+    await e.evento(e.uno, hace(90), { tipo: "impacto", valor: 12 });
+    await e.evento(e.uno, hace(5), { tipo: "impacto", valor: 9, suelto: true });
+    await e.evento(e.dos, hace(10), { tipo: "impacto", valor: 6 });
+    expect((await uno(e.uno.sesion.id)).ultimoImpacto).toEqual({
+      valor: 7.5,
+      saturado: false,
+      medidoEn: ultimo.medidoEn.toISOString(),
+    });
+  });
+
+  test("la última apertura del monitoreo, por hora de medición", async () => {
+    expect((await uno(e.uno.sesion.id)).ultimaApertura).toBeNull();
+    const ultima = await e.evento(e.uno, hace(30), { tipo: "apertura", valor: 40 });
+    await e.evento(e.uno, hace(90), { tipo: "apertura", valor: 60 });
+    await e.evento(e.dos, hace(10), { tipo: "apertura", valor: 30 });
+    expect((await uno(e.uno.sesion.id)).ultimaApertura).toEqual({
+      medidoEn: ultima.medidoEn.toISOString(),
+    });
+  });
+
   test("sin datos recientes pasados seis minutos sin temperatura", async () => {
     await e.evento(e.uno, hace(SIN_DATOS_RECIENTES_S + 5));
     // Otros eventos no cuentan como temperatura.

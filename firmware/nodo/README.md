@@ -2,7 +2,38 @@
 
 ESP32 en la nevera: DHT22, MPU6050 y HC-SR04, cola en flash y servidor BLE ([protocolo](../../docs/PROTOCOLO.md), sección 5).
 
-> **Estado:** compila; **sin probar en placa**.
+> **Estado:** en marcha en la placa desde el 30 de noviembre de 2026; faltan las pruebas formales.
+
+## Arquitectura del código
+
+```mermaid
+flowchart TD
+  subgraph bucle["main.cpp · bucle principal"]
+    TEM["leerTemperatura<br/>cada 30 s"]
+    DIS["leerDistancia<br/>cada 150 ms"]
+    ACE["leerAcelerometro<br/>cada 20 ms"]
+  end
+  MPU["acelerometro.cpp<br/>MPU6050 por I²C"]
+  DET["comun · deteccion.h<br/>decide qué es un evento"]
+  BAN["bandeja.cpp<br/>cola en flash y reloj"]
+  BLE["main.cpp · servidor BLE<br/>leer, confirmar y poner hora"]
+  COL["comun · cola_prioridad.h"]
+  GAT(["Gateway"])
+  AJU["include/ajustes.h<br/>pines, tiempos y umbrales"]
+
+  ACE --> MPU
+  ACE --> DET
+  DIS --> DET
+  TEM -->|"emitir"| BAN
+  DIS -->|"emitir"| BAN
+  ACE -->|"emitir"| BAN
+  BAN --> COL
+  BLE --> BAN
+  GAT -->|"Bluetooth"| BLE
+  AJU -.-> bucle
+```
+
+Los sensores escriben en la bandeja desde el bucle principal y Bluetooth la lee desde su propia tarea; un candado evita que choquen. Una flecha continua indica que un módulo usa a otro; una punteada, un aviso o una dependencia compartida.
 
 ## Cableado (ESP32 DevKitC V4, 38 pines)
 
