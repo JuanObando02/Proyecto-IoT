@@ -47,7 +47,7 @@ El operador ve además si el gateway del vehículo está en línea.
 
 ![Alertas](img/alertas.png)
 
-Se filtran por envío, tipo y fechas. La descarga en CSV respeta los filtros.
+Se filtran por envío, tipo y fechas, y van de 15 en 15 con **Más recientes** y **Más antiguos**. La descarga en CSV respeta los filtros (incluye todas las páginas).
 
 | Evento | Cuándo se registra |
 |---|---|
