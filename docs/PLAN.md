@@ -156,8 +156,8 @@ feat/<issue>-<tema> ──PR, squash──► develop ──PR, merge──► m
 | Punto | Estado | Issue |
 |---|---|---|
 | Entrada TCP 8883 en el Traefik de Coolify | Verificada en producción | #5 |
-| El ESP32 debe enviar SNI y validar la cadena de Let's Encrypt | Programado; **sin probar en placa** | #20 |
-| Memoria del gateway con WiFi, TLS y Bluetooth a la vez | **Sin probar en placa** | #20, #21 |
+| El ESP32 debe enviar SNI y validar la cadena de Let's Encrypt | Comprobado en placa el 30 de noviembre | #20 |
+| Memoria del gateway con WiFi, TLS y Bluetooth a la vez | Unos 55 KB libres (mínimo 41 KB) en minutos; falta la prueba de 12 horas | #20, #21 |
 | El prototipo ordenaba mal la cola entre reinicios | Resuelto: cola por segmentos numerados, probada en el computador | #19 |
 | Política de cola llena | Aplicada la propuesta; **por confirmar** | #19, #21 |
 | El emparejamiento BLE puede dar problemas | Programado y desactivado; si no es estable queda como limitación | #24 |

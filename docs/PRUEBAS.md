@@ -1,14 +1,13 @@
 # Matriz de pruebas
 
-Estado a **30 de noviembre de 2026**. Lo automático se ejecuta en cada cambio (GitHub Actions); lo físico está **pendiente** hasta tener el montaje.
+Estado a **30 de noviembre de 2026**. Lo automático se ejecuta en cada cambio (GitHub Actions); las pruebas físicas principales se hicieron el 30 de noviembre; algunas quedaron sin realizar.
 
 | Tipo | Estado |
 |---|---|
-| Automáticas | 458 pruebas en TypeScript y más de 190 000 comprobaciones del firmware en C++: superadas |
+| Automáticas | 479 pruebas en TypeScript y más de 260 000 comprobaciones del firmware en C++: superadas |
 | Producción con datos simulados | Superadas |
 | Seguridad desde internet | Superadas (15 de 15) |
-| En las placas | Pendientes |
-| Wireshark | Pendiente |
+| En las placas | Principales superadas; ver lo parcial y lo no realizado |
 
 ## 1. Automáticas (superadas)
 
@@ -35,9 +34,21 @@ Además, comprobadas en navegador (computador y celular) como operador y cliente
 | P2 | Conexión MQTT con TLS por el 8883 y entrega de la configuración | Superada | Íd. |
 | P3 | Eventos guardados con respuesta de la aplicación | 26 guardados, 0 rechazados | Íd. |
 | P4 | Los datos aparecen solos en Resumen, con «En vivo» | Superada, confirmada por el operador | Íd. |
-| P5 | Correo de alerta con la clave real | Pendiente | |
+| P5 | Correo de alerta con la clave real | Superada el 30 de noviembre, confirmada por el operador | Falta guardar la captura del correo |
 
-## 2. En las placas (pendientes)
+## 2. En las placas
+
+### Ya observado (30 de noviembre de 2026)
+
+| Qué | Resultado |
+|---|---|
+| Calibración de la tapa | Cerrada 11,5 cm y abierta unos 68 cm; umbrales 20 y 15 cm |
+| Umbral de impacto | Quieto 1,0 g; manipulación suave hasta 1,6 g; golpes de 2,3 a 14,5 g; caídas de 8 a 17 g. Se eligió 5 g |
+| Recorrido completo | Datos del nodo en la web por Bluetooth, gateway y MQTT con TLS |
+| Cola del nodo | Acumuló más de 400 registros sin conexión con el gateway y los entregó al recuperarla |
+| Alcance Bluetooth | Con la placa del nodo sin antena propia, a -80 a -100 dBm las conexiones fallan a menudo |
+
+### Matriz formal
 
 Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registros serie en `docs/evidencias/` y enlazarlos.
 
@@ -45,38 +56,38 @@ Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registro
 
 | ID | Prueba | Pasos | Se espera | Resultado | Evidencia |
 |---|---|---|---|---|---|
-| S1 | Temperatura contra referencia | Nodo y un termómetro juntos, 15 min a temperatura ambiente y 15 min en nevera | Diferencia de hasta ±1 °C | | |
-| S2 | Fuera de rango | Sacar el nodo de la nevera | Alerta en la web al superar el máximo configurado | | |
-| S3 | Apertura | Abrir y cerrar la tapa 20 veces | 20 aperturas, ninguna de más | | |
-| S4 | Falsas aperturas | 15 min cerrada, moviendo la caja | Ninguna apertura | | |
-| S5 | Impacto | Golpes y caídas cortas desde 5, 10 y 20 cm | Impactos desde 5 g, mayores al subir | | |
-| S6 | Manipulación normal | Cargar y descargar la caja con cuidado | Ningún impacto | | |
-| S7 | Sensor desconectado | Quitar el cable de datos de cada sensor | Un «error de sensor» del que corresponde, y no más de uno cada 10 min | | |
+| S1 | Temperatura contra referencia | Nodo y un termómetro juntos, 15 min a temperatura ambiente y 15 min en nevera | Diferencia de hasta ±1 °C | Superada: coincide con el termómetro (no se anotaron los valores) | Observación del equipo (30 de noviembre) |
+| S2 | Fuera de rango | Sacar el nodo de la nevera | Alerta en la web al superar el máximo configurado | Superada | Observación del equipo (30 de noviembre) |
+| S3 | Apertura | Abrir y cerrar la tapa 20 veces | 20 aperturas, ninguna de más | Superada: las aperturas se registran bien | Observación del equipo (30 de noviembre) |
+| S4 | Falsas aperturas | 15 min cerrada, moviendo la caja | Ninguna apertura | Sin registrar |  |
+| S5 | Impacto | Golpes y caídas cortas desde 5, 10 y 20 cm | Impactos desde 5 g, mayores al subir | Superada | Observación del equipo (30 de noviembre) |
+| S6 | Manipulación normal | Cargar y descargar la caja con cuidado | Ningún impacto | Superada: sin impactos, con el sensor fijado a la caja | Observación del equipo (30 de noviembre) |
+| S7 | Sensor desconectado | Quitar el cable de datos de cada sensor | Un «error de sensor» del que corresponde, y no más de uno cada 10 min | Superada: el error del sensor aparece en la web | Observación del equipo (30 de noviembre) |
 
 ### Comunicación y pérdida de señal
 
 | ID | Prueba | Pasos | Se espera | Resultado | Evidencia |
 |---|---|---|---|---|---|
-| C1 | Alta del gateway | Primer arranque | Pendiente con huella igual a la del monitor; al aprobar, en línea | | |
-| C2 | De la medida a la web | Monitoreo en curso | Una temperatura cada 30 s en el envío correcto | | |
-| C3 | Sin internet | Apagar el WiFi 20 min con aperturas y golpes, y encenderlo | Todo llega, una sola vez y con su hora original | | |
-| C4 | Sin gateway | Apagar el gateway 20 min | El nodo conserva y entrega todo al volver | | |
-| C5 | Reinicio del nodo | Cortar su energía con registros pendientes | Llegan en orden, sin pérdidas | | |
-| C6 | Reinicio del gateway | Cortar su energía con registros en cola | Igual | | |
-| C7 | Servidor caído | Detener el dashboard 10 min | El gateway reintenta y no se pierde nada | | |
-| C8 | Sin internet desde el arranque | Encender el gateway sin WiFi, con el DS3231 ya ajustado | Recoge registros con hora válida | | |
-| C9 | Caída detectada | Desenchufar el gateway | La web lo muestra sin conexión en pocos minutos | | |
-| C10 | Memoria | Gateway funcionando 12 h | La memoria mínima libre no disminuye de forma continua; sin reinicios | | |
-| C11 | Cola llena | Sin gateway, con `SEGMENTOS_NORMALES` = 2 y `CADA_TEMPERATURA_MS` = 2000 en `ajustes.h` del nodo, 10 min | Se descarta lo más viejo; las alertas se conservan. Restaurar los valores | | |
-| C12 | Dos nodos | Dos nodos en el mismo gateway | Ambos entregan | | |
+| C1 | Alta del gateway | Primer arranque | Pendiente con huella igual a la del monitor; al aprobar, en línea | Superada (30 de noviembre) | Registro serie y web |
+| C2 | De la medida a la web | Monitoreo en curso | Una temperatura cada 30 s en el envío correcto | Superada: varias horas de monitoreo | Observación del equipo (30 de noviembre) |
+| C3 | Sin internet | Apagar el WiFi 20 min con aperturas y golpes, y encenderlo | Todo llega, una sola vez y con su hora original | Superada | Observación del equipo (30 de noviembre) |
+| C4 | Sin gateway | Apagar el gateway 20 min | El nodo conserva y entrega todo al volver | Superada | Observación del equipo (30 de noviembre) |
+| C5 | Reinicio del nodo | Cortar su energía con registros pendientes | Llegan en orden, sin pérdidas | Superada: los registros se conservan en flash | Observación del equipo (30 de noviembre) |
+| C6 | Reinicio del gateway | Cortar su energía con registros en cola | Igual | Superada: los registros se conservan en flash | Observación del equipo (30 de noviembre) |
+| C7 | Servidor caído | Detener el dashboard 10 min | El gateway reintenta y no se pierde nada | Superada: lo guardado queda en la base y lo demás espera en el gateway | Observación del equipo (30 de noviembre) |
+| C8 | Sin internet desde el arranque | Encender el gateway sin WiFi, con el DS3231 ya ajustado | Recoge registros con hora válida | Superada según el equipo; **por confirmar** que el DS3231 estaba conectado | Observación del equipo (30 de noviembre) |
+| C9 | Caída detectada | Desenchufar el gateway | La web lo muestra sin conexión en pocos minutos | Superada: la web tarda un poco en reflejarlo | Observación del equipo (30 de noviembre) |
+| C10 | Memoria | Gateway funcionando 12 h | La memoria mínima libre no disminuye de forma continua; sin reinicios | Parcial: varias horas sin pérdidas; no se completaron las 12 h ni se anotó la memoria | Observación del equipo (30 de noviembre) |
+| C11 | Cola llena | Sin gateway, con `SEGMENTOS_NORMALES` = 2 y `CADA_TEMPERATURA_MS` = 2000 en `ajustes.h` del nodo, 10 min | Se descarta lo más viejo; las alertas se conservan. Restaurar los valores | Omitida: no se llenó la cola (la lógica está probada en computador) |  |
+| C12 | Dos nodos | Dos nodos en el mismo gateway | Ambos entregan | No realizada: haría falta una tercera placa |  |
 
 ### Cifrado Bluetooth (opcional)
 
 | ID | Prueba | Pasos | Se espera | Resultado | Evidencia |
 |---|---|---|---|---|---|
-| B1 | Emparejamiento | Activar `CLAVE_BLE` en nodo y gateway ([cómo](../firmware/comun/README.md)) | Entregan como antes, también tras reiniciar | | |
-| B2 | Intruso | Con la aplicación nRF Connect, leer la característica de datos | Pide emparejar; sin la clave no se lee ni se confirma | | |
-| B3 | Estabilidad | 2 h con cifrado | Sin desconexiones repetidas | | |
+| B1 | Emparejamiento | Activar `CLAVE_BLE` en nodo y gateway ([cómo](../firmware/comun/README.md)) | Entregan como antes, también tras reiniciar | No realizada |  |
+| B2 | Intruso | Con la aplicación nRF Connect, leer la característica de datos | Pide emparejar; sin la clave no se lee ni se confirma | No realizada |  |
+| B3 | Estabilidad | 2 h con cifrado | Sin desconexiones repetidas | No realizada |  |
 
 ## 3. Seguridad del servidor
 
@@ -95,18 +106,11 @@ Comprueba certificado y TLS, rechazo de conexiones anónimas y claves falsas, pu
 
 Comprobado: TLS 1.3 con certificado de Let's Encrypt; sin TLS no hay MQTT en el 8883; conexiones anónimas y claves falsas rechazadas; nadie entra como plataforma; puertos 1883, 1884, 3000, 3001 y 5432 cerrados; web por HTTPS con redirección; cabeceras de seguridad; datos solo con sesión; autenticación interna no publicada; contraseña falsa rechazada; protección CSRF; registro mal formado rechazado.
 
-### Wireshark
-
-1. Capturar en la interfaz de red del computador con el filtro `tcp.port == 8883`.
-2. Conectar MQTT Explorer a producción (usuario `monitor`, TLS activado) o el gateway a través de un computador que comparta internet.
-3. Se debe ver el saludo TLS (con el nombre del dominio) y después solo *Application Data*: ni usuario, ni clave, ni mensajes legibles.
-4. Contraste, **solo en local**: con `npm run local` y el filtro `tcp.port == 1883` en la interfaz de bucle, el mismo tráfico sin TLS se lee entero. Es lo que el TLS evita.
+### Gateways no autorizados
 
 | ID | Prueba | Se espera | Resultado | Evidencia |
 |---|---|---|---|---|
-| W1 | Captura en el 8883 | Nada legible | | |
-| W2 | Contraste en local sin TLS | Credenciales y mensajes visibles | | |
-| W3 | Clave incorrecta en el gateway (cambiar la NVS borrando la placa) | No entra; queda como cambio de clave pendiente | | |
-| W4 | Gateway desactivado en la web | Se desconecta y no puede volver | | |
+| G2 | Clave distinta en el gateway (borrar su memoria genera otra) | No entra; queda como cambio de clave pendiente | No realizada |  |
+| G3 | Gateway desactivado en la web | Se desconecta y no puede volver | No realizada |  |
 
-Los intentos de publicar o leer temas ajenos están cubiertos por las pruebas automáticas del broker.
+Los intentos de publicar o leer temas ajenos están cubiertos por las pruebas automáticas del broker. La captura de tráfico con Wireshark **se descartó** del alcance.

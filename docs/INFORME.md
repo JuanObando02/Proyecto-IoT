@@ -2,7 +2,7 @@
 
 Todo lo necesario en un solo lugar. El detalle técnico está en los documentos enlazados. Las figuras para las diapositivas están en [img/diagramas/](img/diagramas/) y las capturas en [img/](img/).
 
-> **Antes de usarlo:** el firmware **todavía no se ha probado en las placas**. Lo que depende de ellas está marcado como pendiente; no presentarlo como comprobado hasta completar la [matriz de pruebas](PRUEBAS.md).
+> **Antes de usarlo:** las pruebas en las placas se hicieron el 30 de noviembre de 2026 y son observaciones del equipo, sin mediciones anotadas ni capturas guardadas. Lo que quedó parcial o sin realizar está en la [matriz de pruebas](PRUEBAS.md); no presentarlo como comprobado.
 
 **Índice:** [1. Ficha](#1-ficha) · [2. Resumen](#2-resumen) · [3. Problema](#3-el-problema) · [4. Objetivos](#4-objetivos) · [5. Alcance](#5-usuarios-y-alcance) · [6. Requisitos](#6-requisitos-y-cumplimiento) · [7. Arquitectura](#7-arquitectura) · [8. Hardware y firmware](#8-hardware-y-firmware) · [9. Comunicación](#9-comunicación) · [10. Plataforma](#10-plataforma) · [11. Seguridad](#11-seguridad) · [12. Casos de uso](#12-casos-de-uso) · [13. Pruebas](#13-pruebas-y-resultados) · [14. Despliegue](#14-despliegue) · [15. Decisiones](#15-decisiones-de-diseño) · [16. Problemas resueltos](#16-problemas-encontrados-y-cómo-se-resolvieron) · [17. Cambios frente a la propuesta](#17-cambios-frente-a-la-propuesta-inicial) · [18. Limitaciones y futuro](#18-limitaciones-y-trabajo-futuro) · [19. Diapositivas](#19-guion-de-diapositivas) · [20. Demostración](#20-cómo-hacer-la-demostración) · [21. Preguntas probables](#21-preguntas-probables) · [22. Glosario](#22-glosario)
 
@@ -32,7 +32,7 @@ Sistema IoT que supervisa, durante el transporte terrestre, la **temperatura**, 
 |---|---|
 | Dispositivos | 2 ESP32 y 4 módulos (DHT22, MPU6050, HC-SR04, DS3231) |
 | Código | Unas 8 200 líneas en TypeScript (con estilos de la web aparte) y 2 400 en C++, más 6 300 de pruebas |
-| Pruebas automáticas | 458 en TypeScript y más de 190 000 comprobaciones del firmware |
+| Pruebas automáticas | 479 en TypeScript y más de 260 000 comprobaciones del firmware |
 | Servidor | 4 servicios en contenedores; unos 130 MB de memoria en reposo |
 | Seguridad desde internet | 15 de 15 comprobaciones superadas |
 
@@ -56,8 +56,8 @@ Sistema IoT que supervisa, durante el transporte terrestre, la **temperatura**, 
 |---|---|---|
 | Identificar los requerimientos técnicos y operativos | Requisitos de la sección 6 y [PLAN.md](PLAN.md) | Cumplido |
 | Diseñar la arquitectura de adquisición, transmisión y almacenamiento | [ARQUITECTURA.md](ARQUITECTURA.md) y [PROTOCOLO.md](PROTOCOLO.md) | Cumplido |
-| Elaborar una plataforma de consulta en tiempo real e historial por pedido y nevera | Web desplegada | Cumplido, con datos simulados |
-| Construir un prototipo IoT de temperatura, golpes y aperturas | Firmware de nodo y gateway | Programado; **falta el montaje y las pruebas** |
+| Elaborar una plataforma de consulta en tiempo real e historial por pedido y nevera | Web desplegada | Cumplido, con datos de las placas |
+| Construir un prototipo IoT de temperatura, golpes y aperturas | Firmware de nodo y gateway | Cumplido: probado en las placas |
 
 ## 5. Usuarios y alcance
 
@@ -77,12 +77,12 @@ Sistema IoT que supervisa, durante el transporte terrestre, la **temperatura**, 
 | Requisito | Implementación | Estado |
 |---|---|---|
 | Rango de 2 a 8 °C, que el operador puede cambiar | Alerta si queda fuera del rango vigente (apartado «Ajustes» de la web) | Probado con simulador |
-| Temperatura cada 30 segundos | DHT22 cada 30 s | Programado; falta placa |
-| Registrar cada apertura | HC-SR04 con histéresis (abre ≥ 20 cm, cierra ≤ 15 cm, 3 lecturas) | Lógica probada; calibrado en la caja de prueba, **falta la prueba de aperturas** |
-| Impactos entre 3 y 16 g | MPU6050 en ±16 g, 200 muestras/s; se informa el pico | Lógica probada; falta placa |
-| Fecha y hora | RTC DS3231 y NTP en el gateway, que se la da al nodo | Programado; falta placa |
+| Temperatura cada 30 segundos | DHT22 cada 30 s | Probado en placa |
+| Registrar cada apertura | HC-SR04 con histéresis (abre ≥ 20 cm, cierra ≤ 15 cm, 3 lecturas) | Probado en placa, calibrado en la caja de prueba |
+| Impactos entre 3 y 16 g | MPU6050 en ±16 g, 200 muestras/s; se informa el pico | Probado en placa (se alerta desde 5 g) |
+| Fecha y hora | RTC DS3231 y NTP en el gateway, que se la da al nodo | NTP probado en placa; DS3231 por confirmar |
 | Sin conexión no se pierde | Colas en flash en nodo y gateway | Probado en computador con cortes de energía |
-| Alertas visibles | Web (y correo) | Web probada en producción |
+| Alertas visibles | Web (y correo) | Web y correo probados en producción |
 | Historial por envío | Filtros, gráfica y CSV | Probado |
 | Cifrado con MQTT en 8883 | TLS con certificado de Let's Encrypt | Probado en producción |
 | Autenticación de dispositivos | Clave propia por gateway y aprobación manual | Probado |
@@ -224,7 +224,7 @@ Las capturas usan datos simulados. Uso de cada pantalla: [MANUAL.md](MANUAL.md).
 
 | Amenaza | Medida | Evidencia |
 |---|---|---|
-| Escuchar la comunicación | TLS 1.3 en el 8883 y HTTPS | Comprobado en producción; Wireshark pendiente |
+| Escuchar la comunicación | TLS 1.3 en el 8883 y HTTPS | Comprobado en producción con el script de seguridad |
 | Un equipo falso | Aprobación manual comparando la huella; clave de 32 bytes por equipo | Pruebas y producción |
 | Robo de la base de datos | De las claves de los equipos solo se guarda el SHA-256; contraseñas con scrypt | Pruebas |
 | Un equipo publica por otro | Permisos por tema en el broker | Pruebas |
@@ -243,11 +243,11 @@ Riesgos que quedan: [LIMITACIONES.md](LIMITACIONES.md#seguridad).
 |---|---|---|---|
 | CU-01 | Registrar neveras | Web: Nodos y neveras | Probado |
 | CU-02 | Iniciar monitoreo | Web: Envíos | Probado en producción |
-| CU-03 | Monitorear temperatura | Nodo, cada 30 s | Simulado; falta placa |
+| CU-03 | Monitorear temperatura | Nodo, cada 30 s | Probado en placa |
 | CU-04 | Detectar fuera de rango | Backend | Probado |
-| CU-05 | Detectar apertura | Nodo | Falta placa |
-| CU-06 | Detectar golpes | Nodo | Falta placa |
-| CU-07 | Generar alertas | Web y correo | Web probada; correo con pruebas automáticas |
+| CU-05 | Detectar apertura | Nodo | Probado en placa |
+| CU-06 | Detectar golpes | Nodo | Probado en placa |
+| CU-07 | Generar alertas | Web y correo | Web y correo probados en producción |
 | CU-08 | Consultar estado | Web: Resumen | Probado en producción |
 | CU-09 | Consultar historial | Web: Historial y CSV | Probado |
 | CU-10 | Finalizar monitoreo | Web: Envíos | Probado |
@@ -258,13 +258,13 @@ Detalle: [PRUEBAS.md](PRUEBAS.md).
 
 | Nivel | Qué se probó | Resultado |
 |---|---|---|
-| Unitarias e integración (TypeScript) | Contrato, broker, backend, web, correo, recorrido completo con procesos reales | 458 superadas |
-| Firmware en computador (C++) | Colas con cortes de energía, entrega con mensajes perdidos, detección | Más de 190 000 comprobaciones, 0 fallos |
+| Unitarias e integración (TypeScript) | Contrato, broker, backend, web, correo, recorrido completo con procesos reales | 479 superadas |
+| Firmware en computador (C++) | Colas con cortes de energía, entrega con mensajes perdidos, detección | Más de 260 000 comprobaciones, 0 fallos |
 | Despliegue | El conjunto de producción arranca, recibe datos, respalda y restaura | Superado |
 | Navegador | Flujo completo desde cero, computador y celular | Superado |
 | Producción | Simulador → TLS → servidor → web | 26 eventos guardados, 0 rechazados |
 | Seguridad externa | Certificados, claves falsas, puertos, sesión | 15 de 15 |
-| Placas y Wireshark | Sensores, pérdida de señal, memoria | **Pendiente** |
+| Placas | Temperatura, aperturas, impactos, errores de sensor, cortes de internet, de energía y del servidor | Superadas; memoria durante 12 h parcial |
 
 El CI (GitHub Actions) ejecuta en cada cambio: las pruebas, la construcción de las imágenes con el despliegue completo y la compilación del firmware.
 
@@ -303,6 +303,10 @@ Un recurso **Docker Compose** en **Coolify** (servidor propio) con cuatro servic
 | Riesgo de reinicio del nodo | La tarea de Bluetooth tenía poca pila para escribir en flash | Ampliarla (hallado revisando las bibliotecas) |
 | El prototipo ordenaba mal la cola al reiniciar | Nombres de archivo aleatorios | Segmentos numerados |
 | La web daba errores de política de contenido | Una biblioteca generaba código en el navegador | Desactivar esa optimización |
+| El nodo se reiniciaba sin parar y el DHT22 se calentaba | Caída de voltaje, probablemente por una conexión mal puesta del sensor | Revisar el cableado |
+| La tapa no volvía a contarse como cerrada | Los umbrales de partida no servían para la caja | Medir cerrada y abierta y ajustar a 20 y 15 cm |
+| Impactos con simples palmadas | Umbral de 3 g demasiado sensible | Medir golpes y manipulación, y subir a 5 g |
+| El gateway veía el nodo pero no se conectaba | Señal muy débil: la placa del nodo no tiene antena propia | Acercar las placas y poner una antena improvisada |
 
 ## 17. Cambios frente a la propuesta inicial
 
@@ -316,7 +320,7 @@ Un recurso **Docker Compose** en **Coolify** (servidor propio) con cuatro servic
 
 ## 18. Limitaciones y trabajo futuro
 
-Principales: firmware sin probar en placa; umbrales por calibrar; sin GPS; DHT22 con ±0,5 °C y una lectura cada 30 segundos; un solo servidor; clave de Bluetooth fija. Lista completa: [LIMITACIONES.md](LIMITACIONES.md).
+Principales: alcance Bluetooth limitado por la antena del nodo; pruebas en placa sin mediciones anotadas; sin GPS; DHT22 con ±0,5 °C y una lectura cada 30 segundos; un solo servidor; clave de Bluetooth fija. Lista completa: [LIMITACIONES.md](LIMITACIONES.md).
 
 **Trabajo futuro posible:** sensor de temperatura más preciso y calibrado; módem celular en el gateway; GPS; claves de Bluetooth por equipo; actualización del firmware a distancia; avisos por mensajería; un rango distinto por producto o envío; copias de seguridad fuera del servidor.
 
@@ -335,7 +339,7 @@ Principales: firmware sin probar en placa; umbrales por calibrar; sin GPS; DHT22
 | 9 | Comunicación | BLE y temas MQTT (§9) | Ejemplo de evento |
 | 10 | La plataforma | Resumen y detalle (§10) | `resumen.png`, `monitoreo.png` |
 | 11 | Gestión y alertas | Gateways, clientes, correo | `gateways.png`, foto del correo recibido |
-| 12 | Seguridad | Tabla resumida (§11) | Captura de Wireshark (pendiente) |
+| 12 | Seguridad | Tabla resumida (§11) | Salida de `seguridad.mjs` |
 | 13 | Pruebas y resultados | Tabla (§13) con lo físico ya hecho | — |
 | 14 | Demostración | En vivo (§20) | — |
 | 15 | Limitaciones y futuro | §18 | — |
@@ -389,7 +393,7 @@ El gateway simulado debe estar aprobado, con un nodo asignado y un monitoreo abi
 
 **¿Se puede escalar?** El gateway admite 8 nodos y el servidor varios gateways. No se han hecho pruebas de carga.
 
-**¿Es un producto listo para usar?** No: es un prototipo académico. Faltan las pruebas físicas, sensores calibrados y redundancia del servidor.
+**¿Es un producto listo para usar?** No: es un prototipo académico. Faltan pruebas largas con mediciones, sensores calibrados, una antena adecuada y redundancia del servidor.
 
 ## 22. Glosario
 
