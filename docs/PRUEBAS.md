@@ -59,7 +59,7 @@ Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registro
 | S1 | Temperatura contra referencia | Nodo y un termómetro juntos, 15 min a temperatura ambiente y 15 min en nevera | Diferencia de hasta ±1 °C | Superada: coincide con el termómetro (no se anotaron los valores) | Observación del equipo (30 de noviembre) |
 | S2 | Fuera de rango | Sacar el nodo de la nevera | Alerta en la web al superar el máximo configurado | Superada | Observación del equipo (30 de noviembre) |
 | S3 | Apertura | Abrir y cerrar la tapa 20 veces | 20 aperturas, ninguna de más | Superada: las aperturas se registran bien | Observación del equipo (30 de noviembre) |
-| S4 | Falsas aperturas | 15 min cerrada, moviendo la caja | Ninguna apertura | Sin registrar |  |
+| S4 | Falsas aperturas | 15 min cerrada, moviendo la caja | Ninguna apertura | Realizada: al mover la caja no se registraron impactos ni se perdieron datos; no se anotó si hubo aperturas | Observación del equipo (30 de noviembre) |
 | S5 | Impacto | Golpes y caídas cortas desde 5, 10 y 20 cm | Impactos desde 5 g, mayores al subir | Superada | Observación del equipo (30 de noviembre) |
 | S6 | Manipulación normal | Cargar y descargar la caja con cuidado | Ningún impacto | Superada: sin impactos, con el sensor fijado a la caja | Observación del equipo (30 de noviembre) |
 | S7 | Sensor desconectado | Quitar el cable de datos de cada sensor | Un «error de sensor» del que corresponde, y no más de uno cada 10 min | Superada: el error del sensor aparece en la web | Observación del equipo (30 de noviembre) |
@@ -75,7 +75,7 @@ Preparación: [instalación](INSTALACION.md). Guardar capturas, fotos o registro
 | C5 | Reinicio del nodo | Cortar su energía con registros pendientes | Llegan en orden, sin pérdidas | Superada: los registros se conservan en flash | Observación del equipo (30 de noviembre) |
 | C6 | Reinicio del gateway | Cortar su energía con registros en cola | Igual | Superada: los registros se conservan en flash | Observación del equipo (30 de noviembre) |
 | C7 | Servidor caído | Detener el dashboard 10 min | El gateway reintenta y no se pierde nada | Superada: lo guardado queda en la base y lo demás espera en el gateway | Observación del equipo (30 de noviembre) |
-| C8 | Sin internet desde el arranque | Encender el gateway sin WiFi, con el DS3231 ya ajustado | Recoge registros con hora válida | Superada según el equipo; **por confirmar** que el DS3231 estaba conectado | Observación del equipo (30 de noviembre) |
+| C8 | Sin internet desde el arranque | Encender el gateway sin WiFi, con el DS3231 ya ajustado | Recoge registros con hora válida | Superada: con el DS3231 conectado, la hora se conserva y se guarda bien | Observación del equipo (30 de noviembre) |
 | C9 | Caída detectada | Desenchufar el gateway | La web lo muestra sin conexión en pocos minutos | Superada: la web tarda un poco en reflejarlo | Observación del equipo (30 de noviembre) |
 | C10 | Memoria | Gateway funcionando 12 h | La memoria mínima libre no disminuye de forma continua; sin reinicios | Parcial: varias horas sin pérdidas; no se completaron las 12 h ni se anotó la memoria | Observación del equipo (30 de noviembre) |
 | C11 | Cola llena | Sin gateway, con `SEGMENTOS_NORMALES` = 2 y `CADA_TEMPERATURA_MS` = 2000 en `ajustes.h` del nodo, 10 min | Se descarta lo más viejo; las alertas se conservan. Restaurar los valores | Omitida: no se llenó la cola (la lógica está probada en computador) |  |
