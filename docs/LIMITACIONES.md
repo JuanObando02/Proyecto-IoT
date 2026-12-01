@@ -2,14 +2,14 @@
 
 Es un prototipo académico. Esto es lo que **no** hace o no está comprobado.
 
-## Sin comprobar en hardware
+## Pruebas en las placas
 
-El firmware se ejecutó en las placas por primera vez el 30 de noviembre de 2026, pero **la [matriz de pruebas](PRUEBAS.md) todavía no se ha completado**. En particular falta comprobar:
+Las pruebas principales se hicieron el 30 de noviembre de 2026 ([matriz](PRUEBAS.md)). Son observaciones del equipo, sin mediciones anotadas. Falta:
 
-- la memoria del gateway durante horas, con WiFi, TLS y Bluetooth a la vez;
-- que no se pierda nada al cortar la señal o la energía;
-- la temperatura frente a un termómetro de referencia;
-- las aperturas repetidas (umbrales de 20 y 15 cm, calibrados en la caja de prueba) y la medida de impactos.
+- la memoria del gateway durante 12 horas, con WiFi, TLS y Bluetooth a la vez;
+- llenar las colas en las placas, usar dos nodos y activar el cifrado Bluetooth.
+
+**Alcance Bluetooth:** la placa usada como nodo no tiene antena propia. Con la antena improvisada, la señal es débil y las conexiones fallan a ratos; nada se pierde, pero los datos pueden llegar con retraso. Se resolvería con una antena de 2,4 GHz adecuada.
 
 ## Alcance
 

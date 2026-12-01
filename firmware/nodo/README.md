@@ -2,7 +2,7 @@
 
 ESP32 en la nevera: DHT22, MPU6050 y HC-SR04, cola en flash y servidor BLE ([protocolo](../../docs/PROTOCOLO.md), sección 5).
 
-> **Estado:** en marcha en la placa desde el 30 de noviembre de 2026; faltan las pruebas formales.
+> **Estado:** probado en la placa el 30 de noviembre de 2026 ([resultados](../../docs/PRUEBAS.md)).
 
 ## Arquitectura del código
 
@@ -86,9 +86,9 @@ Hay sitio para unas 6400 lecturas normales (unos 2 días sin gateway) y, aparte,
 - Sin la clave opcional, el enlace BLE no va cifrado: cualquiera cerca podría leer o borrar registros. Para activarla, ver [comun](../comun/README.md).
 - Los golpes de menos de unos milisegundos pueden quedar atenuados por el filtro del sensor.
 
-## Por comprobar en placa
+## Comprobaciones en placa
 
-- [ ] Las tres medidas, y la calibración de la tapa.
-- [ ] Un golpe se registra con un valor razonable.
-- [ ] Los eventos se conservan al cortar la energía y salen en orden.
-- [ ] Un gateway (o una aplicación BLE) lee, confirma y pone la hora.
+- [x] Las tres medidas, y la calibración de la tapa.
+- [x] Un golpe se registra con un valor razonable.
+- [x] Los eventos se conservan al cortar la energía.
+- [x] Un gateway lee, confirma y pone la hora.

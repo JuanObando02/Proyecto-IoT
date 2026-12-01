@@ -136,10 +136,10 @@ Una **sesión** (en la web, «monitoreo») asocia un pedido, una nevera y un nod
 |---|---|---|
 | CU-01 Registrar neveras | Web: Nodos y neveras | Pruebas y recorrido en navegador |
 | CU-02 Iniciar monitoreo | Web: Envíos | Pruebas y recorrido en navegador |
-| CU-03 Monitorear temperatura | Nodo, cada 30 s | Con simulador; falta placa |
+| CU-03 Monitorear temperatura | Nodo, cada 30 s | Probado en placa |
 | CU-04 Temperatura fuera de rango | Backend (fuera del rango vigente; de fábrica, 2 a 8 °C) | Pruebas |
-| CU-05 Aperturas | Nodo (HC-SR04) | Lógica probada; falta placa |
-| CU-06 Golpes e impactos | Nodo (MPU6050, desde 5 g) | Lógica probada; falta placa |
+| CU-05 Aperturas | Nodo (HC-SR04) | Probado en placa |
+| CU-06 Golpes e impactos | Nodo (MPU6050, desde 5 g) | Probado en placa |
 | CU-07 Alertas | Web: Resumen y Alertas; correo al cliente | Con simulador; correo con pruebas automáticas |
 | CU-08 Estado de las neveras | Web: Resumen y detalle | Con simulador |
 | CU-09 Historial | Web: Historial y CSV | Pruebas y navegador |

@@ -16,7 +16,7 @@ RUN npm ci -w @iot/compartido -w @iot/backend -w @iot/web --include-workspace-ro
 COPY tsconfig.base.json ./
 COPY compartido compartido
 COPY dashboard dashboard
-# Nombre visible en la web; vacío, el provisional.
+# Nombre visible en la web; vacío, FríoTrack.
 ARG VITE_NOMBRE_APP
 RUN npm run generar -w @iot/backend && npx tsc -b dashboard/backend && npm run build -w @iot/web
 

@@ -1,6 +1,6 @@
 # Plan del proyecto
 
-Sistema IoT para supervisar temperatura, aperturas e impactos de neveras de reactivos de diagnóstico durante el transporte terrestre. «FríoTrack» es un nombre provisional.
+Sistema IoT para supervisar temperatura, aperturas e impactos de neveras de reactivos de diagnóstico durante el transporte terrestre. La aplicación se llama **FríoTrack**.
 
 El seguimiento se hace con los [issues del repositorio](https://github.com/JuanObando02/Proyecto-IoT/issues). Este documento recoge las decisiones; el estado de cada tarea vive en su issue. Para el informe y la presentación: [INFORME.md](INFORME.md).
 
@@ -137,7 +137,7 @@ Dos sesiones no pueden solaparse sobre el mismo nodo ni la misma nevera (restric
 | 6. Firmware | #19 nodo · #20 gateway: red · #21 gateway: BLE y cola |
 | 7. Pruebas y documentación | #22 pruebas físicas · #23 documentación final |
 | 8. Extras | #24 emparejamiento BLE · #25 correo con Resend |
-| Pendiente | #26 nombre y dominios |
+| 9. Nombre | #26 nombre y dominios |
 
 ## 8. Flujo de trabajo
 
@@ -156,11 +156,11 @@ feat/<issue>-<tema> ──PR, squash──► develop ──PR, merge──► m
 | Punto | Estado | Issue |
 |---|---|---|
 | Entrada TCP 8883 en el Traefik de Coolify | Verificada en producción | #5 |
-| El ESP32 debe enviar SNI y validar la cadena de Let's Encrypt | Programado; **sin probar en placa** | #20 |
-| Memoria del gateway con WiFi, TLS y Bluetooth a la vez | **Sin probar en placa** | #20, #21 |
+| El ESP32 debe enviar SNI y validar la cadena de Let's Encrypt | Comprobado en placa el 30 de noviembre | #20 |
+| Memoria del gateway con WiFi, TLS y Bluetooth a la vez | Unos 55 KB libres (mínimo 41 KB) en minutos; falta la prueba de 12 horas | #20, #21 |
 | El prototipo ordenaba mal la cola entre reinicios | Resuelto: cola por segmentos numerados, probada en el computador | #19 |
 | Política de cola llena | Aplicada la propuesta; **por confirmar** | #19, #21 |
-| El emparejamiento BLE puede dar problemas | Programado y desactivado; si no es estable queda como limitación | #24 |
-| Umbrales de apertura e impacto | **Por calibrar** con el montaje | #22 |
-| Prueba de los correos con la clave real | Comprobar tras definir `RESEND_API_KEY` | #25 |
-| Nombre definitivo de la aplicación | Provisional: FríoTrack | #26 |
+| El emparejamiento BLE puede dar problemas | Programado y desactivado; no se probó en placa y queda como limitación | #24 |
+| Umbrales de apertura e impacto | Calibrados con el montaje: 20 y 15 cm, y 5 g | #22 |
+| Prueba de los correos con la clave real | Comprobada en producción | #25 |
+| Nombre definitivo de la aplicación | FríoTrack | #26 |
