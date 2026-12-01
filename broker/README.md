@@ -9,6 +9,42 @@ Aedes en TypeScript. El contrato está en [PROTOCOLO.md](../docs/PROTOCOLO.md).
 
 Cada conexión de un gateway se confirma con el backend. Si el backend no responde, el broker rechaza la conexión y el gateway reintenta. Los mensajes retenidos viven en memoria y se pierden al reiniciar; el backend vuelve a publicar la configuración al reconectarse.
 
+## Arquitectura del código
+
+```mermaid
+flowchart TD
+  GW(["Gateways · MQTT :1883"])
+  PL(["Backend · MQTT :1884"])
+  IDX["index.ts<br/>arranque y apagado"]
+  CFG["config.ts<br/>variables de entorno"]
+  BRO["broker.ts<br/>servidor Aedes y sus dos entradas"]
+  LIM["limite.ts<br/>corta paquetes demasiado grandes"]
+  IDE["identidad.ts<br/>quién es y si su clave es correcta"]
+  PER["permisos.ts<br/>qué publica, escucha y recibe cada uno"]
+  VER["backend.ts<br/>pregunta si el gateway está aprobado"]
+  API(["Backend · HTTP :3001"])
+  COM["@iot/compartido<br/>temas y formatos"]
+
+  GW --> BRO
+  PL --> BRO
+  IDX --> CFG
+  IDX --> VER
+  IDX --> BRO
+  BRO --> LIM
+  BRO --> IDE
+  BRO --> PER
+  IDE --> VER
+  VER --> API
+  BRO -.-> COM
+  IDE -.-> COM
+  PER -.-> COM
+  VER -.-> COM
+```
+
+**Una conexión:** `limite.ts` vigila el tamaño → `identidad.ts` autentica (para un gateway, consulta al backend) → `permisos.ts` decide cada publicación, suscripción y entrega.
+
+Una flecha continua indica que un módulo usa a otro; una punteada, un aviso o una dependencia compartida.
+
 ## Qué hace cumplir
 
 | Quién | Puede publicar | Puede suscribirse |

@@ -12,6 +12,42 @@ Lo que comparten el nodo y el gateway. Los proyectos lo incluyen con `symlink://
 | [mensajes.h](src/mensajes.h) | MAC y mensaje de estado del gateway |
 | [entrega.h](src/entrega.h) | Qué hacer con cada registro BLE, el mensaje de evento y el turno de envío |
 
+## Arquitectura del código
+
+```mermaid
+flowchart TD
+  NOD(["nodo"])
+  GAT(["gateway"])
+  PRO["protocolo.h<br/>registro BLE y reglas"]
+  DET["deteccion.h<br/>tapa, golpes, fallos y reloj"]
+  MEN["mensajes.h<br/>MAC y estado"]
+  ENT["entrega.h<br/>qué hacer con cada registro"]
+  PRI["cola_prioridad.h<br/>alertas aparte"]
+  COL["cola.h · cola.cpp<br/>cola persistente"]
+  ALM["almacen.h<br/>interfaz de la memoria"]
+  LFS["almacen_littlefs.h<br/>flash real"]
+  SEG["seguridad_ble.h<br/>clave opcional"]
+
+  NOD --> DET
+  NOD --> PRI
+  NOD --> LFS
+  NOD --> SEG
+  GAT --> ENT
+  GAT --> PRI
+  GAT --> LFS
+  GAT --> SEG
+  DET --> PRO
+  MEN --> PRO
+  ENT --> DET
+  ENT --> MEN
+  ENT --> PRO
+  PRI --> COL
+  COL --> ALM
+  LFS --> ALM
+```
+
+La lógica no depende de Arduino: las pruebas del computador sustituyen `almacen_littlefs.h` por una memoria simulada. Una flecha continua indica que un módulo usa a otro; una punteada, un aviso o una dependencia compartida.
+
 ## Cifrar el enlace Bluetooth (opcional)
 
 > **Sin probar en placa.** Por eso viene desactivado: activarlo cuando lo básico ya funcione.

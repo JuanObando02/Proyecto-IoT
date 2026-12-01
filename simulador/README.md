@@ -2,6 +2,31 @@
 
 Un gateway sin placa que cumple [el protocolo](../docs/PROTOCOLO.md): se registra, espera la aprobación, se conecta por MQTT, recibe su lista de nodos, publica su estado y entrega eventos de uno en uno hasta que la aplicación responde.
 
+## Arquitectura del código
+
+```mermaid
+flowchart TD
+  IDX["index.ts<br/>opciones, identidad y bucle principal"]
+  DEM["demo.ts<br/>crea datos de demostración"]
+  GAT["gateway.ts<br/>registro, MQTT y entrega"]
+  SEN["sensores.ts<br/>inventa lecturas"]
+  API(["Backend · API web"])
+  BRO(["Broker MQTT"])
+  COM["@iot/compartido<br/>contrato"]
+
+  IDX --> DEM
+  IDX --> GAT
+  IDX --> SEN
+  SEN -. "tipo de medida" .-> GAT
+  DEM -->|"como operador"| API
+  GAT -->|"registro"| API
+  GAT -->|"eventos y estado"| BRO
+  GAT -.-> COM
+  SEN -.-> COM
+```
+
+Una flecha continua indica que un módulo usa a otro; una punteada, un aviso o una dependencia compartida.
+
 ## Todo en local
 
 Desde la raíz, con Docker en marcha:
