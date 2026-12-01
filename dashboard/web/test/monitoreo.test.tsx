@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { AVISO_RECIENTE_S } from "@iot/compartido";
 import { App } from "../src/App";
 import { evento, monitoreo, resumen } from "./ejemplos";
 import { CLIENTE, enVivoFalso, OPERADOR, type Rutas, rutasDeSesion, servidorFalso } from "./falso";
@@ -210,6 +211,58 @@ describe("un monitoreo", () => {
     "GET /api/eventos": () => [200, { eventos, siguiente: null }],
   });
 
+  const conImpacto = (haceSegundos: number, fin: string | null = null): Rutas => ({
+    ...rutas(),
+    "GET /api/monitoreos/7/resumen": () => [
+      200,
+      resumen({
+        monitoreo: { fin },
+        ultimoImpacto: {
+          valor: 7.2,
+          saturado: false,
+          medidoEn: new Date(Date.now() - haceSegundos * 1000).toISOString(),
+        },
+      }),
+    ],
+  });
+
+  test("un impacto reciente sale en rojo junto a la temperatura", async () => {
+    abrir("/monitoreos/7", conImpacto(40));
+    expect((await screen.findByRole("alert")).textContent).toContain("Impacto de 7,2 g");
+  });
+
+  test.each([
+    ["uno de hace rato", conImpacto(AVISO_RECIENTE_S + 30)],
+    ["en un monitoreo terminado", conImpacto(40, new Date().toISOString())],
+  ])("no destaca %s", async (_nombre, deEste) => {
+    abrir("/monitoreos/7", deEste);
+    await screen.findByRole("img", { name: /Temperatura/ });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  const conApertura = (haceSegundos: number): Rutas => ({
+    ...rutas(),
+    "GET /api/monitoreos/7/resumen": () => [
+      200,
+      resumen({
+        ultimaApertura: {
+          medidoEn: new Date(Date.now() - haceSegundos * 1000).toISOString(),
+        },
+      }),
+    ],
+  });
+
+  test("una apertura reciente sale en rojo junto a la temperatura", async () => {
+    abrir("/monitoreos/7", conApertura(40));
+    expect((await screen.findByRole("alert")).textContent).toContain("Se abrió la nevera");
+  });
+
+  test("no destaca una apertura de hace rato", async () => {
+    abrir("/monitoreos/7", conApertura(AVISO_RECIENTE_S + 30));
+    await screen.findByRole("img", { name: /Temperatura/ });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   test("ficha, gráfica, periodo y descarga", async () => {
     const falso = abrir("/monitoreos/7", rutas());
     const grafica = await screen.findByRole("img", { name: /Temperatura: 2 lecturas/ });
@@ -235,6 +288,60 @@ describe("un monitoreo", () => {
     await screen.findByRole("img", { name: /Temperatura: 2 lecturas/ });
     const ultima = pedidas(falso, "/api/eventos?monitoreoId=7&tipo=temperatura").at(-1)?.ruta;
     expect(ultima).not.toContain("desde=");
+  });
+
+  const filas = () => screen.getAllByRole("row").slice(1);
+  /** Dos páginas: la segunda se pide con el cursor de la primera. */
+  const dosPaginas = (): Rutas => ({
+    ...rutas(),
+    "GET /api/eventos": ({ ruta }) => [
+      200,
+      ruta.includes("cursor=")
+        ? { eventos: [evento({ id: "viejo", valor: 3.3 })], siguiente: null }
+        : { eventos: [evento({ id: "a" }), evento({ id: "b" })], siguiente: "123_b" },
+    ],
+  });
+  const tabla = (falso: ReturnType<typeof abrir>) =>
+    pedidas(falso, "/api/eventos?").filter((l) => /limite=10(&|$)/.test(l.ruta));
+
+  test("los eventos van por páginas", async () => {
+    const falso = abrir("/monitoreos/7", dosPaginas());
+    await screen.findByRole("table");
+    expect(filas()).toHaveLength(2);
+    expect(tabla(falso)[0]?.ruta).toBe("/api/eventos?monitoreoId=7&limite=10");
+    const boton = (name: RegExp) => screen.getByRole("button", { name }) as HTMLButtonElement;
+    expect(boton(/Más recientes/).disabled).toBe(true);
+
+    fireEvent.click(boton(/Más antiguos/));
+    await screen.findByText("Página 2");
+    await screen.findByRole("table");
+    // La página sustituye a la anterior: la tabla no crece.
+    expect(filas()).toHaveLength(1);
+    expect(tabla(falso).at(-1)?.ruta).toContain("cursor=123_b");
+    expect(boton(/Más antiguos/).disabled).toBe(true);
+
+    fireEvent.click(boton(/Más recientes/));
+    await screen.findByText("Página 1");
+    await screen.findByRole("table");
+    expect(filas()).toHaveLength(2);
+  });
+
+  test("filtrar vuelve a la primera página y vale también para el CSV", async () => {
+    const falso = abrir("/monitoreos/7", dosPaginas());
+    await screen.findByRole("table");
+    fireEvent.click(screen.getByRole("button", { name: /Más antiguos/ }));
+    await screen.findByText("Página 2");
+
+    fireEvent.click(screen.getByRole("button", { name: "Impactos" }));
+    await screen.findByText("Página 1");
+    expect(tabla(falso).at(-1)?.ruta).toBe("/api/eventos?monitoreoId=7&tipo=impacto&limite=10");
+    expect(screen.getByRole("link", { name: "Descargar CSV" }).getAttribute("href")).toBe(
+      "/api/eventos/csv?monitoreoId=7&tipo=impacto",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Alertas", pressed: false }));
+    await screen.findByRole("table");
+    expect(tabla(falso).at(-1)?.ruta).toBe("/api/eventos?monitoreoId=7&alertas=1&limite=10");
   });
 
   test("sin lecturas no dibuja la gráfica", async () => {
