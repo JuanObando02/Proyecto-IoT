@@ -184,6 +184,15 @@ textarea {
   margin-bottom: 10px;
 }
 
+/* El logo trae su propio fondo claro: se muestra sobre una pieza de ese color. */
+.acceso .logo {
+  align-self: center;
+  max-width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: #f9f9fa;
+}
+
 /* --- Marco --- */
 
 .marco {
@@ -231,18 +240,8 @@ textarea {
 }
 
 .marca-logo {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
   border-radius: 12px;
-  background: #0b8586;
-  color: #fff;
-}
-
-.marca-logo .icono {
-  width: 24px;
-  height: 24px;
+  background: #f9f9fa;
 }
 
 .boton-menu {
@@ -677,6 +676,20 @@ tbody tr:last-child td {
 }
 
 .mas {
+  margin-top: 12px;
+}
+
+.filtro-eventos {
+  margin-bottom: 12px;
+}
+
+.paginas {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   margin-top: 12px;
 }
 

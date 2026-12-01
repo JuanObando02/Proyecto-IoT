@@ -3,6 +3,9 @@ import { type FormEvent, useState } from "react";
 import { api } from "../api";
 import { Marca } from "../componentes/Marca";
 
+/** El nombre que trae dibujado el logo. */
+const NOMBRE_DEL_LOGO = "FríoTrack";
+
 interface Props {
   nombre: string;
   alEntrar: (usuario: VistaSesion) => void;
@@ -28,7 +31,11 @@ export function Acceso({ nombre, alEntrar }: Props) {
   return (
     <main className="acceso">
       <form className="tarjeta" onSubmit={entrar}>
-        <Marca nombre={nombre} />
+        {nombre === NOMBRE_DEL_LOGO ? (
+          <img className="logo" src="/logo.png" alt={nombre} width={220} height={220} />
+        ) : (
+          <Marca nombre={nombre} />
+        )}
         <h1>Iniciar sesión</h1>
         <p className="suave">Monitoreo de la cadena de frío durante el transporte.</p>
         <label>

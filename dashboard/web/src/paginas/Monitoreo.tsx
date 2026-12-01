@@ -13,7 +13,7 @@ import { Icono } from "../componentes/Icono";
 import { Pagina } from "../componentes/Pagina";
 import { Pastilla } from "../componentes/Pastilla";
 import { TablaEventos } from "../componentes/TablaEventos";
-import { consultaDe, useConsulta, useEventos } from "../datos";
+import { consultaDe, cumple, type Filtro, useConsulta } from "../datos";
 import type { Aviso } from "../enVivo";
 import { situacionDe, SITUACIONES } from "../estado";
 import { fechaHora, grados, hace, valorDe } from "../formato";
@@ -96,28 +96,89 @@ function Temperatura({ id, abierto }: { id: number; abierto: boolean }) {
   );
 }
 
+const POR_PAGINA = 10;
+
+const FILTROS: { nombre: string; filtro: Filtro }[] = [
+  { nombre: "Todos", filtro: {} },
+  { nombre: "Alertas", filtro: { alertas: "1" } },
+  { nombre: "Temperatura", filtro: { tipo: "temperatura" } },
+  { nombre: "Aperturas", filtro: { tipo: "apertura" } },
+  { nombre: "Impactos", filtro: { tipo: "impacto" } },
+  { nombre: "Errores", filtro: { tipo: "error_sensor" } },
+];
+
 function Eventos({ id }: { id: number }) {
-  const { eventos, siguiente, cargando, error, cargarMas } = useEventos({ monitoreoId: id }, 15);
+  const [elegido, setElegido] = useState(0);
+  /** El cursor de cada página por la que se ha avanzado; la primera no tiene. */
+  const [cursores, setCursores] = useState<string[]>([]);
+  const cursor = cursores.at(-1);
+  const filtro: Filtro = { monitoreoId: id, ...FILTROS[elegido]!.filtro };
+  const consulta = consultaDe(filtro, { limite: POR_PAGINA, ...(cursor && { cursor }) });
+
+  const { datos, error } = useConsulta(
+    `eventos${consulta}`,
+    () => api<PaginaEventos>(`/api/eventos${consulta}`),
+    {
+      // Lo nuevo entra por la primera página; las demás no se mueven.
+      alAvisar: (a) =>
+        a.nombre === "listo" || (!cursor && a.nombre === "evento" && cumple(a.datos, filtro)),
+    },
+  );
+  const siguiente = datos?.siguiente;
+
+  function filtrar(indice: number) {
+    setElegido(indice);
+    setCursores([]);
+  }
+
   return (
     <section>
       <div className="fila titulo-seccion">
         <h2>Eventos</h2>
-        <a className="boton" href={`/api/eventos/csv?monitoreoId=${id}`} download>
+        <a className="boton" href={`/api/eventos/csv${consultaDe(filtro)}`} download>
           Descargar CSV
         </a>
       </div>
+      <div className="periodos filtro-eventos" role="group" aria-label="Filtrar eventos">
+        {FILTROS.map((f, i) => (
+          <button
+            key={f.nombre}
+            className="boton"
+            aria-pressed={elegido === i}
+            onClick={() => filtrar(i)}
+          >
+            {f.nombre}
+          </button>
+        ))}
+      </div>
       {error && <Cargando error={error} />}
-      {cargando ? (
-        <Cargando />
-      ) : eventos.length === 0 ? (
-        <p className="tarjeta vacio">Todavía no ha llegado ningún evento.</p>
+      {!datos ? (
+        !error && <Cargando />
+      ) : datos.eventos.length === 0 ? (
+        <p className="tarjeta vacio">
+          {elegido ? "No hay eventos con este filtro." : "Todavía no ha llegado ningún evento."}
+        </p>
       ) : (
-        <TablaEventos eventos={eventos} conEnvio={false} />
+        <TablaEventos eventos={datos.eventos} conEnvio={false} />
       )}
-      {siguiente && (
-        <button className="boton mas" onClick={() => void cargarMas()}>
-          Cargar más
-        </button>
+      {(cursor || siguiente) && (
+        <nav className="paginas" aria-label="Páginas de eventos">
+          <button
+            className="boton"
+            disabled={!cursor}
+            onClick={() => setCursores(cursores.slice(0, -1))}
+          >
+            ← Más recientes
+          </button>
+          <span className="suave">Página {cursores.length + 1}</span>
+          <button
+            className="boton"
+            disabled={!siguiente}
+            onClick={() => siguiente && setCursores([...cursores, siguiente])}
+          >
+            Más antiguos →
+          </button>
+        </nav>
       )}
     </section>
   );

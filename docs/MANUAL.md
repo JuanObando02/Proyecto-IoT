@@ -40,7 +40,8 @@ El operador ve además si el gateway del vehículo está en línea.
 - **Gráfica:** la franja verde es el rango vigente (de fábrica, 2 a 8 °C); los puntos rojos, lecturas fuera de rango. Al pasar el cursor (o con las flechas del teclado) se ve cada lectura. La línea se corta donde faltan datos.
 - **Impacto o apertura recientes:** junto a la temperatura sale una nota en rojo durante 5 minutos desde que ocurrió (solo en monitoreos abiertos). El nodo avisa cuando la nevera **se abre**, no cuando se cierra.
 - **Periodo:** 1 hora, 6 horas, 24 horas o todo.
-- **Descargar CSV:** abre en Excel con la configuración de Colombia.
+- **Eventos:** de 10 en 10, del más reciente al más antiguo, con **Más recientes** y **Más antiguos**. Se filtran por Todos, Alertas, Temperatura, Aperturas, Impactos o Errores.
+- **Descargar CSV:** abre en Excel con la configuración de Colombia; el de los eventos respeta el filtro elegido.
 
 ### Alertas e historial
 
