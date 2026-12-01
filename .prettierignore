@@ -4,5 +4,7 @@ coverage
 package-lock.json
 generado
 *.md
+# Generados por docs/wokwi/generar.mjs.
+docs/wokwi/*.diagram.json
 # Mensajes tal como los genera el firmware, en una línea.
 firmware/pruebas/unitarias/ejemplos

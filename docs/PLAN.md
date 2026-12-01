@@ -2,7 +2,7 @@
 
 Sistema IoT para supervisar temperatura, aperturas e impactos de neveras de reactivos de diagnóstico durante el transporte terrestre. «FríoTrack» es un nombre provisional.
 
-El seguimiento se hace con los [issues del repositorio](https://github.com/JuanObando02/Proyecto-IoT/issues). Este documento recoge las decisiones; el estado de cada tarea vive en su issue.
+El seguimiento se hace con los [issues del repositorio](https://github.com/JuanObando02/Proyecto-IoT/issues). Este documento recoge las decisiones; el estado de cada tarea vive en su issue. Para el informe y la presentación: [INFORME.md](INFORME.md).
 
 ## 1. Fuentes
 
@@ -26,9 +26,9 @@ Los repositorios anteriores no se modifican; solo se copia código.
 
 | Tema | Valor |
 |---|---|
-| Temperatura | DHT22, una lectura cada 120 s, rango 2 a 8 °C (alerta si es menor que 2 o mayor que 8) |
-| Impacto | MPU6050 en ±16 g, alerta desde 3 g |
-| Apertura | HC-SR04, se registra cada apertura; umbrales por calibrar (punto de partida: abre en 15 cm, cierra en 10 cm) |
+| Temperatura | DHT22, una lectura cada 30 s (antes 120 s; cambiado para la exposición), rango de fábrica 2 a 8 °C (alerta fuera del rango vigente) |
+| Impacto | MPU6050 en ±16 g, alerta desde 5 g (antes 3 g; ajustado en las pruebas con la caja) |
+| Apertura | HC-SR04, se registra cada apertura; abre en 20 cm y cierra en 15 cm (calibrado en la caja de prueba) |
 | Hora | RTC DS3231 en el gateway, sincronizado por NTP |
 | Sin conexión | Los registros se guardan en flash y se envían al volver la señal |
 | Usuarios | Operador (todo) y cliente (solo sus envíos) |
@@ -46,13 +46,15 @@ Casos de uso: registrar neveras, iniciar y finalizar monitoreo, medir temperatur
 │ ESP32  │          │  ESP32    │                  │         │   │ broker :1884 (plataforma)  │
 └────────┘          │  + DS3231 │──HTTPS registro─►│  :443   │──►│ dashboard :3000 (web, API) │
  DHT22              └───────────┘                  └─────────┘   │ dashboard :3001 (interno)  │
- MPU6050                                                         │ postgres                   │
- HC-SR04                                                         └────────────────────────────┘
+ MPU6050                                                         │ postgres · respaldo        │
+ HC-SR04                                                         └──────────────┬─────────────┘
+                                                                                └──► Resend (correo)
 ```
 
 - Internet solo llega a Traefik: 443 (web y registro) y 8883 (MQTT).
 - Los puertos 1884, 3001 y el de PostgreSQL no se publican.
 - El dashboard se conecta al broker por la red interna (`:1884`). La dirección va en `MQTT_URL`, así que separar los servidores es un cambio de configuración (más una entrada TLS para la plataforma).
+- Detalle y diagramas: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 4. Decisiones
 
@@ -67,10 +69,14 @@ Casos de uso: registrar neveras, iniciar y finalizar monitoreo, medir temperatur
 | Monitoreo | Usuario `monitor` de solo lectura para MQTT Explorer; solo existe si se define su clave |
 | Entrega | El backend responde `guardado` o `rechazado`; los rechazados se conservan y se ven en la web |
 | Alta de nodos | Manual en la web; la lista llega al gateway por configuración retenida |
-| BLE | Sin cifrar al principio; emparejamiento con clave al final |
-| Despliegue | Un Docker Compose con broker, dashboard y PostgreSQL; un Dockerfile en `broker/` y otro en `dashboard/` |
+| BLE | Cifrado opcional con clave de 6 dígitos, elegido al compilar; desactivado hasta probarlo en placa |
+| Despliegue | Un Docker Compose con broker, dashboard, PostgreSQL y respaldos; un Dockerfile en `broker/` y otro en `dashboard/`. Coolify despliega `main` |
+| Dominios | Web `iot-dashboard.juanobando.dev`; MQTT `mqtt.juanobando.dev`; remitente `friotrack@juanobando.dev` |
+| Estado en línea | Un gateway está en línea si no anunció su caída y dio noticias en los últimos 3 minutos |
+| CSV | Separado por `;`, coma decimal y hora de Colombia, para abrirlo en Excel |
+| Cola llena (por confirmar) | Se descarta lo más viejo; las alertas van aparte y las lecturas normales no las desplazan |
 | Alertas externas | Visuales en la web y correo con Resend al cliente: el primero de cada tipo en cada monitoreo |
-| Rangos y umbrales | Fijos |
+| Rangos y umbrales | Rango de temperatura general, que el operador cambia en la web (antes fijo); impacto fijo en el firmware |
 
 ## 5. Contrato (resumen)
 
@@ -90,7 +96,7 @@ La versión completa y vigente está en [PROTOCOLO.md](PROTOCOLO.md). Lo que sig
 | `iot/v1/gateways/<mac>/eventos` | gateway → backend | No | Un evento por mensaje |
 | `iot/v1/gateways/<mac>/respuesta` | backend → gateway | No | `{id, resultado, motivo?}` |
 | `iot/v1/gateways/<mac>/config` | backend → gateway | Sí | Nodos asignados |
-| `iot/v1/gateways/<mac>/estado` | gateway → backend | Sí | Salud del gateway; *last will* `{"en_linea":false}` |
+| `iot/v1/gateways/<mac>/estado` | gateway → backend | Sí | Salud del gateway; *last will* `{"v":1,"enLinea":false}` |
 
 El prefijo `iot` es neutro porque el nombre del producto está pendiente. Además hay un tema interno para que el backend ordene al broker desconectar un gateway.
 
@@ -115,7 +121,7 @@ El prefijo `iot` es neutro porque el nombre del producto está pendiente. Ademá
 
 ## 6. Modelo de datos
 
-`Usuario` (rol, activo) · `Gateway` (MAC, vehículo, claves, estado) · `Nodo` (MAC BLE, código, gateway) · `Nevera` · `Pedido` (cliente, origen, destino) · `Sesion` (pedido, nevera, nodo, inicio, fin) · `Evento` · `MensajeRechazado`.
+`Usuario` (rol, activo, correo) · `Gateway` (MAC, vehículo, claves, estado) · `Nodo` (MAC BLE, código, gateway) · `Nevera` · `Pedido` (cliente, origen, destino) · `Sesion` (pedido, nevera, nodo, inicio, fin) · `Evento` · `MensajeRechazado` · `AvisoCorreo` (monitoreo y tipo ya avisados).
 
 Dos sesiones no pueden solaparse sobre el mismo nodo ni la misma nevera (restricción de exclusión de PostgreSQL, agregada con SQL en la migración).
 
@@ -147,12 +153,14 @@ feat/<issue>-<tema> ──PR, squash──► develop ──PR, merge──► m
 
 ## 9. Riesgos y puntos abiertos
 
-| Riesgo o punto | Dónde se resuelve |
-|---|---|
-| Entrada TCP 8883 en el Traefik de Coolify: verificada en el servidor. MQTT Explorer en producción quedó sin probar. | #5 (cerrado) |
-| El cliente MQTT del ESP32 debe enviar SNI y validar la cadena de Let's Encrypt. Sin probar en placa. | #20 |
-| Memoria del gateway con BLE y TLS a la vez. | #20, #21 |
-| El prototipo ordena mal la cola entre reinicios (identificador aleatorio de arranque). | #19, #21 |
-| Cola llena: el nodo descarta lo más viejo y guarda las alertas en una cola aparte, que las lecturas normales no desplazan. **Aplicado como propuesta; por confirmar.** | #19, #21 |
-| El emparejamiento BLE puede dar problemas; si no funciona, queda como limitación documentada. | #24 |
-| Nombre de la aplicación y dominios pendientes de registro; todo va en variables de entorno. | #26 |
+| Punto | Estado | Issue |
+|---|---|---|
+| Entrada TCP 8883 en el Traefik de Coolify | Verificada en producción | #5 |
+| El ESP32 debe enviar SNI y validar la cadena de Let's Encrypt | Programado; **sin probar en placa** | #20 |
+| Memoria del gateway con WiFi, TLS y Bluetooth a la vez | **Sin probar en placa** | #20, #21 |
+| El prototipo ordenaba mal la cola entre reinicios | Resuelto: cola por segmentos numerados, probada en el computador | #19 |
+| Política de cola llena | Aplicada la propuesta; **por confirmar** | #19, #21 |
+| El emparejamiento BLE puede dar problemas | Programado y desactivado; si no es estable queda como limitación | #24 |
+| Umbrales de apertura e impacto | **Por calibrar** con el montaje | #22 |
+| Prueba de los correos con la clave real | Comprobar tras definir `RESEND_API_KEY` | #25 |
+| Nombre definitivo de la aplicación | Provisional: FríoTrack | #26 |

@@ -8,7 +8,7 @@ export const MAC_GATEWAY = "AA:BB:CC:00:00:01";
 
 export const vaciar = (bd: BaseDeDatos) =>
   bd.$executeRawUnsafe(
-    "TRUNCATE mensajes_rechazados, eventos, sesiones, pedidos, usuarios, nodos, neveras, gateways RESTART IDENTITY CASCADE",
+    "TRUNCATE mensajes_rechazados, eventos, sesiones, pedidos, usuarios, nodos, neveras, gateways, ajustes RESTART IDENTITY CASCADE",
   );
 
 type Api = Awaited<ReturnType<typeof levantar>>;

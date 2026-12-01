@@ -1,8 +1,17 @@
 # Dashboard
 
-`backend/`: suscriptor MQTT, API y base de datos. `web/`: React con Vite.
+El suscriptor MQTT, la API, la base de datos y la web. Se despliega como un solo servicio ([deploy/](../deploy/README.md)).
 
-Hecho: gateways, usuarios, envíos, ingesta, configuración remota, consultas y actualización en vivo. La web está completa. Despliegue: [deploy/](../deploy/README.md). Ver [el plan](../docs/PLAN.md).
+| Carpeta | Contenido |
+|---|---|
+| `backend/src/mqtt` | Conexión con el broker, configuración y desconexiones |
+| `backend/src/ingesta` | Eventos y estados que llegan |
+| `backend/src/gateways`, `usuarios`, `envios` | Gestión |
+| `backend/src/consultas`, `envivo` | Historial, estado actual, CSV y avisos en vivo |
+| `backend/src/correo` | Avisos por correo |
+| `backend/src/http` | Rutas, sesión y entrega de la web |
+| `backend/prisma` | Modelo y migraciones |
+| `web/src/paginas` | Una pantalla por archivo |
 
 ## Servicios del backend
 
@@ -78,7 +87,7 @@ Con `RESEND_API_KEY` definida, al aparecer una alerta en un monitoreo se envía 
 |---|---|
 | `POST /api/gateways/registro`, `GET /api/salud` | Sin sesión |
 | `POST`, `GET` y `DELETE /api/sesion` | Cualquiera, para entrar, consultar y salir |
-| `/api/gateways`, `/api/usuarios`, `/api/nodos`, `/api/neveras` | Solo el operador |
+| `/api/gateways`, `/api/usuarios`, `/api/nodos`, `/api/neveras`, `/api/rechazados` | Solo el operador |
 | `GET /api/pedidos`, `GET /api/monitoreos`, `/api/resumen`, `/api/eventos`, `/api/en-vivo` | Operador (todo) y cliente (solo lo suyo) |
 | Crear o cambiar pedidos y monitoreos | Solo el operador |
 
@@ -110,17 +119,17 @@ npm run local                 # todo en marcha, web en http://127.0.0.1:3000
 npm run dev -w @iot/web       # recarga al editar, en :5173; usa el backend del :3000
 ```
 
-El nombre de la aplicación se cambia con `VITE_NOMBRE_APP` al compilar.
+El nombre de la aplicación se cambia con `VITE_NOMBRE_APP` al compilar (en el despliegue, `NOMBRE_APP`).
 
 | Pantalla | Contenido |
 |---|---|
 | Resumen | Indicadores, estado de cada nevera en transporte y alertas recientes |
-| Monitoreo (al abrir una nevera) | Última lectura, gráfica con la banda de 2 a 8 °C, eventos y CSV |
+| Monitoreo (al abrir una nevera) | Última lectura, gráfica con la banda del rango vigente, eventos y CSV |
 | Alertas e historial | Listas filtrables por monitoreo, tipo y fechas, con descarga en CSV |
 | Gateways (operador) | Aprobar con la huella, cambios de clave, estado en línea, desactivar |
 | Envíos (operador) | Pedidos, iniciar y finalizar monitoreos |
 | Nodos y neveras (operador) | Alta, edición, asignación a gateway |
-| Clientes (operador) | Cuentas, contraseñas, desactivar |
+| Clientes (operador) | Cuentas, contraseñas, correo para alertas, desactivar |
 | Sin procesar (operador) | Mensajes rechazados con motivo y contenido, y eventos sin monitoreo |
 
 Las pantallas se actualizan solas con los avisos en vivo y, además, cada minuto. La gráfica parte la línea donde faltan lecturas.

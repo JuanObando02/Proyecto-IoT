@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
 import { LARGO_MINIMO_CLAVE, type VistaGateway, type VistaNodo } from "@iot/compartido";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { App } from "../src/App";
 import { generarClave } from "../src/paginas/Clientes";
 import { evento, monitoreo } from "./ejemplos";
-import { enVivoFalso, OPERADOR, type Rutas, rutasDeSesion, servidorFalso } from "./falso";
+import {
+  enVivoFalso,
+  FuenteFalsa,
+  OPERADOR,
+  type Rutas,
+  rutasDeSesion,
+  servidorFalso,
+} from "./falso";
 
 let confirmar = true;
 let preguntas: string[] = [];
@@ -478,5 +485,41 @@ describe("sin procesar", () => {
     fireEvent.click(uno.getByRole("link", { name: "Registrar o revisar ese nodo" }));
     await screen.findByRole("form", { name: "Registrar nodo" });
     expect(valorDe(formulario("Registrar nodo"), "MAC Bluetooth")).toBe("AA:BB:CC:00:00:99");
+  });
+});
+
+describe("ajustes", () => {
+  test("el operador cambia el rango y el menú lo refleja", async () => {
+    let rango = { minimo: 2, maximo: 8 };
+    const falso = abrir("/ajustes", {
+      "GET /api/rango": () => [200, rango],
+      "PATCH /api/rango": ({ cuerpo }) => [200, (rango = cuerpo as typeof rango)],
+    });
+    await screen.findByRole("form", { name: "Rango de temperatura" });
+    const zona = () => formulario("Rango de temperatura");
+    expect(valorDe(zona(), "Máximo (°C)")).toBe("8");
+
+    escribir(zona(), "Mínimo (°C)", "15");
+    escribir(zona(), "Máximo (°C)", "31.5");
+    pulsar(zona(), "Guardar rango");
+    expect(await screen.findByText("Guardado: 15 a 31,5 °C.")).toBeTruthy();
+    // El servidor avisa a todas las sesiones abiertas, y el menú vuelve a leerlo.
+    await act(async () => FuenteFalsa.actual().emitir("rango", rango));
+    expect(await screen.findByText("15 a 31,5 °C")).toBeTruthy();
+    expect(cambios(falso).map((l) => [l.metodo, l.ruta, l.cuerpo])).toEqual([
+      ["PATCH", "/api/rango", { minimo: 15, maximo: 31.5 }],
+    ]);
+    expect(valorDe(zona(), "Mínimo (°C)")).toBe("15");
+  });
+
+  test("no envía un mínimo mayor que el máximo", async () => {
+    const falso = abrir("/ajustes", {});
+    await screen.findByRole("form", { name: "Rango de temperatura" });
+    escribir(formulario("Rango de temperatura"), "Mínimo (°C)", "20");
+    pulsar(formulario("Rango de temperatura"), "Guardar rango");
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "El mínimo debe ser menor que el máximo",
+    );
+    expect(cambios(falso)).toEqual([]);
   });
 });

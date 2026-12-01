@@ -42,6 +42,7 @@ export function rutasDeSesion(inicial: VistaSesion | null, ...usuarios: VistaSes
   let actual = inicial;
   return {
     "GET /api/sesion": () => (actual ? [200, actual] : [401, { error: "Inicia sesión" }]),
+    "GET /api/rango": () => [200, { minimo: 2, maximo: 8 }],
     "POST /api/sesion": ({ cuerpo }) => {
       const { usuario, clave } = cuerpo as { usuario: string; clave: string };
       const encontrado = usuarios.find((u) => u.usuario === usuario);

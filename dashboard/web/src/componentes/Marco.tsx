@@ -1,7 +1,7 @@
 /** Menú lateral (desplegable en el celular) alrededor de cada pantalla. */
-import { RANGO_TEMPERATURA } from "@iot/compartido";
 import { type ReactNode, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router";
+import { textoDeRango, useRango } from "../rango";
 import { seccionesDe } from "../secciones";
 import { useSesion } from "../sesion";
 import { Icono } from "./Icono";
@@ -9,6 +9,7 @@ import { Marca } from "./Marca";
 
 export function Marco({ nombre, children }: { nombre: string; children: ReactNode }) {
   const { usuario, salir } = useSesion();
+  const { rango } = useRango();
   const [abierto, setAbierto] = useState(false);
   const [error, setError] = useState("");
   const { pathname } = useLocation();
@@ -57,9 +58,7 @@ export function Marco({ nombre, children }: { nombre: string; children: ReactNod
           <div className="pie-lateral">
             <div className="rango">
               <span>Rango objetivo</span>
-              <strong>
-                {RANGO_TEMPERATURA.minimo} a {RANGO_TEMPERATURA.maximo} °C
-              </strong>
+              <strong>{rango ? textoDeRango(rango) : "—"}</strong>
             </div>
             <p className="quien">
               {usuario.nombre ?? usuario.usuario}

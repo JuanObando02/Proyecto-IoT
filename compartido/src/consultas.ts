@@ -2,9 +2,19 @@
 import { z } from "zod";
 import type { VistaMonitoreo } from "./envios.js";
 import type { CalidadReloj, MotivoRechazo } from "./eventos.js";
-import { TIPOS_EVENTO, type TipoEvento } from "./reglas.js";
+import { LIMITES_VALOR, type RangoTemperatura, TIPOS_EVENTO, type TipoEvento } from "./reglas.js";
 
 export const LIMITE_HISTORIAL = { porDefecto: 50, maximo: 1000 } as const;
+
+const limiteDeRango = z
+  .number()
+  .min(LIMITES_VALOR.temperatura.minimo)
+  .max(LIMITES_VALOR.temperatura.maximo);
+
+/** El rango de temperatura que elige el operador, igual para todos los envíos. */
+export const esquemaRango = z
+  .strictObject({ minimo: limiteDeRango, maximo: limiteDeRango })
+  .refine((r) => r.minimo < r.maximo, { path: ["maximo"] });
 
 const esquemaFecha = z.iso
   .datetime({ offset: true })
@@ -121,4 +131,6 @@ export interface AvisosEnVivo {
   monitoreo: { id: number };
   /** Llegó el estado de un gateway; solo para el operador. */
   gateway: { mac: string };
+  /** El operador cambió el rango de temperatura. */
+  rango: RangoTemperatura;
 }

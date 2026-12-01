@@ -71,6 +71,7 @@ describe("acceso", () => {
       "Gateways",
       "Clientes",
       "Sin procesar",
+      "Ajustes",
     ]);
   });
 

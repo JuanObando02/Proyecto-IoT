@@ -2,6 +2,7 @@
 import type { Rol } from "@iot/compartido";
 import type { ReactNode } from "react";
 import type { NombreIcono } from "./componentes/Icono";
+import { Ajustes } from "./paginas/Ajustes";
 import { Clientes } from "./paginas/Clientes";
 import { Envios } from "./paginas/Envios";
 import { Equipos } from "./paginas/Equipos";
@@ -80,6 +81,14 @@ export const SECCIONES: Seccion[] = [
     grupo: "Gestión",
     soloOperador: true,
     pagina: <SinProcesar />,
+  },
+  {
+    ruta: "/ajustes",
+    titulo: "Ajustes",
+    icono: "ajustes",
+    grupo: "Gestión",
+    soloOperador: true,
+    pagina: <Ajustes />,
   },
 ];
 
