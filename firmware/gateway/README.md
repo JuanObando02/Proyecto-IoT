@@ -2,7 +2,45 @@
 
 ESP32 en el vehículo, con reloj DS3231: recoge por Bluetooth los registros de sus nodos, los guarda en flash y los entrega al backend por MQTT con TLS.
 
-> **Estado:** compila; **sin probar en placa**.
+> **Estado:** en marcha en la placa desde el 30 de noviembre de 2026; faltan las pruebas formales.
+
+## Arquitectura del código
+
+```mermaid
+flowchart TD
+  subgraph tareaBle["Tarea de Bluetooth"]
+    BLE["ble.cpp<br/>visita los nodos"]
+  end
+  subgraph bucle["Bucle principal"]
+    MAI["main.cpp<br/>coordina y entrega de uno en uno"]
+    REG["registro.cpp<br/>alta por HTTPS"]
+    ENL["enlace.cpp<br/>MQTT con TLS"]
+  end
+  BAN["bandeja.cpp<br/>cola en flash"]
+  NOD["nodos.cpp<br/>lista asignada, en NVS"]
+  HOR["hora.cpp<br/>DS3231 y NTP"]
+  IDE["identidad.cpp<br/>MAC y clave"]
+  NODO(["Nodos"])
+  SRV(["Backend y broker"])
+
+  BLE -->|"Bluetooth"| NODO
+  BLE -->|"guardar"| BAN
+  BLE --> NOD
+  BLE --> HOR
+  MAI --> REG
+  MAI --> ENL
+  MAI -->|"primera y entregada"| BAN
+  MAI -->|"aplicar configuración"| NOD
+  MAI --> HOR
+  MAI -. "nodos no vistos" .-> BLE
+  REG --> IDE
+  REG --> HOR
+  ENL --> IDE
+  REG --> SRV
+  ENL --> SRV
+```
+
+Un registro se borra del nodo cuando ya está en la bandeja, y de la bandeja cuando el backend responde. Una flecha continua indica que un módulo usa a otro; una punteada, un aviso o una dependencia compartida.
 
 ## Preparar
 

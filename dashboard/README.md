@@ -13,6 +13,74 @@ El suscriptor MQTT, la API, la base de datos y la web. Se despliega como un solo
 | `backend/prisma` | Modelo y migraciones |
 | `web/src/paginas` | Una pantalla por archivo |
 
+## Arquitectura del código
+
+Una flecha continua indica que un módulo usa a otro; una punteada, un aviso o una dependencia compartida.
+
+### Backend
+
+```mermaid
+flowchart TD
+  subgraph entradas["Entradas"]
+    PUB["http/publica.ts<br/>API y web · :3000"]
+    INT["http/interna.ts<br/>autorización para el broker · :3001"]
+    PLA["mqtt/plataforma.ts<br/>suscriptor MQTT"]
+  end
+  RUT["http/ · rutas<br/>sesion · usuarios · gateways · envios<br/>consultas · rango · envivo · web"]
+  subgraph logica["Lógica"]
+    ING["ingesta/<br/>eventos y estado que llegan"]
+    GES["gateways/ · usuarios/ · envios/<br/>gestión"]
+    CON["consultas/<br/>resumen · historial · CSV · rechazados"]
+    AJU["ajustes/rango.ts<br/>rango vigente"]
+    VIV["envivo/novedades.ts<br/>avisos a la web"]
+    COR["correo/<br/>avisos y envío"]
+  end
+  MEN["mqtt/mensajeria.ts<br/>configuración y desconexiones"]
+  DB[("db.ts · Prisma<br/>PostgreSQL")]
+  RES(["Resend"])
+
+  PUB --> RUT
+  RUT --> GES
+  RUT --> CON
+  RUT --> AJU
+  RUT --> VIV
+  PLA --> ING
+  PLA --> MEN
+  PLA -.-> VIV
+  PLA -.-> COR
+  ING --> AJU
+  GES --> MEN
+  GES -.-> VIV
+  COR --> AJU
+  COR --> RES
+  logica --> DB
+  INT --> DB
+  MEN --> DB
+```
+
+`index.ts` lee la configuración y arranca las tres entradas. Las flechas punteadas son avisos: tras guardar un evento se avisa a la web y al correo. Todo usa los formatos de [`@iot/compartido`](../compartido/README.md).
+
+### Web
+
+```mermaid
+flowchart TD
+  MAI["main.tsx"] --> APP["App.tsx<br/>proveedores y rutas"]
+  APP --> SES["sesion.tsx<br/>acceso y rol"]
+  APP --> VIV["enVivo.tsx<br/>conexión de avisos"]
+  APP --> MAR["componentes/Marco<br/>menú y rango vigente"]
+  APP --> SEC["secciones.tsx<br/>pantallas según el rol"]
+  SEC --> PAG["paginas/<br/>Resumen · Monitoreo · Eventos · Envios · Equipos<br/>Gateways · Clientes · SinProcesar · Ajustes"]
+  PAG --> UI["componentes/ · grafica/<br/>piezas visuales"]
+  PAG --> UTI["estado.ts · formato.ts · reloj.ts<br/>cálculos y textos"]
+  PAG --> DAT["datos.ts · gestion.ts · rango.ts<br/>consultas que se actualizan solas"]
+  MAR --> DAT
+  DAT --> API["api.ts<br/>peticiones"]
+  SES --> API
+  DAT -. "escucha avisos" .-> VIV
+  API --> BAC(["Backend · /api"])
+  VIV --> BAC
+```
+
 ## Servicios del backend
 
 | Puerto | Rutas | Quién llega |
