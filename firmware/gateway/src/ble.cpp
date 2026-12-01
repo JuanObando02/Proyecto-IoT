@@ -88,7 +88,9 @@ void vaciar(NimBLERemoteService *servicio, const Nodo &nodo) {
 
 void atender(NimBLEClient *cliente, const NimBLEAdvertisedDevice *equipo, const Nodo &nodo) {
   if (!cliente->connect(equipo)) {
-    Serial.printf("%s: no se pudo conectar\n", nodo.codigo);
+    // La señal y el código ayudan a distinguir lejanía de interferencia.
+    Serial.printf("%s: no se pudo conectar (señal %d dBm, error %d)\n", nodo.codigo,
+                  equipo->getRSSI(), cliente->getLastError());
     return;
   }
 #ifdef CLAVE_BLE
