@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { IMPACTO_RECIENTE_S } from "@iot/compartido";
+import { AVISO_RECIENTE_S } from "@iot/compartido";
 import { App } from "../src/App";
 import { evento, monitoreo, resumen } from "./ejemplos";
 import { CLIENTE, enVivoFalso, OPERADOR, type Rutas, rutasDeSesion, servidorFalso } from "./falso";
@@ -232,10 +232,33 @@ describe("un monitoreo", () => {
   });
 
   test.each([
-    ["uno de hace rato", conImpacto(IMPACTO_RECIENTE_S + 30)],
+    ["uno de hace rato", conImpacto(AVISO_RECIENTE_S + 30)],
     ["en un monitoreo terminado", conImpacto(40, new Date().toISOString())],
   ])("no destaca %s", async (_nombre, deEste) => {
     abrir("/monitoreos/7", deEste);
+    await screen.findByRole("img", { name: /Temperatura/ });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  const conApertura = (haceSegundos: number): Rutas => ({
+    ...rutas(),
+    "GET /api/monitoreos/7/resumen": () => [
+      200,
+      resumen({
+        ultimaApertura: {
+          medidoEn: new Date(Date.now() - haceSegundos * 1000).toISOString(),
+        },
+      }),
+    ],
+  });
+
+  test("una apertura reciente sale en rojo junto a la temperatura", async () => {
+    abrir("/monitoreos/7", conApertura(40));
+    expect((await screen.findByRole("alert")).textContent).toContain("Se abrió la nevera");
+  });
+
+  test("no destaca una apertura de hace rato", async () => {
+    abrir("/monitoreos/7", conApertura(AVISO_RECIENTE_S + 30));
     await screen.findByRole("img", { name: /Temperatura/ });
     expect(screen.queryByRole("alert")).toBeNull();
   });

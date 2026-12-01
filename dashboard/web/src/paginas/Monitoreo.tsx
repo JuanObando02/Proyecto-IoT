@@ -1,6 +1,6 @@
 /** Un monitoreo: su estado, la temperatura en el tiempo y sus eventos. */
 import {
-  IMPACTO_RECIENTE_S,
+  AVISO_RECIENTE_S,
   LIMITE_HISTORIAL,
   type PaginaEventos,
   type VistaResumen,
@@ -123,21 +123,23 @@ function Eventos({ id }: { id: number }) {
   );
 }
 
-/** Nota en rojo mientras el último impacto sea reciente. */
-function AvisoDeImpacto({
-  impacto,
+/** Nota en rojo mientras lo ocurrido sea reciente. */
+function AvisoReciente({
+  texto,
+  medidoEn,
   instante,
 }: {
-  impacto: NonNullable<VistaResumen["ultimoImpacto"]>;
+  texto: string;
+  medidoEn: string;
   instante: Date;
 }) {
-  if (instante.getTime() - Date.parse(impacto.medidoEn) > IMPACTO_RECIENTE_S * 1000) return null;
+  if (instante.getTime() - Date.parse(medidoEn) > AVISO_RECIENTE_S * 1000) return null;
   return (
-    <p className="aviso-impacto" role="alert">
+    <p className="aviso-reciente" role="alert">
       <Icono nombre="alerta" />
       <span>
-        <strong>Impacto de {valorDe({ tipo: "impacto", ...impacto })}</strong>
-        <small>{hace(impacto.medidoEn, instante)}</small>
+        <strong>{texto}</strong>
+        <small>{hace(medidoEn, instante)}</small>
       </span>
     </p>
   );
@@ -164,7 +166,7 @@ export function Monitoreo() {
       </Pagina>
     );
   }
-  const { monitoreo, temperatura, gatewayEnLinea, ultimoImpacto } = datos;
+  const { monitoreo, temperatura, gatewayEnLinea, ultimoImpacto, ultimaApertura } = datos;
   const situacion = SITUACIONES[situacionDe(datos, instante)];
   const { pedido, equipo } = monitoreo;
 
@@ -179,7 +181,18 @@ export function Monitoreo() {
           <div className="lectura">
             <p className="temperatura">{temperatura ? grados(temperatura.valor) : "—"}</p>
             {!monitoreo.fin && ultimoImpacto && (
-              <AvisoDeImpacto impacto={ultimoImpacto} instante={instante} />
+              <AvisoReciente
+                texto={`Impacto de ${valorDe({ tipo: "impacto", ...ultimoImpacto })}`}
+                medidoEn={ultimoImpacto.medidoEn}
+                instante={instante}
+              />
+            )}
+            {!monitoreo.fin && ultimaApertura && (
+              <AvisoReciente
+                texto="Se abrió la nevera"
+                medidoEn={ultimaApertura.medidoEn}
+                instante={instante}
+              />
             )}
           </div>
           <p className="suave">

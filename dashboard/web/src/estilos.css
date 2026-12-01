@@ -566,7 +566,7 @@ td small {
   gap: 8px 18px;
 }
 
-.aviso-impacto {
+.aviso-reciente {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -577,8 +577,8 @@ td small {
   color: var(--mal);
 }
 
-.aviso-impacto strong,
-.aviso-impacto small {
+.aviso-reciente strong,
+.aviso-reciente small {
   display: block;
 }
 

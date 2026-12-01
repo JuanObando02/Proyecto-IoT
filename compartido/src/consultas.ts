@@ -114,6 +114,8 @@ export interface VistaResumen {
   temperatura: { valor: number; medidoEn: string; alerta: boolean } | null;
   /** El impacto medido más recientemente; la web decide cuánto destacarlo. */
   ultimoImpacto: { valor: number; medidoEn: string; saturado: boolean } | null;
+  /** La apertura medida más recientemente. El nodo no informa del cierre. */
+  ultimaApertura: { medidoEn: string } | null;
   /** Solo en monitoreos abiertos. La web lo recalcula con el paso del tiempo. */
   sinDatosRecientes: boolean;
   /** Eventos de alerta del monitoreo, por tipo. */

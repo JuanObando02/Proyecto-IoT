@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "../src/api";
@@ -97,7 +97,7 @@ describe("acceso", () => {
     render(<App />);
     await entrar("operador");
     await titulo("Alertas");
-    expect(document.title).toBe("Alertas · FríoTrack");
+    await waitFor(() => expect(document.title).toBe("Alertas · FríoTrack"));
   });
 
   test("cerrar sesión vuelve al acceso y olvida la pantalla", async () => {
